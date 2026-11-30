@@ -1,0 +1,5 @@
+PyMuPDF>=1.24.11,<1.25
+Pillow>=9.5,<11
+tinycss2==1.4.0
+cssselect2==0.7.0
+webencodings==0.5.1
