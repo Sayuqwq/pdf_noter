@@ -1,0 +1,23 @@
+/* Adapted from html_noter/extension/content.js:48,405–420,492–524. */
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar,:is(#selection-popover,#annotation-popover).leaf-selection-toolbar *{box-sizing:border-box}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar{position:fixed;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:max-content;padding:8px;background:var(--theme-surface,#fffcf5);border:1px solid var(--theme-border,#dbe4d9);border-radius:14px;box-shadow:0 7px 30px #162d252b;max-width:calc(100vw - 16px);z-index:30;color:#193b34;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar[hidden]{display:none!important}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-primary{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-styles{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;border-top:1px solid var(--theme-border,#d8e1d7);padding-top:6px}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-colors{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-color{width:23px;height:23px;min-width:23px;border-radius:50%;border:1px solid #344e3025;box-shadow:inset 0 0 0 2px #ffffff70;padding:0;flex-shrink:0;cursor:pointer}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-color:hover{transform:scale(1.13)}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-color[aria-pressed="true"]{outline:2px solid #245844;outline-offset:2px}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-style{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:4px;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-style:hover{background:#e8f0eb}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-style[aria-pressed="true"]{background:#dcece3;border-color:#39775f}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-action{font:inherit;font-size:12px;line-height:1.5;padding:4px 6px;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:5px;white-space:nowrap}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-comment{border-left:1px solid #d8e1d7}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-action:hover{background:#e8f0eb}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-action{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:5px}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-icon{display:block;flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+:is(#selection-popover,#annotation-popover).leaf-selection-toolbar button:focus-visible{outline:2px solid #16725c;outline-offset:2px}
+@media(max-width:520px){:is(#selection-popover,#annotation-popover).leaf-selection-toolbar{gap:4px;padding:6px}:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-colors{gap:4px}:is(#selection-popover,#annotation-popover).leaf-selection-toolbar .leaf-selection-color{width:21px;height:21px;min-width:21px}}
+
+#selection-popover.leaf-selection-toolbar{overflow:auto}
+#annotation-popover.leaf-selection-toolbar .leaf-selection-delete{color:#9c4943}#annotation-popover.leaf-selection-toolbar .leaf-selection-detach{border-left:1px solid #d8e1d7}#annotation-popover.leaf-selection-toolbar button:disabled{cursor:not-allowed}

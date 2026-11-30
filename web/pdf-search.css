@@ -1,0 +1,33 @@
+#workspace{position:relative}
+.search-sources,.search-sources label{display:flex;align-items:center;gap:4px}
+.search-sources{gap:12px;margin:0 0 8px;flex-wrap:wrap}
+.search-result b .icon{width:14px;height:14px;vertical-align:-2px;margin-right:5px}
+#pdf-search-panel{position:fixed;z-index:35;right:14px;top:48px;width:370px;max-width:calc(100% - 28px);max-height:calc(100% - 24px);display:flex;flex-direction:column;padding:12px;background:var(--theme-surface,#fff);border:1px solid var(--theme-border,#dce3d4);border-radius:10px;box-shadow:0 8px 30px #1b392a30;color:#334c40;font-size:12px}
+#pdf-search-panel[hidden],#pdf-search-panel [hidden]{display:none!important}
+.search-heading,.search-query-row,.search-range-row,.search-status-row,.search-list-pages{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.search-heading strong,.search-progress{flex:1}.search-close{font-size:20px;line-height:1}
+.search-heading{cursor:move;touch-action:none;user-select:none}.search-heading button{cursor:pointer}
+.search-progress-track{height:2px;flex:none;margin:0 0 8px;overflow:hidden;border-radius:1px;background:var(--theme-border,#dce3d4)}
+.search-progress-track>span{display:block;width:100%;height:100%;background:#2a6454;transform:scaleX(0);transform-origin:left;transition:transform .1s linear}
+@media(prefers-reduced-motion:reduce){.search-progress-track>span{transition:none}}
+.search-query-row input{flex:1;min-width:0}.search-query-row input,.search-range-row input[type=number]{border:1px solid var(--theme-border,#ced8cb);border-radius:4px;padding:6px;background:var(--theme-surface,#fff)}
+.search-query-row button,.search-status-row button,.search-list-pages button{padding:4px 7px;border:1px solid var(--theme-border,#dce3d4);border-radius:4px}
+.search-range-row{flex-wrap:wrap;font-size:11px}.search-range-row label{display:flex;align-items:center;gap:4px}.search-range-row input[type=number]{width:57px}.search-range-row small{color:#7d897d}
+.search-results{position:relative;min-height:0;max-height:260px;overflow:auto;overscroll-behavior:contain}.search-result{display:block;width:100%;text-align:left;border-top:1px solid var(--theme-border,#e4e8e0);padding:9px 5px;overflow-wrap:anywhere}.search-result b,.search-result span{display:block}.search-result span{color:#7b8477;margin-top:4px}.search-result.selected{background:#dfeadc}.search-result:hover{background:#e8efdf}
+#pdf-search-panel.search-sized .search-results{flex:1 1 auto;max-height:none}
+.search-resize{position:absolute;z-index:1;touch-action:none;user-select:none}
+.search-resize-w{left:-3px;top:6px;bottom:7px;width:8px;cursor:ew-resize}
+.search-resize-s{left:8px;right:6px;bottom:-3px;height:8px;cursor:ns-resize}
+.search-resize-sw{left:-3px;bottom:-3px;width:12px;height:12px;cursor:nesw-resize}
+::highlight(pdf-noter-search){background-color:#f7c54588}
+::highlight(pdf-noter-search-current){background-color:#ff902ecc;text-decoration:underline #bf5114}
+.position-link-title.show-search-occurrence{text-overflow:clip}
+.position-link-description.show-search-occurrence{display:block}
+.search-list-pages{justify-content:space-between;margin:7px 0 0}#pdf-search-panel button:disabled{opacity:.4;cursor:default}
+.pdf-search-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}.pdf-search-hit{position:absolute;background:#f7c54566;box-shadow:inset 0 0 0 1px #c78a19;pointer-events:none}.pdf-search-hit.current{background:#ff902e77;box-shadow:inset 0 0 0 2px #bf5114}
+.status-right,.status-page-controls{display:flex;align-items:center;gap:7px}.status-page-controls[hidden]{display:none}.status-page-controls input{width:54px;min-width:0;border:1px solid var(--theme-border,#dce3d4);border-radius:3px;padding:1px 3px;text-align:center;background:var(--theme-surface,#fff);font:inherit;color:inherit}.status-page-controls input::-webkit-inner-spin-button{display:none}
+#theme-select{border:1px solid #dfe5d8;border-radius:5px;background:#fff;padding:5px;font-size:12px;color:#58685c}
+
+.search-criteria{flex:none;margin:0 0 6px;color:var(--muted,#62746a);overflow-wrap:anywhere;max-height:3.4em;overflow:auto}
+#pdf-search-panel .search-match-option { flex:0 0 auto; min-width:26px; padding:2px 4px; }
+#pdf-search-panel .search-match-option[aria-pressed="true"] { color:var(--accent, #24745f); background:var(--accent-soft, #deeee6); box-shadow:inset 0 0 0 1px currentColor; }

@@ -1,0 +1,32 @@
+#canvas-sheet[data-translation-side] {grid-template-columns:repeat(3,minmax(0,1fr))}
+#canvas-sheet[data-translation-side] > .translation-lane {grid-column:1;grid-row:1}
+#canvas-sheet[data-translation-side] > .reading-pane {grid-column:2;grid-row:1}
+#canvas-sheet[data-translation-side] > .notes-pane {position:relative;grid-column:3;grid-row:1}
+.translation-lane {position:relative;min-width:0;min-height:0;isolation:isolate;pointer-events:none;z-index:1}
+.translation-lane:is([data-mode="overlay"],[data-mode="peek"]) {position:absolute;inset:0;grid-column:1;grid-row:1}
+#canvas-sheet[data-reading-mode="double"] > .translation-lane:is([data-mode="overlay"],[data-mode="peek"]) {grid-column:2}
+.translation-page {position:absolute;background:var(--theme-paper,#fff);isolation:isolate;pointer-events:auto;user-select:text}
+.translation-page[hidden],.pdf-page[data-translation-covered] {visibility:hidden;pointer-events:none}
+.translation-lane[data-mode="peek"] .pdf-page-status:not(.is-error) {visibility:hidden}
+.translation-page .pdf-text-layer {cursor:text;user-select:text;-webkit-user-select:text}
+.translation-page.over-pdf-link,.translation-page.over-pdf-link .pdf-text-layer {cursor:pointer}
+.translation-page .pdf-text-layer span {position:absolute;display:block;white-space:pre;transform-origin:left top;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none;line-height:1.1}
+.translation-page .pdf-text-layer ::selection {background:#71a6f477;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.translation-marks {position:absolute;inset:0;z-index:2;overflow:hidden}
+.translation-marks,.translation-marks * {pointer-events:none;user-select:none}
+.translation-circle,.translation-region,.translation-image {position:absolute;display:block;box-sizing:border-box}
+.translation-circle {width:min(var(--translation-dot,8px),100%);height:min(var(--translation-dot,8px),100%);background:transparent;
+  left:clamp(0px,calc(var(--mark-x) - var(--translation-dot,8px)/2),max(0px,calc(100% - var(--translation-dot,8px))));
+  top:clamp(0px,calc(var(--mark-y) - var(--translation-dot,8px)/2),max(0px,calc(100% - var(--translation-dot,8px))))}
+.translation-region {background:color-mix(in srgb,var(--mark-color) 12%,transparent);box-shadow:inset 0 0 0 calc(2px * var(--page-layout-scale,1)) var(--mark-color)}
+.translation-ink {position:absolute;inset:0;width:100%;height:100%}
+.translation-image img {display:block;width:100%;height:100%;object-fit:contain}
+#canvas-sheet[data-clean-reading] {grid-template-columns:minmax(0,1fr)}
+#canvas-sheet[data-clean-reading] > .reading-pane {grid-column:1;grid-row:1}
+#canvas-sheet[data-clean-reading][data-translation-side] {grid-template-columns:repeat(2,minmax(0,1fr))}
+#canvas-sheet[data-clean-reading][data-translation-side] > .reading-pane {grid-column:2}
+#canvas-sheet[data-clean-reading] > .translation-lane:is([data-mode="overlay"],[data-mode="peek"]) {grid-column:1}
+#canvas-sheet[data-clean-reading] :is(.notes-pane,.pdf-annotation-layer,.translation-marks,.image-objects,.region-controls,#connector-paths,#ai-scope-outlines) {display:none!important}
+#canvas-sheet[data-hide-connectors] #connector-paths {display:none}
+#display-options-panel {position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--line,#d9ded6);border-radius:7px;background:var(--theme-surface,#fff);color:var(--ink,#27483f);box-shadow:0 4px 18px #0002;font-size:13px}
+#display-options-panel label {display:flex;align-items:center;gap:7px;padding:6px;cursor:pointer}

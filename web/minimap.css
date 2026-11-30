@@ -1,0 +1,34 @@
+#document-area.minimap-docked { flex-direction:row }
+#minimap-panel {
+  position:absolute; inset-block:0; z-index:9; box-sizing:border-box;
+  flex:none; overflow:hidden; contain:strict; color:var(--ink,#355449);
+}
+#minimap-panel[data-side=right] { right:var(--map-gutter,0px); border-left:1px solid var(--line,#d9ded6) }
+#minimap-panel[data-side=left] { left:var(--map-outline,0px); border-right:1px solid var(--line,#d9ded6) }
+/* The frame remains draggable at the window edge. The paper leaves the native scrollbar exposed. */
+#minimap-panel:not([data-pinned]) { --map-input-inset:var(--map-bottom,0px); pointer-events:none }
+#minimap-panel[data-pinned] { position:relative; inset:auto; align-self:stretch }
+#minimap-panel[data-pinned][data-side=right] { order:1 }
+.minimap-track { position:absolute; inset:0; overflow:hidden; touch-action:none; user-select:none; cursor:default; outline-offset:-2px }
+.minimap-paper-viewport { position:absolute; inset:0 0 var(--map-input-inset,0px); overflow:hidden; pointer-events:auto; background:var(--theme-surface,#fafbf7) }
+.minimap-strip { transform-origin:0 0; position:absolute; inset:0 0 auto; pointer-events:none; will-change:transform }
+.minimap-paper { position:absolute; overflow:hidden; isolation:isolate; background:var(--theme-paper,white); box-shadow:inset 0 -1px #8080801c }
+.minimap-paper > :is(img,svg) { position:absolute; width:100%; height:100%; inset:0; pointer-events:none }
+:root[data-theme=warm] .minimap-paper > img { mix-blend-mode:multiply }
+.minimap-slider { position:absolute; inset:auto 0 0; transform-origin:center bottom; pointer-events:auto; background:rgba(99,108,110,.21) }
+.minimap-track:hover .minimap-slider { background:rgba(86,99,104,.30) }
+.minimap-track[data-drag] .minimap-slider { background:rgba(67,90,96,.40) }
+#minimap-resizer { position:absolute; top:0; bottom:var(--map-input-inset,0px); width:5px; pointer-events:auto; touch-action:none; cursor:col-resize; outline-offset:-2px }
+#minimap-panel[data-side=left] #minimap-resizer { right:0 }
+#minimap-panel[data-side=right] #minimap-resizer { left:0 }
+#minimap-resizer:hover { background:color-mix(in srgb,var(--green,#386e5e) 28%,transparent) }
+#minimap-guide { position:absolute; inset-block:0; width:2px; z-index:17; pointer-events:none; background:var(--green,#386e5e) }
+.toolbar-surface #minimap-options { width:22px; min-width:22px }
+.minimap-tools { gap:0!important }
+#minimap-options-panel { position:fixed; inset:auto; margin:0; padding:7px 10px; border:1px solid var(--line,#d9ded6); border-radius:6px; background:var(--theme-surface,#fff); color:inherit; box-shadow:0 4px 18px #0002; font-size:12px }
+#minimap-options-panel fieldset { border:0; padding:3px 0; margin:0; display:flex; gap:8px }
+#minimap-options-panel legend { color:#78857c; padding:0 }
+#minimap-options-panel label { display:flex; align-items:center; gap:3px; padding:2px }
+.toolbar-info-actions { flex:1 0 100%; display:flex; gap:3px; align-items:center }
+.toolbar-info-actions button { display:inline-flex; align-items:center; gap:5px; padding:6px; border-radius:4px; font-size:12px }
+.toolbar-info-actions small { color:#77857d;font-size:10px }

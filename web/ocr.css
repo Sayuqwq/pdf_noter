@@ -1,0 +1,24 @@
+#ocr-dialog { width:min(26rem,85vw); color:var(--ink); max-height:80vh; overflow:auto }
+#ocr-dialog header,.ocr-actions,.ocr-options { display:flex; align-items:center; gap:12px }
+#ocr-dialog header { justify-content:space-between }
+#ocr-dialog h2,#ocr-lock-dialog h2 { margin:0; font-size:17px }
+#ocr-close { border:0; background:transparent; font-size:22px; line-height:1 }
+#ocr-document { font-weight:600; overflow-wrap:anywhere }
+#ocr-assessment { white-space:pre-line }
+#ocr-dialog p,#ocr-lock-dialog p { font-size:13px; line-height:1.6 }
+.ocr-options { align-items:stretch; flex-wrap:wrap }
+.ocr-options label { display:grid; gap:4px; flex:1; font-size:12px }
+#ocr-dialog select,#ocr-dialog button,#ocr-lock-dialog button { color:inherit; font:inherit }
+#ocr-dialog progress { width:100%; height:5px; accent-color:var(--green) }
+.ocr-actions { margin-top:12px; justify-content:flex-end; flex-wrap:wrap }
+#ocr-dialog .ocr-actions button,#ocr-lock-dialog button,#ocr-dialog select { border:1px solid var(--line); border-radius:5px; background:var(--panel,#fff); padding:5px 9px }
+#ocr-dialog #ocr-start,#ocr-lock-dialog button { background:var(--green); color:white }
+#ocr-dialog button:disabled { opacity:.55 }
+#ocr-report ul { max-height:12rem; overflow:auto; padding-inline-start:1.4rem }
+#ocr-badge { font-size:10px; font-variant-numeric:tabular-nums; color:var(--green); font-weight:700 }
+#app-menu-button:has(#ocr-badge:not([hidden])) { width:auto; gap:3px; padding-inline:5px }
+#ocr-button[data-running],#app-menu-button:has(#ocr-badge:not([hidden])) { background:var(--green-soft,#dbece3); color:var(--green) }
+#ocr-menu-progress { margin-inline-start:auto; font-variant-numeric:tabular-nums }
+#ocr-lock-dialog { position:fixed; inset:50% auto auto 50%; transform:translate(-50%,-50%); z-index:70;
+  max-width:min(24rem,80vw); padding:20px; background:var(--panel,#fff); color:var(--ink); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 32px #0003 }
+#ocr-lock-message { overflow-wrap:anywhere }

@@ -1,0 +1,54 @@
+.pdf-reader{position:relative;overflow:auto;overscroll-behavior:contain;background:#fff;scrollbar-gutter:stable;isolation:isolate;outline:none}
+.pdf-stage{box-sizing:border-box;position:relative;min-height:100%;padding:0;display:block}
+.pdf-eraser-input{display:none;position:absolute;inset:0;z-index:8;cursor:none;user-select:none;touch-action:none}
+.pdf-reader[data-tool=eraser] .pdf-eraser-input{display:block}
+.pdf-page{position:absolute;background:#fff;box-shadow:0 1px 3px #28332d16,0 5px 20px #28332d12;isolation:isolate}
+.pdf-page-label{position:absolute;left:calc(-28px * var(--page-layout-scale,1));top:0;font:11px/19px ui-monospace,monospace;color:#7f837b;user-select:none;transform:scale(var(--page-layout-scale,1));transform-origin:0 0}
+.pdf-stage[data-reading-mode=double] .pdf-page[data-side=right] .pdf-page-label{left:auto;right:calc(-28px * var(--page-layout-scale,1));transform-origin:100% 0}
+.pdf-bitmap-layer,.pdf-text-layer,.pdf-annotation-layer{position:absolute;inset:0;overflow:clip}
+.pdf-page > :is(.pdf-bitmap-layer,.pdf-text-layer,.pdf-search-layer):empty{display:none}
+.pdf-page:not([data-render-window]) > .pdf-annotation-layer{display:none}
+#canvas-viewport[data-camera-zoom] .pdf-page:not([data-render-window]):has(>.pdf-bitmap-layer:empty):has(>.pdf-text-layer:empty){
+  box-shadow:none;isolation:auto;
+}
+#canvas-viewport[data-camera-zoom] .pdf-page:not([data-render-window]):has(>.pdf-bitmap-layer:empty):has(>.pdf-text-layer:empty)>:not(.is-error){display:none}
+.pdf-bitmap-layer{z-index:1;pointer-events:none}.pdf-tile{position:absolute;display:block;max-width:none;user-select:none}
+.tab-preview{position:absolute;display:block;pointer-events:none}
+.camera-page-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#canvas-viewport[data-camera-zoom] .camera-page-preview{display:block}
+#canvas-viewport[data-camera-zoom] .pdf-tile{z-index:var(--tile-detail,1)}
+#canvas-viewport[data-camera-zoom] .pdf-bitmap-layer:has(>.camera-page-preview)~.pdf-page-status:not(.is-error){visibility:hidden}
+.pdf-bitmap-layer:has(>.tab-preview)~.pdf-page-status:not(.is-error){visibility:hidden}
+.pdf-text-layer{z-index:3;line-height:1;color:transparent;cursor:text;user-select:text;-webkit-user-select:text}
+.pdf-reader[data-tool=select] .pdf-page.over-pdf-link,
+.pdf-reader[data-tool=select] .pdf-page.over-pdf-link .pdf-text-layer{cursor:pointer}
+.pdf-reader .pdf-text-layer span{position:absolute;display:block;white-space:pre;transform-origin:left top;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;overflow:visible;line-height:1.1}
+.pdf-reader .pdf-text-layer ::selection{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;background:#71a6f477}
+.pdf-annotation-layer{z-index:auto;pointer-events:none;overflow:visible}
+.pdf-annotation{pointer-events:none;cursor:pointer}.pdf-mark{position:absolute;z-index:2;box-sizing:border-box;--mark-color:#f6ce60}
+.pdf-mark-light{background:color-mix(in srgb,var(--mark-color) 40%,transparent);mix-blend-mode:multiply}
+.pdf-mark-wave,.pdf-mark-underline{background:none;box-shadow:none;text-decoration:none}
+.pdf-text-decoration{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+/* Inset shadows retain fractional line widths; CSS borders round them to pixels. */
+.pdf-mark-outline{box-shadow:inset 0 0 0 calc(1.5px * var(--page-layout-scale,1)) var(--mark-color);border-radius:calc(2px * var(--page-layout-scale,1))}
+.pdf-mark-handDrawnCircle{box-shadow:inset 0 0 0 calc(1.5px * var(--page-layout-scale,1)) var(--mark-color);border-radius:47% 53% 45% 55%;transform:rotate(-1deg)}
+.pdf-mark-mosaic{background:repeating-conic-gradient(var(--mark-color) 0 25%,#c8d1c4 0 50%) 50%/calc(6.75px * var(--page-layout-scale,1)) calc(6.75px * var(--page-layout-scale,1));opacity:.97}
+.pdf-mark-region{background:color-mix(in srgb,var(--mark-color) 12%,transparent);box-shadow:inset 0 0 0 calc(2px * var(--page-layout-scale,1)) var(--mark-color)}
+.pdf-mark-image{z-index:4;background:transparent;box-shadow:inset 0 0 0 calc(1px * var(--page-layout-scale,1)) color-mix(in srgb,var(--mark-color) 65%,transparent)}
+.pdf-mark-image img{width:100%;height:100%;object-fit:contain;background:#ffffffec;display:block;pointer-events:none}
+.pdf-ink{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;overflow:visible}.pdf-ink polyline{pointer-events:stroke}
+/* The eraser resolves visible ink itself; native SVG path hit tests are redundant. */
+.pdf-reader[data-tool=eraser] .pdf-ink polyline,.pdf-ink[data-ink-only=true] polyline{pointer-events:none}
+.pdf-page-status{position:absolute;z-index:1;top:22px;left:22px;right:22px;font:12px/1.7 sans-serif;color:#9b9c94;pointer-events:none;user-select:none}
+.pdf-page-status.is-error{z-index:5;padding:10px 14px;background:#fff2ed;color:#a14f39;border:1px solid #eed8ce;border-radius:6px}
+.pdf-text-status{position:sticky;z-index:5;top:12px;margin:0 22px;padding:8px 12px;background:#fff9e9;color:#795f30;border:1px solid #eadfbd;border-radius:6px;font:12px/1.7 sans-serif;user-select:none}
+.pdf-page-status.is-error,.pdf-text-status{display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:auto}
+.pdf-page-status[hidden],.pdf-text-status[hidden]{display:none!important}
+.pdf-retry{flex:none;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit;padding:2px 10px;font:inherit;cursor:pointer}
+.pdf-reader[data-tool=region] .pdf-text-layer,.pdf-reader[data-tool=pen] .pdf-text-layer{user-select:none;-webkit-user-select:none;cursor:crosshair;touch-action:none}
+.pdf-reader[data-tool=image] .pdf-text-layer{user-select:none}
+#canvas-sheet[data-image-cursor],#canvas-sheet[data-image-cursor] *{cursor:url('/cursors/image.svg') 2 2,default!important}
+.pdf-reader[data-tool=region] .pdf-annotation,.pdf-reader[data-tool=pen] .pdf-annotation,.pdf-reader[data-tool=image] .pdf-annotation{pointer-events:none}
+.pdf-gesture-preview{position:absolute;z-index:6;border:calc(1.5px * var(--page-layout-scale,1)) dashed var(--mark-color);background:color-mix(in srgb,var(--mark-color) 13%,transparent);pointer-events:none;box-sizing:border-box}
+.pdf-gesture-preview:has(svg){inset:0;border:0;background:none}.pdf-gesture-preview svg{width:100%;height:100%;overflow:visible}
+@media(prefers-reduced-motion:reduce){.pdf-reader{scroll-behavior:auto}}

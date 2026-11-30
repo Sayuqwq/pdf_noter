@@ -1,0 +1,112 @@
+/* Both columns are one document surface: only the outer viewport scrolls. */
+body{min-height:0}
+#workspace{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#canvas-viewport{position:relative;flex:1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bac6b5 #e9ece7;scrollbar-gutter:stable}
+.pan-surface{position:fixed;inset:0;z-index:2147483640;cursor:url('/cursors/pan.svg') 16 16,move;user-select:none;touch-action:none}
+.pan-surface[hidden]{display:none}
+#canvas-viewport[data-relink-source],#canvas-viewport[data-relink-source] *{cursor:url('/cursors/relink.svg') 12 12,crosshair!important}
+#canvas-viewport[data-relink-source] .note-card:hover{outline:2px dashed #217b64;outline-offset:3px}
+#relink-toast{position:fixed;right:14px;bottom:14px;z-index:100;pointer-events:none}
+#relink-toast .toast-message{left:auto;right:0}
+#canvas-extent{position:relative;overflow:clip}
+#canvas-viewport{overflow-anchor:none}
+#canvas-camera-surface{position:absolute;inset:0;transform-origin:0 0}
+#canvas-camera-surface.moving{right:auto;bottom:auto;overflow:clip;contain:strict;will-change:transform}
+#canvas-sheet{position:absolute;top:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;transform-origin:0 0}
+#canvas-sheet>.reading-pane,#canvas-sheet>.notes-pane{display:block;position:relative;min-width:0;min-height:0}
+#canvas-sheet>.reading-pane{background:#fff}
+#reader.pdf-reader{overflow:visible;display:block;height:auto;min-height:100%;scrollbar-gutter:auto;width:100%}
+#notes-board{position:absolute;inset:0;height:100%;overflow:visible;min-height:0}
+#cards .note-card{width:calc(100% - 60px);min-width:0;max-width:calc(100% - 24px)}
+#cards .card-body,#cards .card-edit-host{--leafnote-font-size:15px}
+#canvas-sheet .welcome{inset:0;min-height:100%}
+#canvas-sheet .notes-empty{top:120px}
+#connectors{inset:0;height:100%;z-index:4;overflow:hidden}
+#ui-zoom-value{font-size:11px;color:#58685c;min-width:36px;text-align:center}
+#zoom-select{border:1px solid #dfe5d8;border-radius:5px;background:#fffefa;font-size:11px;color:#58685c;padding:5px;width:108px;cursor:pointer}
+.tool-bar{gap:12px;flex-wrap:wrap;height:auto;min-height:52px;padding-top:8px;padding-bottom:8px}
+.tool-bar>*:not(.toolbar-spacer){flex-shrink:0}
+.leaf-selection-toolbar{max-width:calc(100vw - 16px)}
+
+
+#canvas-sheet>#connectors{inset:0;width:100%;height:100%;overflow:visible}
+#connectors[data-overview-layer]{will-change:transform}
+#canvas-sheet[data-reading-mode=double]{grid-template-columns:1fr 2fr 1fr;background:#fafaf6}
+#canvas-sheet[data-reading-mode=double]>.reading-pane{grid-column:2;grid-row:1}
+#canvas-sheet[data-reading-mode=double]>.notes-pane{position:absolute;inset:0;background:transparent;border:0;pointer-events:none}
+#canvas-sheet[data-reading-mode=double] #notes-empty{display:none}
+#canvas-sheet[data-reading-mode=double] #notes-board{background-image:none}
+/* Separate strips avoid a full-document mask surface when the spread changes. */
+#canvas-sheet[data-reading-mode=double] #notes-board::before,#canvas-sheet[data-reading-mode=double] #notes-board::after{content:'';position:absolute;top:0;bottom:0;width:25%;pointer-events:none;background-image:radial-gradient(#c7d1bd66 .65px,transparent .65px);background-size:15px 15px}
+#canvas-sheet[data-reading-mode=double] #notes-board::before{left:0}
+#canvas-sheet[data-reading-mode=double] #notes-board::after{right:0}
+/* Defer decorative raster work during cross-mode flights; restore on settle. */
+#canvas-viewport[data-camera-zoom] #notes-board,#canvas-viewport[data-camera-zoom] #notes-board::before,#canvas-viewport[data-camera-zoom] #notes-board::after{background-image:none}
+/* Keep the clipped highlight footprint; precise ink filtering resumes on settle. */
+#canvas-viewport[data-camera-zoom] .pdf-highlight-group{backdrop-filter:none!important;background:color-mix(in srgb,var(--flight-mark-color) 36%,transparent)!important}
+#canvas-viewport[data-camera-zoom] #cards .note-card[data-offscreen]{content-visibility:hidden}
+#canvas-sheet[data-reading-mode=double] .note-card,#canvas-sheet[data-reading-mode=double] #annotation-composer{pointer-events:auto}
+#reading-mode{border:1px solid #dfe5d8;border-radius:5px;background:#fffefa;padding:5px;font-size:12px;color:#58685c}
+.cover-option{font-size:12px;color:#58685c;display:flex;align-items:center;gap:4px}
+.cover-option[hidden]{display:none}
+.pen-settings{display:flex;align-items:center;gap:4px;font-size:11px;color:#58685c}
+.pen-settings input[type=range]{width:62px;accent-color:#2a6454}
+.pen-settings input[type=number]{width:42px;padding:4px;border:1px solid #dfe5d8;border-radius:4px;background:#fffefa}
+#annotation-tools{flex-wrap:wrap;max-width:100%;row-gap:6px}
+.ink-note-option{display:flex;align-items:center;gap:4px;margin-right:8px;font-size:11px;color:#58685c;white-space:nowrap}
+.ink-note-option input{accent-color:#2a6454}
+#eraser-settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#eraser-settings[hidden]{display:none}
+#eraser-mode{border:1px solid #dfe5d8;border-radius:5px;background:#fffefa;padding:5px;font-size:12px;color:#58685c}
+.eraser-ring{position:fixed;left:0;top:0;box-sizing:border-box;border:1px solid #111;border-radius:50%;background:transparent;box-shadow:0 2px 4px #0006,0 0 2px #fffc;will-change:transform;pointer-events:none;z-index:1000}
+.eraser-ring[hidden]{display:none}
+.pdf-reader[data-tool=eraser] .pdf-page,.pdf-reader[data-tool=eraser] .pdf-page *{cursor:none!important;user-select:none!important;touch-action:none}
+#native-picker-overlay{border:1px solid #dce2d8;border-radius:10px;padding:20px 30px;background:#fffefa;color:#456254;box-shadow:0 10px 40px #263e3420}
+#native-picker-overlay::backdrop{background:#233a3233}
+#connectors path.connector{stroke-width:calc(1.45px / var(--connector-scale,1))}
+#connectors path.connector.selected{stroke-width:calc(3.625px / var(--connector-scale,1));opacity:1;filter:drop-shadow(0 calc(2px / var(--connector-scale,1)) calc(3px / var(--connector-scale,1)) #163c3899)}
+#canvas-viewport{overflow-anchor:none}
+#cards .note-card.selected::after,#annotation-composer::after{content:'';position:absolute;inset:calc(-3px * var(--card-focus-unit,1));border-radius:calc(8px * var(--card-focus-unit,1));box-shadow:0 0 0 calc(2px * var(--card-focus-unit,1)) #16725c,0 0 0 calc(4px * var(--card-focus-unit,1)) #fff;pointer-events:none}
+.annotation-focus-layer{position:absolute;inset:0;z-index:13;pointer-events:none}
+.annotation-source-focus{position:absolute;border-radius:calc(4px * var(--focus-unit,1));box-shadow:0 0 0 calc(2px * var(--focus-unit,1)) #16725c,0 0 0 calc(4px * var(--focus-unit,1)) #fff;pointer-events:none}
+#workspace:has([data-note-navigation]){isolation:isolate}
+.navigation-surface {position:absolute;z-index:2147483639;touch-action:none;cursor:default}
+.navigation-surface[hidden] {display:none}
+
+#toast{bottom:14px}#connection-status{bottom:14px}
+
+/* Direct input end of a selected annotation and its caption. */
+#cards .note-card.selected:not(.direct-target)::after{box-shadow:0 0 0 calc(1px * var(--card-focus-unit,1)) #45897599}
+.annotation-focus-layer :not(.direct-target) > .annotation-source-focus{box-shadow:0 0 0 calc(1px * var(--focus-unit,1)) #45897599}
+#cards .note-card.selected.direct-target::after{outline:calc(1px * var(--card-focus-unit,1)) solid #165a48;outline-offset:calc(-3px * var(--card-focus-unit,1))}
+.direct-target > .annotation-source-focus{outline:calc(1px * var(--focus-unit,1)) solid #165a48;outline-offset:calc(-2px * var(--focus-unit,1))}
+#canvas-sheet :is(.position-link,.image-object).selected:not(.direct-target){outline:1px solid #45897599}
+.position-link.selected.direct-target::after,.image-object.selected.direct-target::after{content:'';position:absolute;inset:1px;border:1px solid #165a48;border-radius:inherit;pointer-events:none}
+.board-selection-layer{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:21}
+.board-subtract-indicator{position:fixed;top:0;left:0;z-index:2147483646;pointer-events:none;color:#202823;font:bold 17px/14px system-ui;text-shadow:-1px -1px white,1px -1px white,-1px 1px white,1px 1px white}
+.board-selection-box{position:absolute;box-sizing:border-box;transform-origin:0 0;pointer-events:none;color:#318760;background:#92dbab44}
+.board-selection-box>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2}
+.board-selection-box rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px)}
+.board-selection-box[data-mode=crossing] rect{stroke-dasharray:4 6}
+.board-selection-box[data-mode=group]{background:transparent;color:#207452;box-shadow:0 0 0 1px #fff9}
+.board-selection-count{position:absolute;white-space:nowrap;font:600 11px/15px system-ui,sans-serif;color:#13563e;text-shadow:0 0 2px white,0 1px 2px white,1px 0 2px white}
+.board-selection-box:not([data-mode=group]) .board-selection-count{display:none}
+#canvas-sheet .board-selected{--board-member-tint:rgb(50 165 105 / 12%);--board-member-wash:linear-gradient(var(--board-member-tint),var(--board-member-tint));z-index:18;outline:1px solid #3e9979;outline-offset:-1px}
+#canvas-sheet .board-selected::after{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;background:var(--board-member-tint)}
+
+/* Preview pixels and measured height belong only to the card shell. */
+@property --overview-pixels { syntax:"*"; inherits:false }
+@property --overview-first-paint { syntax:"*"; inherits:false }
+@property --motion-height { syntax:"<length>"; inherits:false; initial-value:0px }
+/* Use the real card whenever the user directly interacts with it. The cached
+   content is purely visual; the original card owns placement and stacking. */
+:is(#cards[data-overview]:not([data-keyboard],[data-measuring]) .note-card[data-overview-pixels],#cards[data-tiny]:not([data-keyboard],[data-measuring]) .note-card[data-first-paint]):not(:is(:hover,:focus-within,.selected,.dragging,[data-inner-scroll],[data-near-pointer],[data-preview-measuring])){
+  content-visibility:hidden;height:var(--motion-height)!important;
+  background-image:var(--board-member-wash,none),var(--overview-pixels,var(--overview-first-paint));background-position:center;background-size:100% 100%;background-origin:border-box;background-repeat:no-repeat
+}
+#cards[data-overview]:not([data-measuring]) .note-card[data-offscreen]:not([data-preview-measuring]){content-visibility:hidden;height:var(--motion-height)!important}
+/* Subpixel strokes lose contrast when the typeset raster is minified again.
+   Composite their coverage twice at the smallest scales; solid ink is unchanged. */
+#cards[data-tiny]:not([data-keyboard],[data-measuring]) .note-card[data-overview-pixels]:not(:is(:hover,:focus-within,.selected,.dragging,[data-inner-scroll],[data-near-pointer],[data-preview-measuring])){
+  background-image:var(--board-member-wash,none),var(--overview-pixels),var(--overview-pixels)
+}

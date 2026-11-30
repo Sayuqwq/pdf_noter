@@ -1,0 +1,206 @@
+#shell-toolbar {
+  --toolbar-height: 40px;
+  position: relative;
+  z-index: 24;
+  container-type: inline-size;
+  height: var(--toolbar-height);
+  min-height: var(--toolbar-height);
+  padding: 0 6px;
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+
+#shell-toolbar .brand {
+  gap: 6px;
+  border-radius: 5px;
+  font-size: 13px;
+  letter-spacing: .3px;
+}
+
+#shell-toolbar .brand-mark { width: 28px; height: 28px; border-radius: 7px }
+#shell-toolbar .brand-mark svg.icon { width: 17px; height: 17px }
+@container (max-width: 640px) { #shell-toolbar .brand-name { display: none } }
+
+#toolbar-groups {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 3px;
+  overflow: clip;
+}
+
+.toolbar-group { flex: none; width: max-content }
+.toolbar-surface .tool-group { align-items: center; gap: 3px; flex-wrap: nowrap }
+.toolbar-surface .toolbar-divider-before { border-inline-start: 1px solid var(--line); padding-inline-start: 5px }
+.toolbar-surface :is(.tool,.icon-button,.version-history-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+.toolbar-surface :is(.tool,.version-history-button) svg.icon { width: 18px; height: 18px }
+.toolbar-surface .version-history-button { border-color: transparent }
+#toolbar-groups :focus-visible { outline-offset: -2px }
+#shell-toolbar .page-controls {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 4px;
+  padding: 0 5px;
+  color: #58685c;
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.toolbar-surface .page-controls input {
+  min-width: 28px;
+  width: 44px;
+  height: 27px;
+  border: 1px solid var(--line);
+  font: inherit;
+}
+#page-total { overflow: hidden; text-overflow: ellipsis }
+.toolbar-note-list { display: flex; align-items: center; padding-inline-end: 4px }
+.toolbar-note-list:has(:disabled),.page-controls:has(:disabled) { opacity: .5 }
+.toolbar-note-list .icon-button:disabled { opacity: 1 }
+@container (max-width: 320px) {
+  #shell-toolbar .page-controls { gap: 2px; padding: 0 }
+  .toolbar-surface .page-controls input { width: 34px }
+  .toolbar-note-list { position: relative; padding: 0 }
+  .toolbar-note-list .count {
+    position: absolute;
+    inset-inline-end: -2px;
+    inset-block-end: 0;
+    min-width: 12px;
+    padding: 0 2px;
+    line-height: 12px;
+    pointer-events: none;
+  }
+}
+
+.shell-popover {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  max-height: calc(100dvh / var(--ui-scale,1) - var(--toolbar-height) - 12px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink,#293f37);
+  background: var(--theme-surface,#fffefa);
+  box-shadow: 0 7px 24px #233e3226;
+  visibility: hidden;
+  pointer-events: none;
+}
+.shell-popover[data-open] { visibility: visible; pointer-events: auto }
+#app-menu {
+  inset-inline-start: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: min(192px,calc(100% - 16px));
+}
+#app-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  text-align: start;
+  font-size: 12px;
+  white-space: normal;
+}
+#app-menu .status-dot { width: 7px; height: 7px; margin-inline: 4.5px; flex: none }
+#app-menu svg.icon { width: 16px; height: 16px }
+#app-menu :focus-visible,#toolbar-overflow :focus-visible { outline-offset: -2px }
+#toolbar-overflow {
+  inset-inline-end: 8px;
+  display: flex;
+  align-items: center;
+  align-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: min(360px,calc(100% - 16px));
+}
+#toolbar-overflow .toolbar-divider-before { border-inline-start-color: transparent }
+.toolbar-surface .selection-popup-option { display: inline-flex; align-items: center }
+.toolbar-surface :is(.ink-note-option,.selection-popup-option,.cover-option) {
+  height: 32px;
+  gap: 3px;
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 5px;
+  cursor: pointer;
+  flex: none;
+}
+.toolbar-surface :is(.ink-note-option,.selection-popup-option,.cover-option):has(:checked) { background: #e8efe5; color: #2b6654 }
+.toolbar-surface :is(.ink-note-option,.selection-popup-option,.cover-option):hover { background: #eaf0e9 }
+.toolbar-surface :is(.ink-note-option,.selection-popup-option,.cover-option) input { margin: 0; accent-color: #2a6454 }
+.toolbar-surface :is(.ink-note-option,.selection-popup-option,.cover-option,.pen-settings,.icon-select):has(:disabled) { opacity: .5 }
+.toolbar-surface .pen-settings { gap: 3px; white-space: nowrap; flex: none }
+.toolbar-surface .pen-settings svg.icon { width: 16px; height: 16px }
+.toolbar-surface .pen-settings input[type=range] { width: 48px; margin: 0 2px }
+.toolbar-surface .pen-settings input[type=number] { width: 40px; height: 28px; padding: 3px }
+.toolbar-surface #eraser-settings { gap: 4px; flex-wrap: nowrap }
+.toolbar-surface #eraser-mode { height: 30px; padding: 3px; width: 60px }
+.toolbar-surface .color-palette { display: flex; gap: 7px; padding-inline: 5px; flex: none }
+.toolbar-surface .zoom-controls { gap: 0; flex: none }
+.toolbar-surface #zoom-select { width: 96px; height: 30px; padding: 3px; font-size: 11px }
+.toolbar-surface .icon-select { position: relative; display: inline-flex; flex: none; width: 38px; height: 32px }
+:root .toolbar-surface .icon-select :is(#reading-mode,#theme-select) {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+}
+:root .toolbar-surface .icon-select :is(#reading-mode,#theme-select):hover { background: #294c3310 }
+.toolbar-surface .icon-select select option { color: var(--ink,#293f37); background: var(--theme-surface,#fffefa) }
+.toolbar-surface .select-icon { position: absolute; left: 6px; top: 7px; pointer-events: none; color: #69786d }
+.toolbar-surface .icon-select::after { content: ''; position: absolute; right: 3px; bottom: 6px; border: 3px solid transparent; border-top-color: #7d897e; pointer-events: none }
+.toolbar-surface .alternate-icon { display: none }
+.toolbar-surface .reading-mode-control:has(option[value=double]:checked) .select-icon { display: none }
+.toolbar-surface .reading-mode-control:has(option[value=double]:checked) .alternate-icon { display: block }
+:root[data-theme=warm] .toolbar-surface .theme-control .select-icon { display: none }
+:root[data-theme=warm] .toolbar-surface .theme-control .alternate-icon { display: block; color: #93743e }
+:root[data-theme=warm] .toolbar-surface :is(.ink-note-option,.selection-popup-option,.cover-option):has(:checked) { background: #e9dfbd }
+.toolbar-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+body[data-immersive=true] :is(#shell-toolbar,#document-tabs) { display: none }
+body[data-immersive=true] #shell-toolbar[data-page-jump] { display: contents }
+body[data-immersive=true] #shell-toolbar[data-page-jump] > :not(.page-controls) { display: none }
+body[data-immersive=true] #shell-toolbar[data-page-jump] > .page-controls {
+  position: fixed;
+  inset: 6px auto auto 6px;
+  z-index: 40;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--theme-surface, #fffefa);
+}
+
+#shell-toolbar :is(.tool[aria-pressed=true], .tool[aria-expanded=true], .tool.active):enabled,
+#shell-toolbar :is(.ink-note-option,.selection-popup-option,.cover-option):has(input:checked:enabled) {
+  background-color:var(--toolbar-selection,#296750);
+  color:#fff;
+  box-shadow:inset 0 0 0 1px #164736;
+}
+:root[data-theme=warm] { --toolbar-selection:#3b6149 }
+#shell-toolbar :is(.ink-note-option,.selection-popup-option,.cover-option):has(input:checked:enabled) input {
+  accent-color:#174d3c;
+}

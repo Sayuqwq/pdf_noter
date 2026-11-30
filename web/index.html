@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN" data-reader-access="pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>页笺 PDF · 阅读与思考</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a6454'/%3E%3Cpath d='M9 8h10l4 4v13H9z' fill='none' stroke='%23fffbed' stroke-width='2'/%3E%3Cpath d='M13 15h6m-6 5h6' stroke='%23fffbed' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/pdf-reader.css">
+  <link rel="stylesheet" href="/annotation-editor.css">
+  <link rel="stylesheet" href="/selection-toolbar.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/image-objects.css">
+  <link rel="stylesheet" href="/region-controls.css">
+  <link rel="stylesheet" href="/highlight-controls.css">
+  <link rel="stylesheet" href="/document-shell.css">
+  <link rel="stylesheet" href="/outline-panel.css">
+  <link rel="stylesheet" href="/context-menu.css">
+  <link rel="stylesheet" href="/bookx-import.css">
+  <link rel="preload" href="/cursors/pan.svg" as="image">
+  <link rel="stylesheet" href="/pdf-search.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/settings.css">
+  <link rel="stylesheet" href="/toolbar.css">
+  <link rel="stylesheet" href="/minimap.css">
+  <link rel="stylesheet" href="/position-links.css">
+<link rel="stylesheet" href="/ai-ui.css">
+  <link rel="stylesheet" href="/translation-panel.css">
+<link rel="stylesheet" href="/ocr.css">
+  <link rel="stylesheet" href="/translation-reader.css">
+</head>
+<body data-leafnote-root="pdf-noter">
+  <main id="browser-access-notice"><h1>页笺 PDF · 自动化窗口</h1><p>请在桌面主窗口阅读和编辑。此页面可供脚本连接。</p></main>
+  <dialog id="native-picker-overlay" aria-label="正在选择文件"><p role="status">请在文件选择窗口中选择文件或取消。</p></dialog>
+  <dialog id="rename-dialog" class="choice-dialog"><form method="dialog">
+    <label for="rename-name">新的 PDF 文件名</label><input id="rename-name" class="search-field" required autocomplete="off">
+    <div class="dialog-footer"><button value="rename" class="primary-button">重命名</button><button value="cancel" formnovalidate>取消</button></div>
+  </form></dialog>
+  <nav class="tool-bar toolbar-surface" id="shell-toolbar" aria-label="文件、阅读和批注工具">
+    <a class="brand" href="#" id="home-button" aria-label="最近打开的 PDF" title="最近打开的 PDF"><span class="brand-mark" data-icon="book"></span><span class="brand-name">页笺 PDF</span></a>
+    <button class="tool" id="app-menu-button" type="button" aria-label="应用菜单" title="应用菜单" aria-controls="app-menu" aria-expanded="false"><span data-icon="menu"></span><small id="ocr-badge" hidden></small></button>
+    <div class="shell-popover" id="app-menu" role="group" aria-label="应用菜单" inert>
+      <button id="open-button" type="button"><span data-icon="folder"></span>打开 PDF</button>
+      <button id="menu-path-open" type="button"><span data-icon="file"></span>输入本地路径</button>
+      <button class="save-status" id="save-status" type="button" title="保存 (Ctrl+S)" disabled><span class="status-dot"></span><span>本地保存</span></button>
+      <button id="rename-pdf" type="button" data-document-control disabled><span data-icon="edit"></span>重命名 PDF</button>
+      <button id="save-copy" type="button" data-document-control disabled title="另存为 (Ctrl+Shift+S)"><span data-icon="file"></span>另存为…</button>
+      <button id="print-pdf" type="button" data-document-control disabled aria-keyshortcuts="Control+P" title="打印原始 PDF (Ctrl+P)"><span data-icon="print"></span>打印原始 PDF</button>
+      <button id="bookx-import-button" type="button"><span data-icon="book"></span>迁移 BookxNote 笔记</button>
+      <button id="ocr-button" type="button" data-document-control disabled><span data-icon="search"></span>OCR 文字识别 <span id="ocr-menu-progress"></span></button>
+      <button id="draft-download" type="button" hidden><span data-icon="download"></span>下载草稿</button>
+      <button id="draft-import" type="button" title="将其他窗口导出的草稿载入当前 PDF" disabled><span data-icon="upload"></span>导入草稿</button>
+      <button id="export-button" type="button" disabled><span data-icon="download"></span>导出备份</button>
+      <button id="menu-import-button" type="button"><span data-icon="upload"></span>导入备份</button>
+      <button id="fullscreen-button" type="button" title="全屏 (F11)"><span data-icon="fullscreen"></span><span data-fullscreen-label>全屏</span></button>
+    </div>
+    <div class="page-controls">
+      <input id="page-number" aria-label="当前阅读页" aria-keyshortcuts="Control+G" title="跳转页码 (Ctrl+G)，输入后按 Enter" type="number" min="1" value="1" data-document-control disabled>
+      <span id="page-total">/ —</span>
+    </div>
+    <button class="tool" id="outline-button" type="button" aria-label="目录" title="PDF 目录" aria-controls="outline-panel" aria-expanded="false" disabled><span data-icon="outline"></span></button>
+    <div class="toolbar-note-list">
+      <button class="icon-button" id="notes-list-button" title="所有批注" aria-label="所有批注" aria-describedby="note-count" data-icon="notes-list" data-document-control disabled></button><span class="count" id="note-count">0</span>
+    </div>
+    <div id="toolbar-groups">
+      <button class="tool toolbar-group" id="pdf-search-button" type="button" aria-label="搜索" aria-controls="pdf-search-panel" aria-expanded="false" title="搜索当前 PDF (Ctrl+F)" disabled><span data-icon="search"></span></button>
+      <button class="tool toolbar-group" id="translation-button" type="button" aria-label="PDF 翻译" title="PDF 翻译" aria-controls="translation-panel" aria-expanded="false" data-document-control disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12M8 2v3M4 8c1 3 4 6 8 8M12 5c-1 5-4 9-9 12M13 21l4.5-12 4.5 12M14.5 17h6"/></svg></button>
+      <div class="tool-group toolbar-group ai-history-tools" role="group" aria-label="AI 批注历史">
+        <button class="tool" id="ai-undo" type="button" aria-label="撤销 AI 批注" title="撤销上一步 AI 批注" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5M4 8h10a7 7 0 0 1 7 7"/><path d="m4 21 2.8-6.2L9.5 21m-4.6-2h3.7m4.1-4.2V21"/></svg></button>
+        <button class="tool" id="ai-redo" type="button" aria-label="重做 AI 批注" title="重做上一步 AI 批注" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-5 5m4-5H10a7 7 0 0 0-7 7"/><path d="m10 21 2.8-6.2 2.7 6.2m-4.6-2h3.7m4.1-4.2V21"/></svg></button>
+        <button class="tool" id="ai-version-info" type="button" aria-label="AI 批注版本信息" title="AI 批注版本信息" aria-haspopup="dialog" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v14H4zM9 2h11v13M7 9h6M7 13h5"/></svg><small>0/0</small></button>
+      </div>
+      <div class="tool-group toolbar-group" role="group" aria-label="文字选择">
+        <button class="tool active" data-tool="select" aria-label="选择文字" title="选择文字 (V)" aria-pressed="true" data-document-control disabled><span data-icon="cursor"></span></button>
+        <label class="selection-popup-option" title="选中文字时自动弹出批注小窗"><input id="auto-selection-popup" type="checkbox" aria-label="选中文字时自动弹出批注小窗" checked data-document-control disabled><span data-icon="selection-popup"></span></label>
+      </div>
+      <button class="tool toolbar-group" data-tool="region" aria-label="区域批注" title="框选区域 (R)" aria-pressed="false" data-document-control disabled><span data-icon="region"></span></button>
+      <div class="tool-group toolbar-group">
+        <button class="tool" data-tool="pen" aria-label="画笔" title="画笔 (P) · 按住 Shift 连续点击画折线，松开完成 · 水平／垂直轻微吸附" aria-pressed="false" data-document-control disabled><span data-icon="pen"></span></button>
+        <label class="ink-note-option" title="绘画时创建批注：勾选后每笔结束打开文字编辑框；不勾选时只留下可保存、撤销和擦除的笔迹"><input id="pen-create-note" type="checkbox" aria-label="绘画时创建批注" data-document-control disabled><span data-icon="note-add"></span></label>
+        <label class="pen-settings" title="新笔迹粗细，单位为 PDF 页面点"><span data-icon="stroke-width"></span><input id="pen-width" aria-label="画笔粗细" type="range" min="0.5" max="20" step="0.5" value="2" data-document-control disabled><input id="pen-width-value" aria-label="画笔粗细数值" type="number" min="0.5" max="20" step="0.5" value="2" data-document-control disabled><span>pt</span></label>
+      </div>
+      <div class="tool-group toolbar-group">
+        <button class="tool" data-tool="eraser" aria-label="橡皮擦" title="橡皮擦 (E)" aria-pressed="false" data-document-control disabled><span data-icon="eraser"></span></button>
+        <div id="eraser-settings" hidden><select id="eraser-mode" aria-label="橡皮擦模式" title="橡皮擦模式" data-document-control disabled><option value="object">对象</option><option value="pixel">像素</option></select><label id="eraser-diameter-controls" class="pen-settings" title="橡皮擦直径，单位为 PDF 页面点"><span data-icon="diameter"></span><input id="eraser-diameter" aria-label="橡皮擦直径" type="range" min="1" max="100" step="1" value="20" data-document-control disabled><input id="eraser-diameter-value" aria-label="橡皮擦直径数值" type="number" min="1" max="100" step="1" value="20" data-document-control disabled><span>pt</span></label></div>
+      </div>
+      <button class="tool toolbar-group" data-tool="image" aria-label="插入图片" title="点击原文或批注页选择图片 (I)" aria-pressed="false" data-document-control disabled><span data-icon="image"></span></button>
+      <div class="color-palette toolbar-group toolbar-divider-before" id="color-palette" aria-label="批注颜色"></div>
+      <div class="tool-group toolbar-group toolbar-divider-before">
+        <div class="zoom-controls" aria-label="软件缩放"><button class="icon-button" id="zoom-out" aria-label="缩小软件" title="缩小软件 (Ctrl+−)" data-icon="minus"></button><output id="ui-zoom-value" title="软件界面缩放">100%</output><button class="icon-button" id="zoom-in" aria-label="放大软件" title="放大软件 (Ctrl++)" data-icon="plus"></button></div>
+        <select id="zoom-select" aria-label="缩放比例" title="PDF 与批注画布缩放 (Ctrl+滚轮)" data-document-control disabled><option value="fit">画布适宽</option><option value="0.08">画布 8%</option><option value="0.1">画布 10%</option><option value="0.15">画布 15%</option><option value="0.25">画布 25%</option><option value="0.5">画布 50%</option><option value="0.75">画布 75%</option><option value="1">画布 100%</option><option value="1.25">画布 125%</option><option value="1.5">画布 150%</option><option value="2">画布 200%</option><option value="3">画布 300%</option><option value="4">画布 400%</option></select>
+      </div>
+      <div class="tool-group toolbar-group">
+        <span class="icon-select reading-mode-control"><span class="select-icon" data-icon="continuous"></span><span class="select-icon alternate-icon" data-icon="spread"></span><select id="reading-mode" aria-label="阅读视图" title="阅读视图：单页连续" data-document-control disabled><option value="single">单页连续</option><option value="double">双页连续</option></select></span>
+        <label class="cover-option" title="封面单页：双页模式中让首页单独放在右侧" hidden><input id="cover-single" type="checkbox" aria-label="封面单页" data-document-control disabled><span data-icon="cover"></span></label>
+        <button class="tool" id="display-options" type="button" aria-label="显示选项" title="显示选项" popovertarget="display-options-panel" data-document-control disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <div class="tool-group toolbar-group minimap-tools" role="group" aria-label="鸟瞰图">
+        <button id="minimap-toggle" class="tool" type="button" title="鸟瞰图" aria-label="鸟瞰图" aria-controls="minimap-panel" aria-pressed="false" data-document-control disabled><span data-icon="minimap"></span></button>
+        <button id="minimap-options" class="tool" type="button" title="鸟瞰图显示方式" aria-label="鸟瞰图显示方式" popovertarget="minimap-options-panel" data-document-control disabled><span data-icon="minimap-options"></span></button>
+      </div>
+      <span class="icon-select theme-control toolbar-group"><span class="select-icon" data-icon="sun"></span><span class="select-icon alternate-icon" data-icon="warm"></span><select id="theme-select" aria-label="颜色主题" title="颜色主题：白色"><option value="white">白色</option><option value="warm">暖色</option></select></span>
+      <button class="tool toolbar-group" id="settings-button" title="设置" aria-label="设置" disabled><span data-icon="settings"></span></button>
+    </div>
+    <button class="tool" id="toolbar-more" type="button" aria-label="更多工具" title="更多工具" aria-controls="toolbar-overflow" aria-expanded="false"><span data-icon="more"></span></button>
+    <div class="shell-popover toolbar-surface" id="toolbar-overflow" role="group" aria-label="更多工具" inert>
+      <div class="toolbar-info-actions">
+        <button id="version-history-button" type="button" aria-label="版本记录" aria-haspopup="dialog" aria-controls="version-history-dialog"><span data-icon="clock"></span>版本记录 <small id="current-version"></small></button>
+        <button id="help-button" type="button" aria-label="使用帮助" title="使用帮助与快捷键"><span data-icon="help"></span>使用帮助</button>
+      </div>
+    </div>
+  </nav>
+  <dialog id="ai-version-dialog" aria-labelledby="ai-version-title">
+    <div class="dialog-heading"><h2 id="ai-version-title">AI 批注版本</h2><button type="button" class="icon-button" data-close="ai-version-dialog" aria-label="关闭" data-icon="close" autofocus></button></div>
+    <div class="ai-version-list"></div>
+  </dialog>
+  <div id="display-options-panel" popover aria-label="显示选项">
+    <label><input id="clean-reading" type="checkbox">纯净浏览</label>
+    <label><input id="show-connectors" type="checkbox" checked>显示批注连接线</label>
+  </div>
+  <div id="minimap-options-panel" popover aria-label="鸟瞰图显示方式">
+    <fieldset><legend>位置</legend><label><input type="radio" name="minimap-side" value="left">左侧</label><label><input type="radio" name="minimap-side" value="right">右侧</label></fieldset>
+    <fieldset><legend>显示方式</legend><label><input type="radio" name="minimap-dock" value="pinned">固定</label><label><input type="radio" name="minimap-dock" value="floating">浮动</label></fieldset>
+  </div>
+  <dialog id="ocr-dialog" class="choice-dialog" aria-labelledby="ocr-title">
+    <header><h2 id="ocr-title">OCR 文字识别</h2><button id="ocr-close" type="button" aria-label="关闭">×</button></header>
+    <p id="ocr-document"></p><p id="ocr-assessment" role="status"></p>
+    <div class="ocr-options"><label>识别方式<select id="ocr-mode"><option value="fill">补全缺失 OCR</option><option value="redo">重新识别已有 OCR</option></select></label>
+    <label>文字语言<select id="ocr-profile"><option value="auto">自动选择</option><option value="en">英文</option><option value="cjk">中文／日文混排</option></select></label></div>
+    <p>在本机后台识别，可继续阅读和编辑。完成后自动打开 OCR 版，原件保留为带 _NoOCR 后缀的 PDF。</p>
+    <p id="ocr-status" role="status"></p><progress id="ocr-progress" max="100" hidden></progress>
+    <details id="ocr-report" hidden><summary>逐页报告</summary><ul></ul></details>
+    <div class="ocr-actions"><button id="ocr-install" type="button" hidden>安装离线组件…</button><button id="ocr-discard" type="button" hidden>放弃任务</button><button id="ocr-pause" type="button" hidden>暂停</button><button id="ocr-start" type="button">开始识别</button></div>
+  </dialog>
+  <aside id="ocr-lock-dialog" role="alertdialog" aria-labelledby="ocr-lock-title" hidden>
+    <h2 id="ocr-lock-title">等待解除文件占用</h2><p id="ocr-lock-message"></p><button id="ocr-retry" type="button">立即重试</button>
+  </aside>
+  <section id="translation-panel" aria-label="PDF 翻译" hidden>
+    <div id="translation-choices">
+      <header><h2>PDF 翻译</h2><button id="translation-configure" class="translation-action" type="button">AI 翻译</button></header>
+      <label>译本<select id="translation-variant"><option value="">原文</option></select></label>
+      <label>显示方式<select id="translation-mode" disabled><option value="overlay">原位覆盖</option><option value="peek">按住 Alt 看译文</option><option value="side">左侧对照</option></select></label>
+      <button id="translation-import" type="button">导入译本…</button>
+      <input id="translation-import-file" type="file" accept=".pdf,application/pdf" hidden>
+      <button id="translation-export" type="button" disabled>导出此副本</button>
+      <div id="translation-import-replace" hidden>
+        <p id="translation-import-message"></p>
+        <button id="translation-import-confirm" class="translation-action" type="button">替换并导入</button>
+        <button id="translation-import-cancel" type="button">取消</button>
+      </div>
+      <p id="translation-empty">尚无译本</p>
+    </div>
+    <div id="translation-setup" hidden>
+      <header><h2>AI 翻译</h2><button id="translation-back" type="button">返回译本</button></header>
+      <div class="translation-languages"><label>源语言<select id="translation-from"></select></label><span aria-hidden="true">→</span><label>目标语言<select id="translation-to"></select></label></div>
+      <button id="translation-prepare" class="translation-action" type="button">生成翻译提示词</button>
+      <div id="translation-replace" hidden>
+        <p>已有此语言方向的译本。新译本完成后会替换旧版。</p>
+        <button id="translation-confirm" class="translation-action" type="button">重新翻译</button><button id="translation-decline" type="button">取消</button>
+      </div>
+      <div id="translation-prompt-box" hidden>
+        <label>粘贴给 Agent 的提示词<textarea id="translation-prompt" readonly rows="5"></textarea></label>
+        <button id="translation-copy" type="button">复制提示词</button>
+      </div>
+    </div>
+    <p id="translation-status" role="status"></p>
+    <div class="translation-job-actions"><button id="translation-continue" type="button" hidden>查看续译提示词</button><button id="translation-cancel" type="button" hidden>取消任务</button><button id="translation-report" type="button" hidden>查看处理结果</button><button id="translation-retranslate" type="button" hidden>按此语言方向重译</button></div>
+    <div id="translation-report-body" hidden><ul></ul><button id="translation-report-more" type="button" hidden>更多页</button></div>
+  </section>
+  <nav class="document-tabs" id="document-tabs" aria-label="打开的文档" role="tablist"><button class="document-tab home-tab active" id="home-tab" role="tab" aria-selected="true" type="button">最近打开</button></nav>
+  <div id="document-area">
+  <main id="recent-page" aria-label="最近打开的 PDF">
+    <div class="recent-content"><div class="recent-heading"><div><span class="overline">YOUR READING DESK</span><h1>最近打开的 PDF</h1><p>继续阅读，或打开一本新书。</p></div><div class="recent-actions">
+      <button type="button" class="panel-action" id="home-agent-setup" aria-controls="agent-setup" aria-haspopup="dialog"><span data-icon="settings" aria-hidden="true"></span>Agent 初始化与批注风格</button>
+      <button type="button" class="quiet-button" id="restore-window-tabs" hidden disabled><span data-icon="clock" aria-hidden="true"></span><span class="restore-tabs-label">恢复上次标签页</span></button>
+      <button class="text-button" id="library-path-open">输入本地路径</button><button class="quiet-button" id="import-button"><span data-icon="upload"></span>导入备份</button><button class="primary-button" id="library-open"><span data-icon="plus"></span>打开 PDF</button></div></div>
+    <input id="recent-search" class="search-field" type="search" placeholder="搜索文件名或路径…" aria-label="搜索最近打开的 PDF"><div id="document-list"></div><div class="recent-extra"><button class="text-button" id="path-open">输入本地路径</button><button class="text-button" id="demo-button">先试试示例文档 ↗</button></div></div>
+  </main>
+  <aside id="outline-panel" aria-label="PDF 目录" hidden><div class="outline-heading"><h2>目录</h2><div class="outline-actions"><button id="outline-locate" type="button" aria-label="定位当前节" title="定位当前节" data-icon="outline-locate" disabled></button><button id="outline-collapse-all" type="button" aria-label="全部折叠" title="全部折叠" data-icon="outline-collapse" disabled></button><button id="outline-expand-all" type="button" aria-label="全部展开" title="全部展开" data-icon="outline-expand" disabled></button><button id="outline-pin" type="button" data-icon="outline-pin" aria-pressed="false" aria-label="固定目录" title="固定目录"></button><button id="outline-close" type="button" aria-label="关闭目录">×</button></div></div><div id="outline-tree" role="tree" aria-label="PDF 目录"></div><div id="outline-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="outline-panel" aria-label="调整目录宽度" title="拖动调整目录宽度，双击恢复默认宽度"></div></aside>
+  <aside id="minimap-panel" aria-label="PDF 鸟瞰图" hidden>
+    <div class="minimap-track" role="scrollbar" tabindex="0" aria-label="鸟瞰图滚动位置" aria-controls="canvas-viewport" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="minimap-paper-viewport" aria-hidden="true"><div class="minimap-strip"></div></div>
+      <div class="minimap-slider" hidden></div>
+    </div>
+    <div id="minimap-resizer" role="separator" tabindex="0" aria-label="调整鸟瞰图宽度" aria-controls="minimap-panel" aria-orientation="vertical" title="拖动调整宽度，双击恢复默认"></div>
+  </aside>
+  <div id="minimap-guide" hidden></div>
+  <main class="workspace" id="workspace" hidden>
+    <section class="reading-pane" aria-label="PDF 阅读区">
+      <div id="reader" aria-label="连续 PDF 页面"></div>
+      <div class="welcome" id="welcome">
+        <div class="welcome-illustration"><div class="mini-page"><i></i><i></i><i></i><b></b><i></i><i></i></div><div class="mini-note"><span data-icon="pen"></span><i></i><i></i></div><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M125 75C135 28 48 15 33 44" fill="none" stroke="#88ac98" stroke-width="2"/><path d="m28 36 4 10 10-3" fill="none" stroke="#88ac98" stroke-width="2"/></svg></div>
+        <span class="overline">A LITTLE SPACE FOR YOUR THOUGHTS</span><h1>阅读，让想法留下来。</h1><p>在左侧读一页书，在右侧记下一个想法。<br>文字、手绘和图片，都有自己的落点。</p>
+        <button class="primary-button large" id="welcome-open"><span data-icon="folder"></span>打开本地 PDF</button>
+        <span class="welcome-hint">也可以把 PDF 文件拖到这里 · 批注保存在 PDF 旁</span>
+      </div>
+    </section>
+    <section class="notes-pane" aria-label="批注区">
+      <div id="notes-board"><div class="notes-empty" id="notes-empty"><span data-icon="note"></span><h2>思考的留白</h2><p>选择文字或框选一个区域，<br>让第一条批注从这里开始。</p><div class="note-tip"><span data-icon="move"></span>拖动卡片标题，可以自由摆放</div></div><div id="cards"></div></div>
+    </section>
+    <svg id="connectors" aria-hidden="true"><defs><marker id="arrow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="connector-paths"></g></svg>
+  </main>
+  </div>
+  <div class="selection-popover" id="selection-popover" hidden></div>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions" hidden></div>
+  <div id="connection-status" role="status" hidden><span>本地服务暂时不可用，未保存内容已保留。</span><button id="retry-connection">重新连接</button></div>
+  <dialog id="library-dialog"></dialog>
+  <section id="agent-setup" data-language-surface popover="manual" role="dialog" aria-labelledby="agent-setup-title">
+    <div class="dialog-heading"><h2 id="agent-setup-title">配置你的 Agent</h2><button id="agent-close" type="button" class="icon-button" aria-label="关闭初始化向导" data-icon="close"></button></div>
+    <p>复制提示词，粘贴到这台电脑上的 Agent。连接成功后，页笺会在这里显示确认。</p>
+    <button id="agent-copy" type="button" class="primary-button">复制配置提示词</button>
+    <textarea id="agent-prompt" rows="4" readonly aria-label="可复制的配置提示词" hidden></textarea>
+    <label for="agent-style">我的批注风格</label>
+    <textarea id="agent-style" rows="2" maxlength="2400" placeholder="例如：先用一句话概括，再解释关键术语"></textarea>
+    <label for="agent-reference">参考已打开的 PDF</label><select id="agent-reference"></select>
+    <div class="setup-actions"><button id="agent-save-style" class="panel-action" type="button">保存风格</button><button id="agent-skip" class="panel-action" type="button">稍后配置</button></div>
+    <p id="agent-state" role="status" aria-live="polite"></p>
+  </section>
+  <dialog id="reader-update-dialog" aria-labelledby="reader-update-heading">
+    <div class="dialog-heading"><h2 id="reader-update-heading">页笺更新</h2><button type="button" class="icon-button" data-close="reader-update-dialog" aria-label="关闭" data-icon="close"></button></div>
+    <p id="reader-update-versions" hidden></p>
+    <p id="reader-update-advance" hidden></p>
+    <p id="reader-update-detail" role="status" aria-live="polite"></p>
+    <div class="setup-actions"><button id="update-download" type="button" class="primary-button" hidden>版本更新</button><small id="update-settings-hint" hidden>关闭后可在「设置 → 通用 → 检查更新」找到。</small><button id="update-restart" type="button" class="primary-button" hidden>保存并重启</button><button id="update-later" type="button" class="panel-action" hidden>下次启动更新</button></div>
+  </dialog>
+  <dialog id="default-pdf-dialog" class="choice-dialog" aria-labelledby="default-pdf-title" aria-describedby="default-pdf-message">
+    <form method="dialog">
+      <h2 id="default-pdf-title">将页笺设为默认 PDF 阅读器？</h2>
+      <p id="default-pdf-message">继续后会打开 Windows 默认应用设置。请为 .pdf 选择「页笺 PDF」，以后双击 PDF 就会用页笺打开。</p>
+      <div class="setup-actions"><button value="cancel" class="panel-action" autofocus>取消</button><button value="confirm" class="primary-button">打开 Windows 设置</button></div>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-heading">
+    <div class="dialog-heading"><h2 id="settings-heading">设置</h2><button type="button" class="icon-button settings-close" aria-label="关闭设置" data-icon="close"></button></div>
+    <div class="settings-pages">
+      <div role="tablist" aria-orientation="vertical" aria-label="设置分类" class="settings-tabs">
+        <button type="button" id="settings-general-tab" role="tab" aria-controls="settings-general" aria-selected="true" data-settings-tab="general">通用</button>
+        <button type="button" id="settings-palette-tab" role="tab" aria-controls="settings-palette" aria-selected="false" data-settings-tab="palette" tabindex="-1">颜色盘</button>
+      </div>
+      <section id="settings-general" role="tabpanel" aria-labelledby="settings-general-tab">
+        <label for="ui-language">界面语言</label>
+        <select id="ui-language" translate="no"><option value="zh-CN" lang="zh-CN">简体中文</option><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option></select>
+        <small id="ui-language-revision" aria-live="polite"></small>
+        <div id="ui-language-progress" hidden><label for="ui-language-meter">正在加载语言包…</label><progress id="ui-language-meter" max="100"></progress></div>
+        <p id="ui-language-error" aria-live="polite" hidden></p>
+        <div class="settings-general-actions">
+          <button id="open-agent-setup" class="panel-action" type="button" aria-controls="agent-setup" aria-haspopup="dialog"><span data-icon="settings" aria-hidden="true"></span>Agent 初始化与批注风格</button>
+          <button id="open-default-pdf" class="panel-action" type="button" aria-controls="default-pdf-dialog" aria-haspopup="dialog" disabled>将页笺设为默认 PDF 阅读器</button>
+        </div>
+        <div class="settings-external-links">
+          <div class="settings-checkbox-row"><input id="automatic-updates" type="checkbox" checked> <label for="automatic-updates">每天检查程序更新</label></div>
+          <button id="check-reader-updates" class="panel-action" type="button">检查更新</button>
+        </div>
+        <div class="settings-external-links">
+          <div class="settings-checkbox-row"><input id="external-links-enabled" type="checkbox"> <label for="external-links-enabled">允许点击外部链接</label></div>
+          <label for="external-link-browser">打开外部链接的浏览器</label>
+          <select id="external-link-browser">
+            <option value="system">系统默认浏览器</option>
+            <option value="chrome">Google Chrome</option>
+            <option value="edge">Microsoft Edge</option>
+          </select>
+        </div>
+      </section>
+      <section id="settings-palette" role="tabpanel" aria-labelledby="settings-palette-tab" hidden>
+    <form><fieldset><legend>批注颜色</legend>
+      <p>最多保留 8 种常用颜色，供工具栏、高亮小窗和批注编辑框使用。保存配置不改变已有批注的颜色。</p>
+      <div class="settings-color-grid"></div>
+      <div class="settings-actions"><button type="button" class="quiet-button" id="reset-annotation-colors">恢复默认颜色</button><button type="submit" class="primary-button" id="save-annotation-colors">保存颜色</button></div>
+    </fieldset></form>
+    <p role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="path-dialog"><form id="path-form"><div class="dialog-heading"><h2>输入本地 PDF 路径</h2><button type="button" class="icon-button" data-close="path-dialog" aria-label="关闭" data-icon="close"></button></div><input id="path-input" class="search-field" aria-label="PDF 路径" placeholder="例如 C:\Books\book.pdf" required><div class="dialog-footer"><button class="primary-button" type="submit">打开 PDF</button></div></form></dialog>
+  <dialog id="notes-dialog"><div class="dialog-heading"><h2>所有批注</h2><button class="icon-button" data-close="notes-dialog" aria-label="关闭批注列表" data-icon="close"></button></div><input id="note-search" class="search-field" placeholder="搜索摘录或笔记…" aria-label="搜索批注"><div id="notes-list"></div></dialog>
+  <dialog id="help-dialog"><div class="dialog-heading"><h2>留住阅读中的想法</h2><button class="icon-button" data-close="help-dialog" aria-label="关闭帮助" data-icon="close"></button></div><div class="help-content"><p><b>开源许可</b>页笺采用 GNU AGPLv3。每个公开版提供同版本的 <a href="https://github.com/Sayuqwq/pdf_noter/releases" target="_blank" rel="noopener noreferrer">对应源码与构建说明</a>。</p><p><kbd>Ctrl+P</kbd><b>打印原始 PDF</b>打印当前文档的原生页面。</p><p><kbd>Ctrl+G</kbd><b>跳转页码</b>输入页码后按 Enter 跳转。</p><p><kbd>V</kbd><b>文字批注</b>拖选 PDF 文字，点击颜色高亮，点击“批注”编辑。点击原文标记可选中，再点击小窗中的批注图标编辑，悬停可查看各图标说明。</p><p><kbd>R</kbd><b>区域批注</b>在页面框选任意位置；输入正文后显示相连的批注框。选中后可拖动框边移动，拖动八个手柄调整大小。纯图片扫描件也可使用。</p><p><kbd>P</kbd><b>画笔与折线</b>在页面直接画线，可在工具栏设置 0.5–20 pt 粗细。按住 Shift，第一次点击定起点，再次点击固定折点；移动鼠标预览直线，松开 Shift 完成，Esc 取消。接近水平／垂直的 5° 范围内吸附；仅保存点击过的折点，整条折线可一次撤销。“绘画时创建批注”勾选后每笔结束打开文字编辑框，未勾选时仅留下笔迹，松笔后不选中，也不能点击选中；仍可擦除、撤销和保存。旧版本笔迹保留原有选择行为。</p><p><kbd>E</kbd><b>橡皮擦</b>对象模式擦除整笔，像素模式仅擦除经过的局部；只作用于手绘笔迹。直径 1–100 pt，调整后在工具栏下方预览 3 秒，其他操作立即取消。一次拖动可一步撤销；完全擦除笔迹时保留其文字为无源框。</p><p><kbd>I</kbd><b>插入图片</b>按 I 后点击原文页或批注页的落点，再选择图片。也可以按 Ctrl+V 粘贴，或拖入 SVG、PNG、JPEG、WebP 文件。图片可在两栏和各页之间移动，拖动四角可等比缩放。</p><p><span data-icon="move"></span><b>移动批注</b>拖动批注框左边的六点手柄移动。拖住控件时可以滚动、缩放或右键平移。内容放不下时在框内纵向滚动，箭头始终指向原文标记边缘。</p><p><b>高亮字色</b>在编辑器中设置“原文字色”：自动、黑字、白字或自定义。高亮直接叠加在 PDF 画面上，保留原字体。</p><p><b>缩放与滚动</b>工具栏 −/+ 和 Ctrl+−/+ 缩放软件；Ctrl+0 复位。Ctrl+滚轮缩放画布，常用范围为 8%–400%。单双页切换时保持纸面字号，单页 150% 对应双页 300%。选“画布适宽”可按当前布局重新适宽；Shift+滚轮横向滚动，鼠标下的流程图和表格优先，到边缘后滚动双栏。普通滚轮纵向滚动。按住鼠标右键拖动可平移双栏页面，单击右键打开应用菜单，可复制、剪切和粘贴文字或图片。</p><p><span data-icon="download"></span><b>本地保存</b>按 Ctrl+S 或点击应用菜单中的保存状态，将当前修改保存到 PDF 旁。关闭独立程序时选择“离开”会保存所有标签后退出，“取消”保持未保存；保存失败会保留窗口。关闭单个标签仍可选择保存、放弃或取消；崩溃草稿可在重开时恢复。“导出备份”包含原 PDF、笔记和图片，可在文档库重新导入。</p><p><kbd>Del</kbd><b>删除批注</b>选中批注后按 Del 删除，Ctrl+Z 可撤销。高亮小窗也可删除整条批注，或“删除标记，保留批注框”，将正文和引用保留在原位并转为无源批注。没有正文时不能保留空框。</p><p><b>对象链接</b>在批注页右键选择“创建对象链接”，双击目标。双击链接可定位并选中目标。位置链接和对象链接都可以双击左右边框适应宽度，双击上下边框适应高度，双击右下角同时适应宽高。</p><p><b>复制控件</b>选中批注框、图片或链接后，Ctrl+C/V 复制粘贴，Ctrl+D 原位复制。多个控件可一起复制和撤销。跨 PDF 可粘贴批注框和图片。</p><p><kbd>Ctrl+F</kbd><b>搜索 PDF</b>默认搜索 PDF 原文，也可勾选批注框和链接。按控件实际位置筛选页码，可限定起止页码，查看进度并停止。点击结果或使用 F3 / Shift+F3 定位；搜索依赖已有文字层，不自动生成 OCR。</p><p><b>阅读位置</b>纵向、横向滚轮、右键拖动及缩放停止约 1.5 秒后记录一个回溯点；连续操作合并。鼠标 4/5 后退和前进，同时恢复画布比例、软件比例及横纵位置。直接拖动滚动条和跳转页码也会记录；卡片及表格内部滚动不新增点。在顶部工具栏输入页码并按 Enter 跳转，使用 0.5 秒柔和动画；跳转期间暂时锁定滚动。阅读历史独立于批注撤销。</p><p><b>批注颜色设置</b>工具栏点击“设置”，配置八种常用颜色，保存后应用到顶部色板、高亮小窗和批注编辑框。支持恢复默认；已有批注颜色不变，设置窗口中的 Ctrl+S 只保存颜色配置。</p><p><b>颜色主题</b>工具栏切换白色或暖色，PDF 纸面、批注区域和界面整体变化并记住选择，不修改原 PDF。</p><p><b>取消选择</b>单击画布空白处或按 Esc 取消对象选中。编辑内容保留为未保存修改；拖动过程中按 Esc 撤销本次拖动。</p><p><b>鸟瞰图</b>拖动灰色视图框浏览，点击缩略页定位。鸟瞰图一屏能显示整份 PDF 时，视图框自动隐藏。F11 全屏沿用当前开关。拖动内侧边线可将宽度调到单页基准宽度的 1/24 至 1/3，双击边线恢复到 1/6。切换单页、双页或单独封面时保留宽度。工具栏可切换左右、固定或浮动，每份 PDF 分别记住选择。</p><p><b>文件与标签</b>Ctrl+O 打开 PDF，Ctrl+W 关闭当前标签。Ctrl+Tab 和 Ctrl+Shift+Tab 切换标签，Ctrl+1 至 8 选择对应标签，Ctrl+9 选择最后一个。应用菜单可重命名整组文件，Ctrl+Shift+S 将当前批注和译本另存为新 PDF。</p><p><b>草稿迁移</b>在原窗口的应用菜单中点击“下载草稿”，在专用阅读器窗口打开同一 PDF 后从菜单选择“导入草稿”。载入后按 Ctrl+S 才写入依附文件。</p><p><b>撤销与重做</b>Ctrl+Z 撤销，Ctrl+Shift+Z 或 Ctrl+Y 重做。文字编辑保留细粒度撤销，完成编辑后作为文档历史的一步。</p><p class="muted">支持单页连续及双页连续视图，可将封面单独放在右侧。原始 PDF 保持完整。已有 OCR 文字层可直接选字；纯图片扫描件当前不自动生成 OCR。加载中断可重试该页，断线时未保存编辑会保留为草稿。</p></div></dialog>
+  <dialog id="version-history-dialog" aria-labelledby="version-history-heading" aria-describedby="version-history-intro">
+    <div class="dialog-heading"><h2 id="version-history-heading">版本记录</h2><button class="icon-button" data-close="version-history-dialog" aria-label="关闭版本记录" data-icon="close" autofocus></button></div>
+    <p id="version-history-intro">从 v0.1.0 开始记录，后续版本按新到旧排列。</p>
+    <div class="release-browser">
+      <nav class="release-navigation" aria-label="版本分类导航">
+        <details><summary>语言更新</summary><div id="release-language-items"></div></details>
+        <details><summary translate="no">pushed</summary><div id="release-pushed-items"></div></details>
+      </nav>
+      <div id="release-list" tabindex="0" role="region" aria-label="历代版本更新内容"></div>
+    </div>
+  </dialog>
+  <input id="image-input" type="file" accept="image/svg+xml,.svg,image/png,image/jpeg,image/webp" hidden>
+  <input id="draft-input" type="file" accept="application/json,.json" hidden>
+  <script type="module" src="/reader-entry.js"></script>
+</body>
+</html>

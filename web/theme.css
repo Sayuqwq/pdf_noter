@@ -1,0 +1,55 @@
+:root {
+  --action-fill:#e5eee8;
+  --action-hover:#d4e5da;
+  --action-pressed:#c4daca;
+  --action-border:#81978a;
+  --action-text:#254c39;
+}
+:root[data-theme="warm"]{
+  --action-fill:#e7ebd9;
+  --action-hover:#dce3c9;
+  --action-pressed:#cfd9b9;
+  --action-border:#899574;
+  --action-text:#344a30;
+  --theme-paper:#f5efd6;
+  --theme-surface:#f8f2df;
+  --theme-chrome:#f3ecd8;
+  --theme-border:#ded4ba;
+  --line:#ded4ba;
+  background:#eee7d4;
+}
+:is(button.panel-action, #translation-panel button, .bookx-import button) {
+  min-height:30px;
+  padding:5px 10px;
+  border:1px solid var(--action-border);
+  border-radius:6px;
+  background:var(--action-fill);
+  color:var(--action-text);
+  font-weight:550;
+  line-height:1.35;
+}
+:is(button.panel-action, #translation-panel button, .bookx-import button):enabled:hover { background:var(--action-hover) }
+:is(button.panel-action, #translation-panel button, .bookx-import button):enabled:active { background:var(--action-pressed) }
+:is(button.panel-action, #translation-panel button, .bookx-import button):focus-visible { outline:2px solid var(--green); outline-offset:2px }
+:is(button.panel-action, #translation-panel button, .bookx-import button):disabled {
+  opacity:.62;
+  cursor:not-allowed;
+}
+.panel-action > [data-icon] { display:inline-flex; vertical-align:middle; margin-inline-end:6px }
+.panel-action > [data-icon] .icon { width:16px; height:16px }
+:root[data-theme="warm"] :is(.app-header,.document-tab.active,#outline-panel,dialog,#native-picker-overlay,.selection-popover,.annotation-table-menu){background-color:var(--theme-surface);border-color:var(--theme-border)}
+:root[data-theme="warm"] :is(.tool-bar,.document-tabs,.pane-heading,.notes-pane>.pane-heading,.status-bar){background-color:var(--theme-chrome);border-color:var(--theme-border)}
+:root[data-theme="warm"] :is(#recent-page,.notes-pane,#canvas-sheet[data-reading-mode=double]){background-color:var(--theme-paper)}
+/* In spread mode this pane covers both PDF columns and must stay transparent. */
+:root[data-theme="warm"] #canvas-sheet[data-reading-mode=double]>.notes-pane{background:transparent}
+:root[data-theme="warm"] :is(#canvas-sheet>.reading-pane,.pdf-reader,.pdf-page){background-color:var(--theme-paper)}
+:root[data-theme="warm"] #canvas-viewport{scrollbar-color:#b9ab8e #eee7d4}
+:root[data-theme="warm"] :is(.quiet-button,#zoom-select,#reading-mode,#eraser-mode,#theme-select,.pen-settings input[type=number],.page-controls input,.search-field,.recent-content #document-list){background-color:var(--theme-surface);border-color:var(--theme-border)}
+:root[data-theme="warm"] :is(.leaf-annotation-editor,.leaf-annotation-editor .format-toolbar,.leaf-annotation-editor select,.leaf-annotation-editor .link-editor input){background-color:var(--theme-surface);border-color:var(--theme-border)}
+:root[data-theme="warm"] .leaf-annotation-editor .editor-body-viewport{background-color:#f9f1d8;--editor-frame-border:var(--theme-border)}
+:root[data-theme="warm"] .note-card{background-color:#f9f1d8;border-color:var(--theme-border);border-left-color:var(--mark,#83c5a8)}
+:root[data-theme="warm"] :is(.card-edit-host .leaf-annotation-editor){background:transparent}
+
+/* Old and new opaque scale levels overlap during refinement. Tint their
+   combined pixels once, only on pages that actually own a bitmap. */
+:root[data-theme="warm"] .pdf-bitmap-layer:has(>img,>canvas){mix-blend-mode:multiply}

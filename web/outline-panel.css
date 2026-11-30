@@ -1,0 +1,12 @@
+#document-area{position:relative}
+#document-area.outline-pinned{flex-direction:row}
+#outline-panel{width:min(var(--outline-width,260px),40%);padding-right:7px;height:100%;flex:none;min-width:0;overflow:hidden;background:#fffefa;border-right:1px solid #dce3d8;z-index:15;display:flex;flex-direction:column;position:absolute;left:0;top:0;box-shadow:5px 0 20px #263e2418}
+#outline-panel.pinned{position:relative;box-shadow:none}
+#outline-pin .outline-pin-slash{display:none}
+#outline-pin[aria-pressed=true] .outline-pin-slash{display:inline}
+#outline-resizer{position:absolute;inset:0 0 0 auto;width:7px;cursor:col-resize;touch-action:none;user-select:none;outline:none}
+#outline-resizer::after{content:'';position:absolute;inset:0 1px 0 auto;width:2px;background:transparent}
+#outline-resizer:is(:hover,:focus-visible,[data-dragging])::after{background:var(--theme-accent,#407b69)}
+.outline-heading{display:flex;align-items:center;flex-wrap:wrap;gap:4px;flex:none;min-height:43px;padding:4px 8px;border-bottom:1px solid #e3e8de;color:#647966}.outline-heading h2{flex:1;margin:0;font-size:12px;font-weight:600;white-space:nowrap}.outline-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:2px;max-width:100%}.outline-heading button{font-size:11px;color:#718b79;padding:5px 7px;border-radius:5px;min-height:28px}.outline-actions button[data-icon],#outline-close{width:28px;height:28px;padding:4px;flex:none;display:inline-flex;align-items:center;justify-content:center}.outline-actions svg.icon{width:17px;height:17px}.outline-actions button:disabled{opacity:.35;cursor:default}.outline-actions button:focus-visible{outline-offset:-2px}#outline-close{font-size:19px}
+#outline-tree{overflow:auto;min-height:0;padding:8px 0;scrollbar-width:thin}.outline-empty{font-size:12px;color:#9aa695;padding:18px 16px}.outline-row{display:flex;align-items:flex-start;padding-left:calc(8px + var(--outline-depth) * 14px);padding-right:8px}.outline-node.current>.outline-row{background:#eaf2e9;color:#245d48}.outline-expand,.outline-expand-spacer{width:24px;flex:none;min-height:30px}.outline-expand{font-size:12px;color:#879989;border-radius:4px}.outline-title{text-align:left;line-height:1.5;overflow-wrap:anywhere;flex:1;min-width:0;padding:7px 4px;font-size:12px;color:#526b5a;border-radius:4px}.outline-node.current>.outline-row .outline-title{color:#245d48;font-weight:600}
+.outline-page{flex:none;padding:8px 3px 0 6px;color:#9aa695;font-size:10px}
