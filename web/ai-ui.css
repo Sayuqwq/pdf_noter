@@ -1,0 +1,49 @@
+#ai-scope-outlines {
+  position:absolute;
+  top:0;
+  left:0;
+  width:0;
+  height:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:5;
+  fill:none;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+#ai-scope-outlines [data-state=editing] { stroke:rgba(79,161,216,.68) }
+#ai-scope-outlines [data-state=completed] { stroke:rgba(226,157,84,.7) }
+#canvas-viewport[data-camera-zoom] #ai-scope-outlines path { stroke-dasharray:none }
+:root { --ai-current-bg:#dce9fb; --ai-note-bg:#eff5ff; --ai-note-border:#a0b6d5; --ai-accent:#6487b6 }
+:root[data-theme=warm] { --ai-current-bg:#e3dfea; --ai-note-bg:#f0efee; --ai-note-border:#aea9c2; --ai-accent:#827799 }
+#cards .note-card.ai-note,.bookx-card-measure .note-card.ai-note,.position-link.ai-note {
+  background-color:var(--ai-note-bg);
+  border-top-color:var(--ai-note-border);
+  border-right-color:var(--ai-note-border);
+  border-bottom-color:var(--ai-note-border);
+}
+.ai-note.ai-current{--ai-note-bg:var(--ai-current-bg)}
+.pdf-mark.ai-mark.ai-source-only.ai-current{--ai-outline-strength:90%;--ai-outline-width:1.1px}
+.position-link.ai-note { border-left-color:var(--ai-accent) }
+.image-object.ai-note:not(.selected){outline:1px solid var(--ai-note-border);background:var(--ai-note-bg)}
+.ai-ink-bounds{fill:color-mix(in srgb,var(--ai-note-bg) 12%,transparent);stroke:var(--ai-note-border);stroke-width:.65}
+.position-link.ai-note>svg { stroke:var(--ai-accent) }
+.pdf-mark.ai-mark::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  box-shadow:inset 0 0 0 calc(var(--ai-outline-width,.65px) * var(--page-layout-scale,1)) color-mix(in srgb,var(--ai-accent) var(--ai-outline-strength,55%),transparent);
+  border-radius:1px;
+}
+.toolbar-surface .ai-history-tools .icon { stroke-width:1.65 }
+#shell-toolbar #ai-version-info{width:auto;gap:2px}
+#ai-version-info small{font:9px/1 ui-monospace,Consolas,monospace}
+#ai-version-dialog{width:530px;max-width:calc((100vw - 32px)/var(--ui-scale,1));max-height:calc((100dvh - 40px)/var(--ui-scale,1));overflow:auto;color:var(--ink,#27483f);background:var(--theme-surface,#fff)}
+.ai-version-list section{padding:10px 0;border-top:1px solid var(--line,#d9ded6);font-size:13px}
+.ai-version-list h3{font-size:14px;margin:0 0 5px}
+.ai-version-list p{margin:5px 0}
+.ai-version-summary{overflow-wrap:anywhere}
+.ai-version-list small{color:var(--muted,#657368)}
+.ai-version-list summary{cursor:pointer}
+.ai-version-list li{overflow-wrap:anywhere}

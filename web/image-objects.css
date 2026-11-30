@@ -1,0 +1,11 @@
+.image-objects { position:absolute; inset:0; pointer-events:none; }
+.image-object { position:absolute; z-index:12; pointer-events:auto; cursor:move; touch-action:none; user-select:none; }
+#canvas-sheet :is(.note-card,.position-link,.image-object).selected.direct-target { z-index:18; }
+.image-object img { width:100%; height:100%; display:block; object-fit:contain; pointer-events:none; user-select:none; }
+.image-object.selected { outline:2px solid #3977da; }
+.image-handle { display:none; position:absolute; width:10px; height:10px; background:white; border:2px solid #3977da; border-radius:50%; box-sizing:border-box; }
+.image-object.selected .image-handle { display:block; }
+.image-handle-nw { left:-5px; top:-5px; cursor:nwse-resize; }
+.image-handle-ne { right:-5px; top:-5px; cursor:nesw-resize; }
+.image-handle-sw { left:-5px; bottom:-5px; cursor:nesw-resize; }
+.image-handle-se { right:-5px; bottom:-5px; cursor:nwse-resize; }

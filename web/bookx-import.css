@@ -1,0 +1,25 @@
+.bookx-import {
+  box-sizing: border-box;
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #cad1da;
+  border-radius: 10px;
+  color: #202b38;
+  background: #fff;
+  box-shadow: 0 16px 50px #0004;
+}
+.bookx-import::backdrop { background: #10203088; }
+.bookx-import h2 { margin: 0 0 12px; }
+.bookx-import label { display: block; font-weight: 600; }
+.bookx-import input { box-sizing: border-box; display: block; width: 100%; margin-top: 6px; padding: 8px; }
+.bookx-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.bookx-import button { padding: 6px 10px; cursor: pointer; }
+.bookx-import button:disabled { cursor: default; }
+.bookx-status { font-weight: 600; }
+.bookx-entry { margin: 10px 0; padding: 10px; border: 1px solid #d7dde5; border-radius: 6px; overflow-wrap: anywhere; }
+.bookx-entry-status { margin-left: 12px; }
+.bookx-entry-path { margin: 6px 0; color: #526171; }
+.bookx-entry button { margin: 5px 8px 0 0; }
+.bookx-import ul { padding-left: 24px; }

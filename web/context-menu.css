@@ -1,0 +1,5 @@
+#app-context-menu{position:fixed;inset:auto;margin:0;padding:5px;min-width:180px;max-width:calc(100vw / var(--ui-scale,1) - 16px);background:#fffefa;border:1px solid #cdd6cd;border-radius:7px;box-shadow:0 6px 28px #233a3226;color:#263e34}
+#app-context-menu[hidden]{display:none}
+#app-context-menu button{display:block;width:100%;padding:7px 12px;border:0;border-radius:4px;background:transparent;text-align:left;font-family:inherit;font-size:13px;line-height:1.4;color:inherit;cursor:pointer}
+#app-context-menu button:hover:not(:disabled),#app-context-menu button:focus-visible{background:#e8f1e9;outline:none}
+#app-context-menu button:disabled{color:#a6ada8;cursor:default}

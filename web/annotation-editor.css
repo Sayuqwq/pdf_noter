@@ -1,0 +1,97 @@
+/* LeafNote content.js commentCss and annotation editor geometry, scoped to cards. */
+.note-card{min-width:0;color:#253e36;background:#fffbed;border:1px solid #e7dfc4;border-left:4px solid var(--mark,#83c5a8);border-radius:8px;padding:9px 13px 12px;box-shadow:0 2px 8px #233e3210;text-align:left;letter-spacing:normal}
+.leaf-annotation-editor{min-width:0;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#253e36;background:#fff;border:1px solid #bce7b4;border-radius:10px;padding:10px}
+.leaf-annotation-editor *{box-sizing:border-box}.leaf-annotation-editor [hidden]{display:none!important}
+.leaf-annotation-editor button,.leaf-annotation-editor input,.leaf-annotation-editor select{font:inherit}.leaf-annotation-editor button{cursor:pointer;border:0;color:inherit;background:transparent;border-radius:5px;padding:3px 7px}.leaf-annotation-editor button:hover{background:#e8f0eb}.leaf-annotation-editor button:focus-visible,.leaf-annotation-editor select:focus-visible{outline:2px solid #31755d;outline-offset:2px}
+.leaf-annotation-editor .annotation-header{display:flex;align-items:center;gap:9px;border-bottom:1px solid #dedfd7;padding:0 0 8px;margin-bottom:8px}.leaf-annotation-editor .annotation-dot{width:8px;height:22px;border-radius:8px;flex:none}.leaf-annotation-editor .annotation-summary{flex:1;min-width:0;font-size:13px}.leaf-annotation-editor .editor-close{font-size:22px;line-height:1}
+.leaf-annotation-editor .annotation-quote{font-size:12px;margin:6px 0;color:#68776b}.leaf-annotation-editor .annotation-quote summary{cursor:pointer}.leaf-annotation-editor .annotation-quote blockquote{max-height:110px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;border-left:3px solid var(--mark,#83c5a8);padding-left:9px}
+.leaf-annotation-editor .color-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.leaf-annotation-editor .leaf-colors{display:flex;gap:5px;flex-wrap:wrap}.leaf-annotation-editor .leaf-color{width:19px;height:19px;padding:0;border:1px solid #344e3025;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff70}.leaf-annotation-editor .leaf-color[aria-pressed="true"]{outline:2px solid #245844;outline-offset:2px}.leaf-annotation-editor input[type="color"]{width:27px;height:25px;padding:0;border:1px solid #d8e3da;border-radius:4px}.leaf-annotation-editor select{max-width:110px;padding:3px;border:1px solid #d8e3da;border-radius:5px;background:white;color:inherit}
+.leaf-annotation-editor .rich-editor{min-height:124px;max-height:340px;overflow:auto;padding:11px 10px;outline:none;cursor:text}.leaf-annotation-editor .rich-editor:empty:before{content:attr(data-placeholder);color:#94968c;pointer-events:none}.leaf-annotation-editor .format-toolbar{margin-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:3px;border-top:1px solid #dfe2e6;background:#fff;padding:5px 6px}.leaf-annotation-editor .format-button{height:29px;min-width:29px;display:grid;place-items:center;padding:3px 6px;color:#506079}.leaf-annotation-editor .annotation-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:#8a9289}.leaf-annotation-editor .danger{color:#a53e36}.leafnote-block-caret{position:fixed;width:18px;height:2px;background:#17664f;pointer-events:none}
+.leaf-annotation-editor .annotation-ink-controls{display:flex;align-items:center;gap:8px;margin:7px 0 10px;color:#68776b;font-size:12px}.leaf-annotation-editor .annotation-ink-controls select{max-width:125px}
+.leaf-annotation-editor .format-button.heading{font-size:12px}.leaf-annotation-editor .format-button.bold{font-weight:700}.leaf-annotation-editor .format-button.active,.leaf-annotation-editor .format-button[aria-pressed="true"]{background:#d9efe1;color:#245844}.leaf-annotation-editor .format-button:disabled{opacity:.4;cursor:default}
+.leaf-annotation-editor .link-editor{display:flex;gap:5px;padding:6px;border-top:1px solid #dfe2e6}.leaf-annotation-editor .link-editor input{min-width:0;flex:1;border:1px solid #d8e3da;border-radius:4px;padding:4px}
+.leaf-annotation-editor .flowchart-editor-preview{margin-top:8px;border:1px solid #dfe2e6;border-radius:6px;overflow:auto}.leaf-annotation-editor .flowchart-preview-title{padding:4px 8px;font-size:12px;color:#68776b;background:#f4f7f4}
+.annotation-table-menu{box-sizing:border-box;position:fixed;z-index:10000;display:grid;min-width:150px;max-height:calc(100dvh - 24px);overflow:auto;padding:5px;background:white;border:1px solid #d8e3da;border-radius:7px;box-shadow:0 5px 20px #253e3630;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#253e36}.annotation-table-menu[hidden]{display:none}.annotation-table-menu button{border:0;background:transparent;text-align:left;color:inherit;padding:4px 7px;border-radius:4px;cursor:pointer}.annotation-table-menu button:hover{background:#e8f0eb}.annotation-table-menu button:disabled{opacity:.4;cursor:default}.annotation-table-menu .table-help{padding:5px;color:#68776b;font-size:11px}
+
+.sample-color,.leaf-annotation-editor button.sample-color{display:inline-grid;place-items:center;width:24px;height:24px;padding:2px;flex:none;border:1px solid #7b998555;border-radius:50%}
+.sample-color .icon{width:16px;height:16px}
+/* Compact reading chrome stays outside the one body scroller. */
+:is(#cards,.bookx-card-measure) .note-card{display:flex!important;flex-direction:row;overflow:visible;min-height:0;padding:0!important;--card-font-size:15px}
+:is(#cards,.bookx-card-measure) .card-drag-strip{width:calc(var(--card-font-size)*1.5);flex:none;align-self:stretch;display:flex;align-items:center;flex-direction:column;gap:5px;padding-top:3px;cursor:grab;touch-action:none;user-select:none;color:#939783}
+:is(#cards,.bookx-card-measure) .card-drag-strip:active{cursor:grabbing}
+:is(#cards,.bookx-card-measure) .card-drag-strip .icon{width:11px;height:14px;opacity:.4}
+:is(#cards,.bookx-card-measure) .card-type{font-size:9px;line-height:13px;user-select:none}
+:is(#cards,.bookx-card-measure) .card-content{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;padding-top:2px}
+:is(#cards,.bookx-card-measure) .card-meta-slot{flex:none;min-width:0;height:18px;margin-right:5px;position:relative}
+.card-meta-slot,.card-meta{overflow-anchor:none}
+.card-meta-slot.meta-cropped:not(:empty)::after{content:'…';position:absolute;right:0;top:0;width:10px;height:18px;line-height:16px;font-size:10px;text-align:right;background:var(--card-surface,#fffbed);pointer-events:none}
+:root[data-theme="warm"] .note-card{--card-surface:#f9f1d8}
+.card-meta{display:flex;align-items:center;gap:4px;min-width:0;height:18px;white-space:nowrap;overflow:hidden;color:#8b8f7b;font-size:9px;line-height:16px}
+.card-meta-fixed{display:flex;align-items:center;width:80px;flex:0 0 80px;overflow:hidden;gap:4px}
+.card-meta .card-page{font:inherit;min-width:0;flex:1;max-width:44px;padding:0 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;height:17px}
+.card-meta .card-page:disabled{opacity:1;cursor:default;background:transparent}
+.card-meta .card-date{flex:none;white-space:nowrap;font-size:8px;font-variant-numeric:tabular-nums}
+.card-meta .card-quote{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal;font-size:9px;line-height:16px;margin:0;padding:0 0 0 4px;border-left:2px solid var(--mark,#83c5a8)}
+/* Windows CJK fonts often have no italic face. Synthesize only the requested style. */
+.leafnote-richtext :is(em,i,[data-leafnote-md-kind="em"]){font-synthesis-style:auto}
+#cards.external-links-off .card-body a[href]{cursor:text}
+/* Logical lines, soft wraps and editor-generated paragraph wrappers share one rhythm. */
+:is(.card-body,.rich-editor).leafnote-richtext:not(.legacy-spacing) :is(p,blockquote,ol,ul,h1,h2,h3,h4,h5,h6,div:where(:not(.leafnote-flowchart,.table-scroll))) { margin-block:0 }
+ 
+/* Stable gutter reserves the same eight pixels without forcing a scroll layer. */
+:is(#cards,.bookx-card-measure) .card-scroll{flex:1;min-height:0;min-width:0}
+.card-scroll,.editor-body-viewport>.rich-editor {
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior-x:contain; overscroll-behavior-y:auto;
+  scrollbar-gutter:stable; scrollbar-width:auto; scrollbar-color:auto;
+}
+:is(.card-scroll,.editor-body-viewport>.rich-editor)::-webkit-scrollbar { width:8px; background:transparent }
+:is(.card-scroll,.editor-body-viewport>.rich-editor)::-webkit-scrollbar-thumb {
+  background:#aebba3; border:2px solid transparent; background-clip:padding-box; border-radius:6px;
+}
+:is(#cards,.bookx-card-measure) .card-body{min-width:0;min-height:0;overflow:visible;overflow-wrap:anywhere;padding:0 5px 3px;font-size:var(--card-font-size)}
+:is(#cards,.bookx-card-measure) .card-asset{max-width:100%;height:auto}
+.card-meta-float{position:fixed;z-index:45;transform-origin:0 0;overflow:hidden;background:#fffbed;border:1px solid #b6c9ae;border-radius:4px;box-shadow:0 2px 7px #203b3233;padding:1px 3px;max-width:none}
+:root[data-theme="warm"] .card-meta-float{background:#f9f1d8;border-color:#c5b98f}
+.card-body.leafnote-richtext pre:not([data-leafnote-flowchart="true"]),.rich-editor.leafnote-richtext pre:not([data-leafnote-flowchart="true"]){white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden}
+.card-body.leafnote-richtext .table-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;overscroll-behavior-x:contain}
+.card-body.leafnote-richtext .table-scroll>table{width:max-content;min-width:100%;max-width:none}
+.card-body.leafnote-richtext .table-scroll td,.card-body.leafnote-richtext .table-scroll th{min-width:7em;max-width:24em;overflow-wrap:anywhere}
+.rich-editor.leafnote-richtext{overflow-x:hidden;overflow-wrap:anywhere}
+.rich-editor.leafnote-richtext table{display:block;max-width:100%;overflow-x:auto}
+.rich-editor.leafnote-richtext pre[data-leafnote-flowchart="true"]{overflow-x:auto;white-space:pre}
+#annotation-composer{position:absolute;z-index:20;box-shadow:0 10px 36px #253e3630;border-radius:10px;--leafnote-font-size:15px;transform-origin:0 0}
+#annotation-composer{width:max(215px,calc(var(--editor-body-width,var(--editor-default-width,480px) - 24px) + 24px))}
+.editor-body-viewport{position:relative;border-radius:5px;background:#fbf9f1}
+/* Paint the border inside the measured viewport without taking space from text or gutter. */
+.editor-body-viewport::after{content:'';position:absolute;inset:0;border:1px solid var(--editor-frame-border,#dedcd1);border-radius:inherit;pointer-events:none}
+.editor-body-viewport.sized>.rich-editor{width:100%;height:100%;min-height:0;max-height:none}
+.editor-body-grip{position:absolute;z-index:1;touch-action:none}
+.editor-body-grip.resize-e{inset:0 auto 0 100%;width:6px;cursor:ew-resize}
+.editor-body-grip.resize-s{inset:100% 0 auto 0;height:6px;cursor:ns-resize}
+.editor-body-grip.resize-se{inset:100% auto auto 100%;width:8px;height:8px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 40%,#85958d 44%,transparent 56%,#85958d 60%,transparent 72%)}
+.annotation-caret-layer{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
+.annotation-table-menu{transform-origin:0 0;width:max-content}
+.leaf-annotation-editor .editor-locate{flex:none;white-space:nowrap;color:#16725c;font-size:12px;border:1px solid #d8e3da}
+.leaf-annotation-editor .editor-locate:disabled{cursor:default}
+.card-resize-handle{position:absolute;z-index:3;touch-action:none}
+.resize-n,.resize-s{height:8px;left:10px;right:10px;cursor:ns-resize}.resize-n{top:-4px}.resize-s{bottom:-4px}
+.resize-e,.resize-w{width:8px;top:10px;bottom:10px;cursor:ew-resize}.resize-e{right:-4px}.resize-w{left:-4px}
+.resize-ne,.resize-nw,.resize-se,.resize-sw{width:13px;height:13px}
+.resize-ne,.resize-sw{cursor:nesw-resize}.resize-nw,.resize-se{cursor:nwse-resize}
+.resize-ne{right:-5px;top:-5px}.resize-nw{left:-5px;top:-5px}.resize-se{right:-5px;bottom:-5px}.resize-sw{left:-5px;bottom:-5px}
+.note-card.selected .card-resize-handle[class*="resize-n"],.note-card.selected .card-resize-handle[class*="resize-s"]{border-color:#88b7a0}
+/* Keep the existing board-sized resize targets when reading cards scale. */
+#cards .resize-n,#cards .resize-s{left:calc(var(--card-font-size)*1.5);height:calc(8px / var(--card-layout-scale,1))}
+#cards .resize-n{top:calc(-4px / var(--card-layout-scale,1))}
+#cards .resize-s{bottom:calc(-4px / var(--card-layout-scale,1))}
+#cards .resize-e,#cards .resize-w{width:calc(8px / var(--card-layout-scale,1))}
+#cards .resize-e{right:calc(-8px / var(--card-layout-scale,1))}
+#cards .resize-w{left:calc(-4px / var(--card-layout-scale,1))}
+#cards .resize-ne,#cards .resize-nw,#cards .resize-se,#cards .resize-sw{width:calc(13px / var(--card-layout-scale,1));height:calc(13px / var(--card-layout-scale,1))}
+#cards .resize-ne,#cards .resize-nw{top:calc(-5px / var(--card-layout-scale,1))}
+#cards .resize-se,#cards .resize-sw{bottom:calc(-5px / var(--card-layout-scale,1))}
+#cards .resize-ne,#cards .resize-se{right:calc(-13px / var(--card-layout-scale,1))}
+#cards .resize-nw,#cards .resize-sw{left:calc(-5px / var(--card-layout-scale,1))}
+.choice-dialog{max-width:min(520px,calc((100vw - 32px) / var(--ui-scale,1)));padding:24px}.choice-dialog p{line-height:1.7;color:#58685c;overflow-wrap:anywhere}.choice-dialog .dialog-footer{flex-wrap:wrap}
+.choice-dialog .quiet-button{font-size:12px}
+.annotation-drop-caret{position:absolute;width:2px;background:#18614e;box-shadow:0 0 1px white;pointer-events:none}
