@@ -90,6 +90,7 @@ packaging/public/group-undo-wide.png
 packaging/public/highlight-handles-wide.png
 packaging/public/link-create-wide.png
 packaging/public/minimap-controls-wide.png
+packaging/public/mouse-history.gif
 packaging/public/native-reference-wide.png
 packaging/public/native-return-wide.png
 packaging/public/object-jump-wide.png
