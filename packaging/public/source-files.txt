@@ -91,6 +91,10 @@ packaging/public/highlight-handles-wide.png
 packaging/public/link-create-wide.png
 packaging/public/minimap-controls-wide.png
 packaging/public/mouse-history.gif
+packaging/public/marquee-direction.gif
+packaging/public/marquee-add-subtract.gif
+packaging/public/relink-highlight.gif
+packaging/public/translation-alt.gif
 packaging/public/native-reference-wide.png
 packaging/public/native-return-wide.png
 packaging/public/object-jump-wide.png
