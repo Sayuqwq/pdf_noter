@@ -1,3 +1,4 @@
+import {readingPointer} from './view-rotation.js';
 import {inkBounds, inkHit, inkHasVisiblePixels} from './ink-erasure.js';
 
 /** Erasing previews never mutate the document; a release commits one transaction. */
@@ -35,7 +36,7 @@ export function createInkTool({reader,workspace,getSession,beforeGesture,onCommi
     // for every hardware sample, including coalesced samples.
     const element=!gesture&&event.target?.closest?.('.pdf-page');
     const page=element&&reader.stage.contains(element)?reader.pages[Number(element.dataset.pageIndex)]:
-      (!gesture&&event.target&&event.target!==reader.eraserInput?null:reader.pageAtClientPoint?.(event.clientX,event.clientY));
+      (!gesture&&event.target&&event.target!==reader.eraserInput?null:reader.pageAtClientPoint?.(readingPointer(event).clientX,readingPointer(event).clientY));
     const source=page&&!reader.isTranslatedPage?.(page.index)?page:null;
     eventPages.set(event,source);return source;
   }
@@ -90,9 +91,9 @@ export function createInkTool({reader,workspace,getSession,beforeGesture,onCommi
       for(const event of queue) {
         const page=pageAt(event);
         if(!page){g.previous=null;continue;}
-        if(!boxes.has(page.index))boxes.set(page.index,page.el.getBoundingClientRect());
+        if(!boxes.has(page.index))boxes.set(page.index,reader.getPageClientRect(page.index));
         const box=boxes.get(page.index);
-        const point=[Math.max(0,Math.min(1,(event.clientX-box.left)/box.width)),Math.max(0,Math.min(1,(event.clientY-box.top)/box.height))];
+        const point=[Math.max(0,Math.min(1,(readingPointer(event).clientX-box.left)/box.width)),Math.max(0,Math.min(1,(readingPointer(event).clientY-box.top)/box.height))];
         const previous=g.previous?.page===page.index?g.previous.point:point;
         const last=paths.at(-1);
         if(last&&last.page===page&&g.previous?.page===page.index)last.points.push(point);

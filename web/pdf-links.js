@@ -1,3 +1,4 @@
+import {readingBounds,readingPointer} from './view-rotation.js';
 import {request, isAbortError} from './request.js';
 import {pageResourcePath} from './page-layout.js';
 
@@ -15,34 +16,35 @@ export function createPdfLinks(reader) {
   function forget() {
     sequence++;
     press = null;
-    if (!current) return;
-    releaseClickPoint(current);
-    current.controller.abort();
-    current.page.el.classList.remove('over-pdf-link');
+    const entry = current;
     current = null;
+    if (!entry) return;
+    entry.controller.abort();
+    entry.element.classList.remove('over-pdf-link');
+    releaseClickPoint(entry);
   }
   function pageFor(event) {
     if (!reader.callbacks.onPdfLink || reader.tool !== 'select' || !reader.document || reader.callbacks.canFollowPdfLink?.() === false) return null;
     const el = event.target.closest?.('.pdf-page,.translation-page');
-    if (!el || el.hidden || el.hasAttribute('data-translation-covered') || event.target.closest('button,input,a')) return null;
+    if (!el?.isConnected || el.hidden || el.hasAttribute('data-translation-covered') || event.target.closest('button,input,a')) return null;
     const pages = el.classList.contains('translation-page') ? reader.translation.pages : reader.pages;
     const page = pages[Number(el.dataset.pageIndex)];
     return page?.el === el ? page : null;
   }
   function hit(page, links, point) {
     if (!point || !links?.length) return null;
-    const bounds = page.el.getBoundingClientRect();
+    const bounds = readingBounds(page.el);
     const x = (point.x - bounds.left) / bounds.width, y = (point.y - bounds.top) / bounds.height;
     return links.find(({url,rect:[left,top,w,h]}) => (!url || reader.callbacks.externalLinksEnabled?.()) &&
       x >= left && x <= left+w && y >= top && y <= top+h);
   }
   function hover(entry) {
-    entry.page.el.classList.toggle('over-pdf-link', !!hit(entry.page, entry.links, entry.point));
+    entry.element.classList.toggle('over-pdf-link', !!hit(entry.page, entry.links, entry.point));
   }
   function track(page) {
     if (current?.page === page) return current;
     forget();
-    const entry = {page, controller:new AbortController(), point:null};
+    const entry = {page, element:page.el, controller:new AbortController(), point:null};
     current = entry;
     entry.ready = request(pageResourcePath(reader.document.id, page, 'links'), {signal:entry.controller.signal})
       .then(response => {
@@ -62,14 +64,14 @@ export function createPdfLinks(reader) {
     return entry;
   }
   reader.scrollContainer.addEventListener('pointermove', event => {
-    if (press && Math.hypot(event.clientX-press.x,event.clientY-press.y) > 4) press = null;
+    if (press && Math.hypot(readingPointer(event).clientX-press.x,readingPointer(event).clientY-press.y) > 4) press = null;
     if (event.buttons) return;
     const page = pageFor(event);
     if (!page) { if (current) forget(); return; }
     const entry = track(page);
-    entry.point = {x:event.clientX,y:event.clientY};
+    entry.point = {x:readingPointer(event).clientX,y:readingPointer(event).clientY};
     const first = entry.markedClick;
-    if (first && !first.released && Math.hypot(event.clientX-first.point.x,event.clientY-first.point.y)>4) releaseClickPoint(entry);
+    if (first && !first.released && Math.hypot(readingPointer(event).clientX-first.point.x,readingPointer(event).clientY-first.point.y)>4) releaseClickPoint(entry);
     if (entry.links?.length) hover(entry);
   }, options);
   reader.scrollContainer.addEventListener('pointerleave', forget, options);
@@ -86,7 +88,7 @@ export function createPdfLinks(reader) {
     if (!page) return;
     if (current?.error) forget();
     track(page);
-    press = {page,x:event.clientX,y:event.clientY};
+    press = {page,x:readingPointer(event).clientX,y:readingPointer(event).clientY};
   },options);
   function highlightClickPoint(id) {
     const first = current?.markedClick;
@@ -100,8 +102,9 @@ export function createPdfLinks(reader) {
     const altView = reader.translation.altHeld && (page?.revision ? reader.translation.mode === 'peek' : reader.translation.mode === 'overlay');
     if (!start || !page || start.page !== page || entry?.page !== page || event.defaultPrevented ||
         event.button || event.ctrlKey || event.shiftKey || (event.altKey && !altView) || event.metaKey ||
-        Math.hypot(event.clientX-start.x,event.clientY-start.y) > 4) return;
-    const point = {x:event.clientX,y:event.clientY}, ticket = sequence;
+        Math.hypot(readingPointer(event).clientX-start.x,readingPointer(event).clientY-start.y) > 4) return;
+    const click=reader.textSelection?.clickPoint(event)??readingPointer(event);
+    const point = {x:click.clientX,y:click.clientY}, ticket = sequence;
     const first = entry.markedClick;
     const covered = highlightIds.length > 0, second = event.detail === 2;
     if (covered && second) {
@@ -132,10 +135,25 @@ export function createPdfLinks(reader) {
       else reader.callbacks.onPdfLink(target, covered, Boolean(page.revision));
       return true;
     }
-    if (!entry.links) { entry.ready.then(follow); return; }
+    if (!entry.links) {
+      if(covered&&second){
+        // At the bottom edge the text popup may appear directly under the
+        // pointer. Do not let that synthetic pointerleave cancel the pending
+        // double click. Restore normal word selection if this isn't a link.
+        reader.cancelSelectionRead();
+        entry.ready.then(()=>{
+          if(!follow()&&entry===current&&sequence===ticket&&!window.getSelection()?.isCollapsed)
+            reader.queueSelectionRead();
+        });
+        return true;
+      }
+      entry.ready.then(follow);return;
+    }
     if (!follow()) return false;
     event.stopPropagation();
     return true;
   }
-  return {click, highlightClickPoint, forget, destroy() { forget(); scope.abort(); }};
+  return {click, highlightClickPoint, forget,
+    detachPage(page) { if (current?.page === page) forget(); },
+    destroy() { forget(); scope.abort(); }};
 }

@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/pdf-search.css">
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/settings.css">
+  <link rel="stylesheet" href="/note-sync.css">
   <link rel="stylesheet" href="/toolbar.css">
   <link rel="stylesheet" href="/minimap.css">
   <link rel="stylesheet" href="/position-links.css">
@@ -31,8 +32,13 @@
   <link rel="stylesheet" href="/translation-reader.css">
 </head>
 <body data-leafnote-root="pdf-noter">
+  <div id="file-drop-hint" data-language-surface hidden>松开以添加文件</div>
   <main id="browser-access-notice"><h1>页笺 PDF · 自动化窗口</h1><p>请在桌面主窗口阅读和编辑。此页面可供脚本连接。</p></main>
   <dialog id="native-picker-overlay" aria-label="正在选择文件"><p role="status">请在文件选择窗口中选择文件或取消。</p></dialog>
+  <dialog id="original-image-viewer" aria-label="查看原图" tabindex="-1">
+    <img alt="" draggable="false" hidden>
+    <button type="button" class="icon-button" aria-label="关闭" title="关闭" data-icon="close"></button>
+  </dialog>
   <dialog id="rename-dialog" class="choice-dialog"><form method="dialog">
     <label for="rename-name">新的 PDF 文件名</label><input id="rename-name" class="search-field" required autocomplete="off">
     <div class="dialog-footer"><button value="rename" class="primary-button">重命名</button><button value="cancel" formnovalidate>取消</button></div>
@@ -73,11 +79,12 @@
       </div>
       <div class="tool-group toolbar-group" role="group" aria-label="文字选择">
         <button class="tool active" data-tool="select" aria-label="选择文字" title="选择文字 (V)" aria-pressed="true" data-document-control disabled><span data-icon="cursor"></span></button>
-        <label class="selection-popup-option" title="选中文字时自动弹出批注小窗"><input id="auto-selection-popup" type="checkbox" aria-label="选中文字时自动弹出批注小窗" checked data-document-control disabled><span data-icon="selection-popup"></span></label>
+        <button id="mouse-options" class="tool" type="button" title="鼠标选项" aria-label="鼠标选项" popovertarget="mouse-options-panel" data-document-control disabled><span data-icon="chevron"></span></button>
+        <button id="snap-toggle" class="tool" type="button" aria-label="对齐吸附" title="对齐吸附（双击 A）" aria-pressed="false" data-document-control disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v9a8 8 0 0 0 16 0V3h-5v9a3 3 0 0 1-6 0V3ZM4 8h5m6 0h5"/></svg></button>
       </div>
       <button class="tool toolbar-group" data-tool="region" aria-label="区域批注" title="框选区域 (R)" aria-pressed="false" data-document-control disabled><span data-icon="region"></span></button>
       <div class="tool-group toolbar-group">
-        <button class="tool" data-tool="pen" aria-label="画笔" title="画笔 (P) · 按住 Shift 连续点击画折线，松开完成 · 水平／垂直轻微吸附" aria-pressed="false" data-document-control disabled><span data-icon="pen"></span></button>
+        <button class="tool" data-tool="pen" aria-keyshortcuts="B" aria-label="画笔" title="画笔 (B) · 按住 Shift 连续点击画折线，松开完成 · 水平／垂直轻微吸附" aria-pressed="false" data-document-control disabled><span data-icon="pen"></span></button>
         <label class="ink-note-option" title="绘画时创建批注：勾选后每笔结束打开文字编辑框；不勾选时只留下可保存、撤销和擦除的笔迹"><input id="pen-create-note" type="checkbox" aria-label="绘画时创建批注" data-document-control disabled><span data-icon="note-add"></span></label>
         <label class="pen-settings" title="新笔迹粗细，单位为 PDF 页面点"><span data-icon="stroke-width"></span><input id="pen-width" aria-label="画笔粗细" type="range" min="0.5" max="20" step="0.5" value="2" data-document-control disabled><input id="pen-width-value" aria-label="画笔粗细数值" type="number" min="0.5" max="20" step="0.5" value="2" data-document-control disabled><span>pt</span></label>
       </div>
@@ -102,6 +109,7 @@
       </div>
       <span class="icon-select theme-control toolbar-group"><span class="select-icon" data-icon="sun"></span><span class="select-icon alternate-icon" data-icon="warm"></span><select id="theme-select" aria-label="颜色主题" title="颜色主题：白色"><option value="white">白色</option><option value="warm">暖色</option></select></span>
       <button class="tool toolbar-group" id="settings-button" title="设置" aria-label="设置" disabled><span data-icon="settings"></span></button>
+      <button type="button" class="tool toolbar-group" id="sync-toolbar" title="笔记同步与提交树" aria-label="笔记同步与提交树" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10m1-4c7 0 11-1 11-5"/></svg><svg id="sync-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-label="已连接远端" hidden><path d="M6 18a4 4 0 0 1-1-8 7 7 0 0 1 13-1 4.5 4.5 0 0 1 0 9Z"/></svg></button>
     </div>
     <button class="tool" id="toolbar-more" type="button" aria-label="更多工具" title="更多工具" aria-controls="toolbar-overflow" aria-expanded="false"><span data-icon="more"></span></button>
     <div class="shell-popover toolbar-surface" id="toolbar-overflow" role="group" aria-label="更多工具" inert>
@@ -115,9 +123,25 @@
     <div class="dialog-heading"><h2 id="ai-version-title">AI 批注版本</h2><button type="button" class="icon-button" data-close="ai-version-dialog" aria-label="关闭" data-icon="close" autofocus></button></div>
     <div class="ai-version-list"></div>
   </dialog>
+  <div id="mouse-options-panel" popover aria-label="鼠标选项" data-language-surface>
+    <label><input id="auto-selection-popup" type="checkbox" checked>选中文字时自动弹出批注小窗</label>
+    <label><input id="hide-annotation-popup" type="checkbox">选中高亮批注时不显示批注小窗</label>
+  </div>
   <div id="display-options-panel" popover aria-label="显示选项">
     <label><input id="clean-reading" type="checkbox">纯净浏览</label>
+    <label id="clean-columns-option" hidden>每行页数<select id="clean-columns"><option value="">跟随单页或双页视图</option></select></label>
+    <label id="clean-tight-option" hidden><input id="clean-tight" type="checkbox">页面紧邻显示</label>
     <label><input id="show-connectors" type="checkbox" checked>显示批注连接线</label>
+    <fieldset class="rotation-option"><legend>旋转视图</legend>
+      <div id="rotation-dial" role="group" aria-label="旋转视图">
+        <div class="rotation-ring"><span lang="ja" translate="no">回転</span><i class="rotation-knob" aria-hidden="true"></i></div>
+        <button type="button" data-turn="0" aria-pressed="true">不旋转</button>
+        <button type="button" data-turn="1" aria-pressed="false">顺时针90度</button>
+        <button type="button" data-turn="2" aria-pressed="false">180度翻转</button>
+        <button type="button" data-turn="3" aria-pressed="false">逆时针90度</button>
+      </div>
+      <button type="button" id="reset-rotation">重置</button>
+    </fieldset>
   </div>
   <div id="minimap-options-panel" popover aria-label="鸟瞰图显示方式">
     <fieldset><legend>位置</legend><label><input type="radio" name="minimap-side" value="left">左侧</label><label><input type="radio" name="minimap-side" value="right">右侧</label></fieldset>
@@ -133,7 +157,7 @@
     <details id="ocr-report" hidden><summary>逐页报告</summary><ul></ul></details>
     <div class="ocr-actions"><button id="ocr-install" type="button" hidden>安装离线组件…</button><button id="ocr-discard" type="button" hidden>放弃任务</button><button id="ocr-pause" type="button" hidden>暂停</button><button id="ocr-start" type="button">开始识别</button></div>
   </dialog>
-  <aside id="ocr-lock-dialog" role="alertdialog" aria-labelledby="ocr-lock-title" hidden>
+  <aside id="ocr-lock-dialog" data-language-surface role="alertdialog" aria-labelledby="ocr-lock-title" hidden>
     <h2 id="ocr-lock-title">等待解除文件占用</h2><p id="ocr-lock-message"></p><button id="ocr-retry" type="button">立即重试</button>
   </aside>
   <section id="translation-panel" aria-label="PDF 翻译" hidden>
@@ -144,6 +168,7 @@
       <button id="translation-import" type="button">导入译本…</button>
       <input id="translation-import-file" type="file" accept=".pdf,application/pdf" hidden>
       <button id="translation-export" type="button" disabled>导出此副本</button>
+      <button id="translation-compact" type="button" disabled>压缩此译本</button>
       <div id="translation-import-replace" hidden>
         <p id="translation-import-message"></p>
         <button id="translation-import-confirm" class="translation-action" type="button">替换并导入</button>
@@ -173,6 +198,7 @@
   <main id="recent-page" aria-label="最近打开的 PDF">
     <div class="recent-content"><div class="recent-heading"><div><span class="overline">YOUR READING DESK</span><h1>最近打开的 PDF</h1><p>继续阅读，或打开一本新书。</p></div><div class="recent-actions">
       <button type="button" class="panel-action" id="home-agent-setup" aria-controls="agent-setup" aria-haspopup="dialog"><span data-icon="settings" aria-hidden="true"></span>Agent 初始化与批注风格</button>
+      <button type="button" class="panel-action" id="sync-library-open" hidden>浏览远端笔记</button>
       <button type="button" class="quiet-button" id="restore-window-tabs" hidden disabled><span data-icon="clock" aria-hidden="true"></span><span class="restore-tabs-label">恢复上次标签页</span></button>
       <button class="text-button" id="library-path-open">输入本地路径</button><button class="quiet-button" id="import-button"><span data-icon="upload"></span>导入备份</button><button class="primary-button" id="library-open"><span data-icon="plus"></span>打开 PDF</button></div></div>
     <input id="recent-search" class="search-field" type="search" placeholder="搜索文件名或路径…" aria-label="搜索最近打开的 PDF"><div id="document-list"></div><div class="recent-extra"><button class="text-button" id="path-open">输入本地路径</button><button class="text-button" id="demo-button">先试试示例文档 ↗</button></div></div>
@@ -187,6 +213,16 @@
   </aside>
   <div id="minimap-guide" hidden></div>
   <main class="workspace" id="workspace" hidden>
+    <div id="board-align-toolbar" role="toolbar" aria-label="多选对齐与分布" data-language-surface hidden>
+      <button type="button" data-align="left" data-icon="align-left" aria-label="左对齐" title="左对齐"></button>
+      <button type="button" data-align="right" data-icon="align-right" aria-label="右对齐" title="右对齐"></button>
+      <button type="button" data-align="center" data-icon="align-center" aria-label="水平居中对齐" title="水平居中对齐"></button>
+      <button type="button" data-align="top" data-icon="align-top" aria-label="上对齐" title="上对齐"></button>
+      <button type="button" data-align="bottom" data-icon="align-bottom" aria-label="下对齐" title="下对齐"></button>
+      <span role="separator" aria-orientation="vertical"></span>
+      <button type="button" data-align="gap" data-icon="align-gap" aria-label="垂直分布，间距 1 像素" title="垂直分布，间距 1 像素"></button>
+      <button type="button" data-align="origins" data-icon="align-origins" aria-label="按顶边坐标垂直等距分布" title="按顶边坐标垂直等距分布"></button>
+    </div>
     <section class="reading-pane" aria-label="PDF 阅读区">
       <div id="reader" aria-label="连续 PDF 页面"></div>
       <div class="welcome" id="welcome">
@@ -200,6 +236,7 @@
       <div id="notes-board"><div class="notes-empty" id="notes-empty"><span data-icon="note"></span><h2>思考的留白</h2><p>选择文字或框选一个区域，<br>让第一条批注从这里开始。</p><div class="note-tip"><span data-icon="move"></span>拖动卡片标题，可以自由摆放</div></div><div id="cards"></div></div>
     </section>
     <svg id="connectors" aria-hidden="true"><defs><marker id="arrow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="connector-paths"></g></svg>
+    <svg id="selected-connector" aria-hidden="true" hidden><use href="#active-connector-shape"></use></svg>
   </main>
   </div>
   <div class="selection-popover" id="selection-popover" hidden></div>
@@ -237,6 +274,7 @@
       <div role="tablist" aria-orientation="vertical" aria-label="设置分类" class="settings-tabs">
         <button type="button" id="settings-general-tab" role="tab" aria-controls="settings-general" aria-selected="true" data-settings-tab="general">通用</button>
         <button type="button" id="settings-palette-tab" role="tab" aria-controls="settings-palette" aria-selected="false" data-settings-tab="palette" tabindex="-1">颜色盘</button>
+        <button type="button" id="settings-sync-tab" role="tab" aria-controls="settings-sync" aria-selected="false" data-settings-tab="sync" tabindex="-1">实验性功能</button>
       </div>
       <section id="settings-general" role="tabpanel" aria-labelledby="settings-general-tab">
         <label for="ui-language">界面语言</label>
@@ -244,6 +282,7 @@
         <small id="ui-language-revision" aria-live="polite"></small>
         <div id="ui-language-progress" hidden><label for="ui-language-meter">正在加载语言包…</label><progress id="ui-language-meter" max="100"></progress></div>
         <p id="ui-language-error" aria-live="polite" hidden></p>
+        <div class="settings-checkbox-row"><input id="anonymous-mode" type="checkbox"> <label for="anonymous-mode">匿名模式（隐藏窗口标题和标签页中的 PDF 名称）</label></div>
         <div class="settings-general-actions">
           <button id="open-agent-setup" class="panel-action" type="button" aria-controls="agent-setup" aria-haspopup="dialog"><span data-icon="settings" aria-hidden="true"></span>Agent 初始化与批注风格</button>
           <button id="open-default-pdf" class="panel-action" type="button" aria-controls="default-pdf-dialog" aria-haspopup="dialog" disabled>将页笺设为默认 PDF 阅读器</button>
@@ -270,11 +309,96 @@
     </fieldset></form>
     <p role="status" aria-live="polite"></p>
       </section>
+      <section id="settings-sync" role="tabpanel" aria-labelledby="settings-sync-tab" hidden>
+        <div class="settings-checkbox-row"><input type="checkbox" id="sync-enable"><label for="sync-enable">启用个人笔记同步（实验性）</label></div>
+        <fieldset id="sync-preferences" class="sync-fields" disabled>
+          <label>默认远端 URL<input id="sync-url" type="url" placeholder="https://notes.example.org"></label>
+          <label>此远端的认证令牌<input id="sync-token" type="password" autocomplete="new-password" spellcheck="false"></label>
+          <label>本机设备名称<input id="sync-device" maxlength="80"></label>
+          <div class="settings-checkbox-row"><input id="sync-auto" type="checkbox"><label for="sync-auto">打开笔记时拉取，关闭时推送</label></div>
+          <button type="button" class="panel-action" id="sync-settings-save">保存同步设置</button>
+        </fieldset>
+        <small id="sync-settings-message" aria-live="polite"></small>
+      </section>
     </div>
   </dialog>
   <dialog id="path-dialog"><form id="path-form"><div class="dialog-heading"><h2>输入本地 PDF 路径</h2><button type="button" class="icon-button" data-close="path-dialog" aria-label="关闭" data-icon="close"></button></div><input id="path-input" class="search-field" aria-label="PDF 路径" placeholder="例如 C:\Books\book.pdf" required><div class="dialog-footer"><button class="primary-button" type="submit">打开 PDF</button></div></form></dialog>
   <dialog id="notes-dialog"><div class="dialog-heading"><h2>所有批注</h2><button class="icon-button" data-close="notes-dialog" aria-label="关闭批注列表" data-icon="close"></button></div><input id="note-search" class="search-field" placeholder="搜索摘录或笔记…" aria-label="搜索批注"><div id="notes-list"></div></dialog>
-  <dialog id="help-dialog"><div class="dialog-heading"><h2>留住阅读中的想法</h2><button class="icon-button" data-close="help-dialog" aria-label="关闭帮助" data-icon="close"></button></div><div class="help-content"><p><b>开源许可</b>页笺采用 GNU AGPLv3。每个公开版提供同版本的 <a href="https://github.com/Sayuqwq/pdf_noter/releases" target="_blank" rel="noopener noreferrer">对应源码与构建说明</a>。</p><p><kbd>Ctrl+P</kbd><b>打印原始 PDF</b>打印当前文档的原生页面。</p><p><kbd>Ctrl+G</kbd><b>跳转页码</b>输入页码后按 Enter 跳转。</p><p><kbd>V</kbd><b>文字批注</b>拖选 PDF 文字，点击颜色高亮，点击“批注”编辑。点击原文标记可选中，再点击小窗中的批注图标编辑，悬停可查看各图标说明。</p><p><kbd>R</kbd><b>区域批注</b>在页面框选任意位置；输入正文后显示相连的批注框。选中后可拖动框边移动，拖动八个手柄调整大小。纯图片扫描件也可使用。</p><p><kbd>P</kbd><b>画笔与折线</b>在页面直接画线，可在工具栏设置 0.5–20 pt 粗细。按住 Shift，第一次点击定起点，再次点击固定折点；移动鼠标预览直线，松开 Shift 完成，Esc 取消。接近水平／垂直的 5° 范围内吸附；仅保存点击过的折点，整条折线可一次撤销。“绘画时创建批注”勾选后每笔结束打开文字编辑框，未勾选时仅留下笔迹，松笔后不选中，也不能点击选中；仍可擦除、撤销和保存。旧版本笔迹保留原有选择行为。</p><p><kbd>E</kbd><b>橡皮擦</b>对象模式擦除整笔，像素模式仅擦除经过的局部；只作用于手绘笔迹。直径 1–100 pt，调整后在工具栏下方预览 3 秒，其他操作立即取消。一次拖动可一步撤销；完全擦除笔迹时保留其文字为无源框。</p><p><kbd>I</kbd><b>插入图片</b>按 I 后点击原文页或批注页的落点，再选择图片。也可以按 Ctrl+V 粘贴，或拖入 SVG、PNG、JPEG、WebP 文件。图片可在两栏和各页之间移动，拖动四角可等比缩放。</p><p><span data-icon="move"></span><b>移动批注</b>拖动批注框左边的六点手柄移动。拖住控件时可以滚动、缩放或右键平移。内容放不下时在框内纵向滚动，箭头始终指向原文标记边缘。</p><p><b>高亮字色</b>在编辑器中设置“原文字色”：自动、黑字、白字或自定义。高亮直接叠加在 PDF 画面上，保留原字体。</p><p><b>缩放与滚动</b>工具栏 −/+ 和 Ctrl+−/+ 缩放软件；Ctrl+0 复位。Ctrl+滚轮缩放画布，常用范围为 8%–400%。单双页切换时保持纸面字号，单页 150% 对应双页 300%。选“画布适宽”可按当前布局重新适宽；Shift+滚轮横向滚动，鼠标下的流程图和表格优先，到边缘后滚动双栏。普通滚轮纵向滚动。按住鼠标右键拖动可平移双栏页面，单击右键打开应用菜单，可复制、剪切和粘贴文字或图片。</p><p><span data-icon="download"></span><b>本地保存</b>按 Ctrl+S 或点击应用菜单中的保存状态，将当前修改保存到 PDF 旁。关闭独立程序时选择“离开”会保存所有标签后退出，“取消”保持未保存；保存失败会保留窗口。关闭单个标签仍可选择保存、放弃或取消；崩溃草稿可在重开时恢复。“导出备份”包含原 PDF、笔记和图片，可在文档库重新导入。</p><p><kbd>Del</kbd><b>删除批注</b>选中批注后按 Del 删除，Ctrl+Z 可撤销。高亮小窗也可删除整条批注，或“删除标记，保留批注框”，将正文和引用保留在原位并转为无源批注。没有正文时不能保留空框。</p><p><b>对象链接</b>在批注页右键选择“创建对象链接”，双击目标。双击链接可定位并选中目标。位置链接和对象链接都可以双击左右边框适应宽度，双击上下边框适应高度，双击右下角同时适应宽高。</p><p><b>复制控件</b>选中批注框、图片或链接后，Ctrl+C/V 复制粘贴，Ctrl+D 原位复制。多个控件可一起复制和撤销。跨 PDF 可粘贴批注框和图片。</p><p><kbd>Ctrl+F</kbd><b>搜索 PDF</b>默认搜索 PDF 原文，也可勾选批注框和链接。按控件实际位置筛选页码，可限定起止页码，查看进度并停止。点击结果或使用 F3 / Shift+F3 定位；搜索依赖已有文字层，不自动生成 OCR。</p><p><b>阅读位置</b>纵向、横向滚轮、右键拖动及缩放停止约 1.5 秒后记录一个回溯点；连续操作合并。鼠标 4/5 后退和前进，同时恢复画布比例、软件比例及横纵位置。直接拖动滚动条和跳转页码也会记录；卡片及表格内部滚动不新增点。在顶部工具栏输入页码并按 Enter 跳转，使用 0.5 秒柔和动画；跳转期间暂时锁定滚动。阅读历史独立于批注撤销。</p><p><b>批注颜色设置</b>工具栏点击“设置”，配置八种常用颜色，保存后应用到顶部色板、高亮小窗和批注编辑框。支持恢复默认；已有批注颜色不变，设置窗口中的 Ctrl+S 只保存颜色配置。</p><p><b>颜色主题</b>工具栏切换白色或暖色，PDF 纸面、批注区域和界面整体变化并记住选择，不修改原 PDF。</p><p><b>取消选择</b>单击画布空白处或按 Esc 取消对象选中。编辑内容保留为未保存修改；拖动过程中按 Esc 撤销本次拖动。</p><p><b>鸟瞰图</b>拖动灰色视图框浏览，点击缩略页定位。鸟瞰图一屏能显示整份 PDF 时，视图框自动隐藏。F11 全屏沿用当前开关。拖动内侧边线可将宽度调到单页基准宽度的 1/24 至 1/3，双击边线恢复到 1/6。切换单页、双页或单独封面时保留宽度。工具栏可切换左右、固定或浮动，每份 PDF 分别记住选择。</p><p><b>文件与标签</b>Ctrl+O 打开 PDF，Ctrl+W 关闭当前标签。Ctrl+Tab 和 Ctrl+Shift+Tab 切换标签，Ctrl+1 至 8 选择对应标签，Ctrl+9 选择最后一个。应用菜单可重命名整组文件，Ctrl+Shift+S 将当前批注和译本另存为新 PDF。</p><p><b>草稿迁移</b>在原窗口的应用菜单中点击“下载草稿”，在专用阅读器窗口打开同一 PDF 后从菜单选择“导入草稿”。载入后按 Ctrl+S 才写入依附文件。</p><p><b>撤销与重做</b>Ctrl+Z 撤销，Ctrl+Shift+Z 或 Ctrl+Y 重做。文字编辑保留细粒度撤销，完成编辑后作为文档历史的一步。</p><p class="muted">支持单页连续及双页连续视图，可将封面单独放在右侧。原始 PDF 保持完整。已有 OCR 文字层可直接选字；纯图片扫描件当前不自动生成 OCR。加载中断可重试该页，断线时未保存编辑会保留为草稿。</p></div></dialog>
+  <dialog id="help-dialog">
+    <div class="dialog-heading"><h2>留住阅读中的想法</h2><button class="icon-button" data-close="help-dialog" aria-label="关闭帮助" data-icon="close"></button></div>
+    <div class="help-content">
+      <section class="help-shortcuts" aria-labelledby="help-shortcuts-title">
+        <h3 id="help-shortcuts-title" data-locale-key="help.shortcuts.title">阅读与批注快捷操作</h3>
+        <dl>
+          <dt><kbd><span data-locale-key="help.shortcuts.side">鼠标 4 / 5</span></kbd></dt>
+          <dd data-locale-key="help.shortcuts.history">鼠标 4 回溯，鼠标 5 前进。连续点击会从上一次的目标位置开始下一次跳转。</dd>
+          <dt><kbd class="gesture-key"><span data-locale-key="help.shortcuts.side">鼠标 4 / 5</span><small>hold</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.repeat">持续按住侧键可连续回溯或前进。每次移动 0.3 秒，到达后停留 0.5 秒，再跳到下一处。</dd>
+          <dt><kbd>Ctrl + ↑ / ↓</kbd></dt>
+          <dd data-locale-key="help.shortcuts.highlightOrder">选中正文高亮后，按原文顺序选中上一条或下一条高亮。</dd>
+          <dt><kbd>Ctrl + ↑ / ↓</kbd></dt>
+          <dd data-locale-key="help.shortcuts.controlOrder">选中与高亮绑定的控件后，依次选中前后高亮对应的控件，跳过没有绑定控件的高亮。</dd>
+          <dt><kbd class="gesture-key">C<small>x2</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.connection">连按两次 C，在已绑定的标记和控件之间跳转，并选中另一端。支持高亮、区域、绘画和图片。</dd>
+          <dt><kbd><span data-locale-key="help.shortcuts.drag">左键拖动</span></kbd></dt>
+          <dd data-locale-key="help.shortcuts.marquee">在批注页空白处向下框选，选中完全落在框内的控件。向上框选，选中与框相交的控件。</dd>
+          <dt><kbd class="gesture-key">Shift<small>hold</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.add">按住 Shift 单击控件可加入或移出多选，拖出新选框可追加选择。</dd>
+          <dt><kbd class="gesture-key">Shift + Alt<small>hold</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.subtract">先按住 Shift，再按住 Alt 并框选，从当前选择中移除命中的控件。</dd>
+          <dt><kbd class="gesture-key">Shift<small>hold</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.axis">拖动控件或多选框时按住 Shift，只沿水平或垂直方向移动。松开后恢复自由移动。</dd>
+          <dt><kbd class="gesture-key">A<small>×2</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.snapToggle">双击 A 或点击工具栏磁铁可切换对齐吸附。拖动控件、多选框或拉伸控件时，可对齐邻近边缘或留出 1 像素间距。</dd>
+          <dt><kbd class="gesture-key">← ↑ ↓ →<small>hold</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.nudge">方向键每次微调 1 像素，长按可连续移动。多选时移动整个选区，Del 可整组删除。</dd>
+          <dt><kbd class="gesture-key">Alt<small>hold</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.translation">原位覆盖时按住任一 Alt 键看原文。「按住 Alt 看译文」模式中按住可看译文。松开还原。</dd>
+          <dt><kbd class="gesture-key"><span data-locale-key="help.shortcuts.edge">控件边框</span><small>x2</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.fit">双击侧边适应宽度，上下边适应高度，右下角同时适应宽高。可用于批注框和链接控件。</dd>
+          <dt><kbd>Alt + Click</kbd></dt>
+          <dd data-locale-key="help.shortcuts.multiCaret">双击批注正文可从点击处编辑。编辑中按住 Alt 单击可增减光标。按 Esc 回到单光标，再按一次关闭。粘贴的行数与光标数相同时按顺序分配。</dd>
+          <dt><kbd>Ctrl + A</kbd></dt>
+          <dd data-locale-key="help.shortcuts.selectCells">在表格中全选光标所在单元格的内容。多个光标可同时选择多个单元格。</dd>
+          <dt><kbd>Backspace</kbd></dt>
+          <dd data-locale-key="help.shortcuts.emptyIndent">在空行依次移除列表标记、逐级退回缩进，再与上一行合并。</dd>
+          <dt><kbd class="gesture-key"><span data-locale-key="help.shortcuts.fieldCorner">编辑区右下角</span><small>x2</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.enlargeField">双击文字框右下角可临时展开。宽度不足 800、高度不足 480 屏幕像素时分别按可用空间增大，已超过目标的尺寸保留。重新打开时恢复批注框的尺寸。</dd>
+          <dt><kbd class="gesture-key"><span data-locale-key="help.shortcuts.tab">PDF 标签</span><small>x2</small></kbd></dt>
+          <dd data-locale-key="help.shortcuts.saveTab">双击 PDF 标签页，立即保存该文档。</dd>
+          <dt><kbd>V</kbd></dt>
+          <dd data-locale-key="help.shortcuts.cursor">展开工具栏「鼠标」的下拉菜单，可以分别配置选中文字和选中已有高亮时的批注小窗。</dd>
+          <dt><kbd class="gesture-key">Ctrl + H</kbd></dt>
+          <dd data-locale-key="help.shortcuts.replace">取消勾选「PDF 原文」，勾选批注框或链接，即可替换批注正文和链接说明。可逐处替换，也可全部替换，整批操作可以一步撤销。</dd>
+        </dl>
+      </section>
+      <p><b>开源许可</b>页笺采用 GNU AGPLv3。每个公开版提供同版本的 <a href="https://github.com/Sayuqwq/pdf_noter/releases" target="_blank" rel="noopener noreferrer">对应源码与构建说明</a>。</p>
+      <p><kbd>Ctrl+P</kbd><b>打印原始 PDF</b>打印当前文档的原生页面。</p>
+      <p><kbd>Ctrl+G</kbd><b>跳转页码</b>输入页码后按 Enter 跳转。</p>
+      <p><kbd>V</kbd><b>文字批注</b>拖选 PDF 文字，点击颜色高亮，点击“批注”编辑。点击原文标记可选中，再点击小窗中的批注图标编辑，悬停可查看各图标说明。</p>
+      <p><kbd>R</kbd><b>区域批注</b>在页面框选任意位置；输入正文后显示相连的批注框。选中后可拖动框边移动，拖动八个手柄调整大小。纯图片扫描件也可使用。</p>
+      <p><kbd>B</kbd><b>画笔与折线</b>在页面直接画线，可在工具栏设置 0.5–20 pt 粗细。按住 Shift，第一次点击定起点，再次点击固定折点；移动鼠标预览直线，松开 Shift 完成，Esc 取消。接近水平／垂直的 5° 范围内吸附；仅保存点击过的折点，整条折线可一次撤销。“绘画时创建批注”勾选后每笔结束打开文字编辑框，未勾选时仅留下笔迹，松笔后不选中，也不能点击选中；仍可擦除、撤销和保存。旧版本笔迹保留原有选择行为。</p>
+      <p><kbd>E</kbd><b>橡皮擦</b>对象模式擦除整笔，像素模式仅擦除经过的局部；只作用于手绘笔迹。直径 1–100 pt，调整后在工具栏下方预览 3 秒，其他操作立即取消。一次拖动可一步撤销；完全擦除笔迹时保留其文字为无源框。</p>
+      <p><kbd>I</kbd><b>插入图片</b>按 I 后点击原文页或批注页的落点，再选择图片。也可以按 Ctrl+V 粘贴，或拖入 SVG、PNG、JPEG、WebP 文件。图片可在两栏和各页之间移动，拖动四角可等比缩放。</p>
+      <p><span data-icon="move"></span><b>移动批注</b>拖动批注框左边的六点手柄移动。拖住控件时可以滚动、缩放或右键平移。内容放不下时在框内纵向滚动，箭头始终指向原文标记边缘。</p>
+      <p><b>高亮字色</b>在编辑器中设置“原文字色”：自动、黑字、白字或自定义。高亮直接叠加在 PDF 画面上，保留原字体。</p>
+      <p><b>缩放与滚动</b>工具栏 −/+ 和 Ctrl+−/+ 缩放软件；Ctrl+0 复位。Ctrl+滚轮缩放画布，常用范围为 8%–400%。单双页切换时保持纸面字号，单页 150% 对应双页 300%。选“画布适宽”可按当前布局重新适宽；Shift+滚轮横向滚动，鼠标下的流程图和表格优先，到边缘后滚动双栏。普通滚轮纵向滚动。按住鼠标右键拖动可平移双栏页面，单击右键打开应用菜单，可复制、剪切和粘贴文字或图片。</p>
+      <p><span data-icon="download"></span><b>本地保存</b>按 Ctrl+S 或点击应用菜单中的保存状态，将当前修改保存到 PDF 旁。关闭独立程序时选择“离开”会保存所有标签后退出，“取消”保持未保存；保存失败会保留窗口。关闭单个标签仍可选择保存、放弃或取消；崩溃草稿可在重开时恢复。“导出备份”包含原 PDF、笔记和图片，可在文档库重新导入。</p>
+      <p><kbd>Del</kbd><b>删除批注</b>选中批注后按 Del 删除，Ctrl+Z 可撤销。高亮小窗也可删除整条批注，或“删除标记，保留批注框”，将正文和引用保留在原位并转为无源批注。没有正文时不能保留空框。</p>
+      <p><b>对象链接</b>在批注页右键选择“创建对象链接”，双击目标。双击链接可定位并选中目标。位置链接和对象链接都可以双击左右边框适应宽度，双击上下边框适应高度，双击右下角同时适应宽高。</p>
+      <p><b>复制控件</b>选中批注框、图片或链接后，Ctrl+C/V 复制粘贴，Ctrl+D 原位复制。多个控件可一起复制和撤销。跨 PDF 可粘贴批注框和图片。</p>
+      <p><kbd>Ctrl+F</kbd><b>搜索 PDF</b>默认搜索 PDF 原文，也可勾选批注框和链接。按控件实际位置筛选页码，可限定起止页码，查看进度并停止。点击结果或使用 F3 / Shift+F3 定位；搜索依赖已有文字层，不自动生成 OCR。</p>
+      <p><b>阅读位置</b>纵向、横向滚轮、右键拖动及缩放停止约 1.5 秒后记录一个回溯点；连续操作合并。鼠标 4/5 后退和前进，同时恢复画布比例、软件比例及横纵位置。直接拖动滚动条和跳转页码也会记录；卡片及表格内部滚动不新增点。在顶部工具栏输入页码并按 Enter 跳转，使用 0.3 秒柔和动画；跳转期间暂时锁定滚动。阅读历史独立于批注撤销。</p>
+      <p><b>批注颜色设置</b>工具栏点击“设置”，配置八种常用颜色，保存后应用到顶部色板、高亮小窗和批注编辑框。支持恢复默认；已有批注颜色不变，设置窗口中的 Ctrl+S 只保存颜色配置。</p>
+      <p><b>颜色主题</b>工具栏切换白色或暖色，PDF 纸面、批注区域和界面整体变化并记住选择，不修改原 PDF。</p>
+      <p><b>取消选择</b>单击画布空白处或按 Esc 取消对象选中。编辑内容保留为未保存修改；拖动过程中按 Esc 撤销本次拖动。</p>
+      <p><b>鸟瞰图</b>拖动灰色视图框浏览，点击缩略页定位。鸟瞰图一屏能显示整份 PDF 时，视图框自动隐藏。F11 全屏沿用当前开关。拖动内侧边线可将宽度调到单页基准宽度的 1/24 至 1/3，双击边线恢复到 1/6。切换单页、双页或单独封面时保留宽度。工具栏可切换左右、固定或浮动，每份 PDF 分别记住选择。</p>
+      <p><b>文件与标签</b>Ctrl+O 打开 PDF，Ctrl+W 关闭当前标签。Ctrl+Tab 和 Ctrl+Shift+Tab 切换标签，Ctrl+1 至 8 选择对应标签，Ctrl+9 选择最后一个。应用菜单可重命名整组文件，Ctrl+Shift+S 将当前批注和译本另存为新 PDF。</p>
+      <p><b>草稿迁移</b>在原窗口的应用菜单中点击“下载草稿”，在专用阅读器窗口打开同一 PDF 后从菜单选择“导入草稿”。载入后按 Ctrl+S 才写入依附文件。</p>
+      <p><b>撤销与重做</b>Ctrl+Z 撤销，Ctrl+Shift+Z 或 Ctrl+Y 重做。文字编辑保留细粒度撤销，完成编辑后作为文档历史的一步。</p>
+      <p class="muted">支持单页连续及双页连续视图，可将封面单独放在右侧。原始 PDF 保持完整。已有 OCR 文字层可直接选字；纯图片扫描件当前不自动生成 OCR。加载中断可重试该页，断线时未保存编辑会保留为草稿。</p>
+    </div>
+  </dialog>
   <dialog id="version-history-dialog" aria-labelledby="version-history-heading" aria-describedby="version-history-intro">
     <div class="dialog-heading"><h2 id="version-history-heading">版本记录</h2><button class="icon-button" data-close="version-history-dialog" aria-label="关闭版本记录" data-icon="close" autofocus></button></div>
     <p id="version-history-intro">从 v0.1.0 开始记录，后续版本按新到旧排列。</p>
@@ -289,5 +413,32 @@
   <input id="image-input" type="file" accept="image/svg+xml,.svg,image/png,image/jpeg,image/webp" hidden>
   <input id="draft-input" type="file" accept="application/json,.json" hidden>
   <script type="module" src="/reader-entry.js"></script>
+  <dialog id="sync-binding" class="sync-dialog">
+    <form class="sync-fields">
+      <div class="dialog-heading"><h2>笔记同步设置</h2><button type="button" data-sync-close aria-label="关闭">×</button></div>
+      <p data-filename translate="no"></p>
+      <div class="settings-checkbox-row"><input id="sync-bound" type="checkbox"><label for="sync-bound">连接此笔记到远端</label></div>
+      <label>远端 URL<input name="url" type="url" placeholder="留空使用全局设置"></label>
+      <label>此远端的认证令牌<input name="token" type="password" autocomplete="new-password"></label>
+      <label>远端笔记路径<input name="path" placeholder="/书架/Linux/系统编程" spellcheck="false"></label>
+      <button class="primary-button">保存笔记设置</button>
+    </form>
+  </dialog>
+  <dialog id="sync-history" class="sync-dialog">
+    <div class="dialog-heading"><h2>笔记同步</h2><button type="button" data-sync-close aria-label="关闭">×</button></div>
+    <p data-path translate="no"></p><div class="sync-actions"><button type="button" class="panel-action" data-action="fetch">获取 Fetch</button><button type="button" class="panel-action" data-action="pull">拉取 Pull</button><button type="button" class="panel-action" data-action="push">推送 Push</button></div>
+    <p data-status aria-live="polite"></p><h3>提交树</h3><div data-history></div>
+  </dialog>
+  <dialog id="sync-library" class="sync-dialog">
+    <div class="dialog-heading"><h2>远端笔记</h2><button type="button" data-sync-close aria-label="关闭">×</button></div>
+    <p data-status aria-live="polite"></p><div data-tree translate="no"></div>
+  </dialog>
+  <aside id="sync-conflicts" data-language-surface tabindex="-1" aria-label="笔记同步冲突" hidden>
+    <header><strong>解决同步冲突</strong><span data-progress></span></header>
+    <div class="sync-items" role="listbox" aria-label="冲突列表"></div>
+    <div class="sync-detail"></div>
+    <footer><button type="button" class="panel-action" data-nav="-1" aria-label="上一项">↑</button><button type="button" class="panel-action" data-nav="1" aria-label="下一项">↓</button><button type="button" class="primary-button" data-finish>完成合并</button></footer>
+  </aside>
+  <section id="sync-incoming" data-language-surface aria-label="同步变更" aria-live="polite" hidden></section>
 </body>
 </html>

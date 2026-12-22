@@ -1,3 +1,4 @@
+import {readingClient} from './view-rotation.js';
 /** Accept one stationary click on the original page or either notes lane. */
 export function bindImagePlacement({viewport, sheet, activeSession, targetAt, choose, onError}) {
   let press=null,lastPoint=null;
@@ -38,6 +39,6 @@ export function bindImagePlacement({viewport, sheet, activeSession, targetAt, ch
   return function toolChanged(){
     press=null;
     const point=activeSession()&&lastPoint;
-    sheet.toggleAttribute('data-image-cursor',!!point&&!!target({...point,target:document.elementFromPoint(point.clientX,point.clientY)}));
+    sheet.toggleAttribute('data-image-cursor',!!point&&!!target({...readingClient(point),target:document.elementFromPoint(point.clientX,point.clientY)}));
   };
 }

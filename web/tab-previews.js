@@ -1,3 +1,4 @@
+import {readingBounds} from './view-rotation.js';
 // Only rasterized PDF pixels are retained. Notes, text and controls always come
 // from the live session and never enter these small, page-relative bitmaps.
 const MAX_TABS = 4, MAX_BYTES = 8 * 1024 * 1024, PER_TAB = MAX_BYTES / MAX_TABS;
@@ -35,7 +36,7 @@ export class TabPreviews {
       if (page.revision ? page.el.hidden : reader.isTranslatedPage(page.index)) continue;
       const view = page.revision ? translatedView : originalView;
       if (!view) continue;
-      const box = page.el.getBoundingClientRect();
+      const box = readingBounds(page.el);
       const left = Math.max(view.left, box.left), top = Math.max(view.top, box.top);
       const width = Math.min(view.right, box.right) - left, height = Math.min(view.bottom, box.bottom) - top;
       if (width <= 0 || height <= 0) continue;
@@ -46,7 +47,11 @@ export class TabPreviews {
         return t.revision === page.revision && t.refined === !!page.refined &&
           tx < x+w && tx+tw > x && ty < y+h && ty+th > y;
       });
-      if (tiles.length) regions.push({page, width, height, x, y, w, h, tiles});
+      if (tiles.length) {
+        // Match the resting bitmap stack when different resolutions overlap.
+        tiles.sort((a,b)=>Number(a.scale===page.nativeScale)-Number(b.scale===page.nativeScale) || a.scale-b.scale);
+        regions.push({page, width, height, x, y, w, h, tiles});
+      }
     }
     // Returning again before any tile arrives should keep the last good preview.
     if (!regions.length) return;
@@ -67,7 +72,9 @@ export class TabPreviews {
       canvas.setAttribute('aria-hidden','true');
       Object.assign(canvas.style,{left:x*100+'%', top:y*100+'%', width:w*100+'%', height:h*100+'%'});
       try {
-        const ctx = canvas.getContext('2d');
+        // A tab snapshot is drawn once, then kept offscreen. Avoid opening a
+        // GPU-backed canvas while the old compositor layers are being released.
+        const ctx = canvas.getContext('2d', {willReadFrequently:true});
         if (!ctx || ctx.isContextLost?.()) continue;
         for (const {img,rect:[tx,ty,tw,th]} of tiles)
           ctx.drawImage(img,(tx-x)/w*cw,(ty-y)/h*ch,tw/w*cw,th/h*ch);
@@ -90,6 +97,8 @@ export class TabPreviews {
     for (const {index,revision,refined,canvas} of parts) {
       const page = (revision ? reader.translation.pages : reader.pages)[index];
       if (page && page.revision === revision) {
+        if(revision)reader.translation.mount(page);
+        else reader.sourceSurface(page);
         // A repaired layout is immutable for this document, page and revision.
         if (revision && refined) { page.refined=true; page.layoutChecked=true; }
         page.bitmap.prepend(canvas);

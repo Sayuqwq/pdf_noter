@@ -2,6 +2,7 @@ import {pageResourcePath} from './page-layout.js';
 import {request} from './request.js';
 import {imageUrl} from './image-formats.js';
 import {updateInk} from './ink-erasure.js';
+import {setUnderlinePattern} from './highlight-renderer.js';
 
 const limit = 4*1024*1024;
 export class MinimapPages {
@@ -118,10 +119,13 @@ export function pageMarks(page,notes) {
       }
       if(note.type==='region'||['outline','handDrawnCircle'].includes(note.style)){
         shape(svg,'rect',{x,y,width:w,height:h,rx:note.style==='handDrawnCircle'?h/2:0,fill:note.type==='region'?color:'none','fill-opacity':.12,stroke:color,'stroke-width':1.5});
-      }else if(['underline','bold','double','wave','dotted','del'].includes(note.style)){
+      }else if(note.style==='dotted'||note.style==='dashed'){
+        const strip=shape(svg,'svg',{x,y:y+h-.9,width:w,height:1.8,overflow:'hidden'});
+        const path=shape(strip,'path',{stroke:color,fill:'none'});
+        setUnderlinePattern(path,note.style,w,.9,1.8);
+      }else if(['underline','bold','double','wave','del'].includes(note.style)){
         const line=note.style==='del'?y+h/2:y+h;
         const attrs={x1:x,x2:x+w,y1:line,y2:line,stroke:color,'stroke-width':1.8};
-        if(note.style==='dotted')attrs['stroke-dasharray']='2 3';
         shape(svg,'line',attrs);
         if(note.style==='double')shape(svg,'line',{...attrs,y1:line-3,y2:line-3});
       }else shape(svg,'rect',{x,y,width:w,height:h,fill:color,'fill-opacity':note.style==='mosaic'?1:.52});

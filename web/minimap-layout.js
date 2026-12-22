@@ -14,10 +14,10 @@ export function panelWidthRatio(available, width) {
 }
 
 export function mapGeometry({panelWidth, track, pageGroupWidth, dockedGroupWidth=pageGroupWidth, extent, viewport, zoom, top,
-  paperHeight=extent/zoom, paperTrack=track}) {
+  paperHeight=extent/zoom, paperTrack=track, canvasToPanel=1}) {
   const range = Math.max(0,extent-viewport);
   // Follow overview zoom at no more than half the reading scale, even for a wide minimap.
-  const miniatureWidth = Math.min(panelWidth, .5*zoom*dockedGroupWidth*Math.min(1,track/Math.max(1,viewport)));
+  const miniatureWidth = Math.min(panelWidth, .5*zoom*dockedGroupWidth*Math.min(canvasToPanel,track/Math.max(1,viewport)));
   const scale = miniatureWidth/Math.max(1,pageGroupWidth);
   const factor = scale/zoom, height = viewport*factor;
   const paperExtent = paperHeight*scale;

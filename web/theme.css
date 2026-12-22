@@ -37,12 +37,12 @@
 }
 .panel-action > [data-icon] { display:inline-flex; vertical-align:middle; margin-inline-end:6px }
 .panel-action > [data-icon] .icon { width:16px; height:16px }
-:root[data-theme="warm"] :is(.app-header,.document-tab.active,#outline-panel,dialog,#native-picker-overlay,.selection-popover,.annotation-table-menu){background-color:var(--theme-surface);border-color:var(--theme-border)}
+:root[data-theme="warm"] :is(.app-header,.document-tab.active,#outline-panel,dialog:not(:where(#original-image-viewer)),#native-picker-overlay,.selection-popover,.annotation-table-menu){background-color:var(--theme-surface);border-color:var(--theme-border)}
 :root[data-theme="warm"] :is(.tool-bar,.document-tabs,.pane-heading,.notes-pane>.pane-heading,.status-bar){background-color:var(--theme-chrome);border-color:var(--theme-border)}
 :root[data-theme="warm"] :is(#recent-page,.notes-pane,#canvas-sheet[data-reading-mode=double]){background-color:var(--theme-paper)}
 /* In spread mode this pane covers both PDF columns and must stay transparent. */
-:root[data-theme="warm"] #canvas-sheet[data-reading-mode=double]>.notes-pane{background:transparent}
-:root[data-theme="warm"] :is(#canvas-sheet>.reading-pane,.pdf-reader,.pdf-page){background-color:var(--theme-paper)}
+:root[data-theme="warm"] #canvas-sheet[data-reading-mode=double] .notes-pane{background:transparent}
+:root[data-theme="warm"] :is(#canvas-sheet .reading-pane,.pdf-reader,.pdf-page){background-color:var(--theme-paper)}
 :root[data-theme="warm"] #canvas-viewport{scrollbar-color:#b9ab8e #eee7d4}
 :root[data-theme="warm"] :is(.quiet-button,#zoom-select,#reading-mode,#eraser-mode,#theme-select,.pen-settings input[type=number],.page-controls input,.search-field,.recent-content #document-list){background-color:var(--theme-surface);border-color:var(--theme-border)}
 :root[data-theme="warm"] :is(.leaf-annotation-editor,.leaf-annotation-editor .format-toolbar,.leaf-annotation-editor select,.leaf-annotation-editor .link-editor input){background-color:var(--theme-surface);border-color:var(--theme-border)}

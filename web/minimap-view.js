@@ -59,7 +59,7 @@ export function createMinimapView(panel, reader, workspace, dockedViewportWidth)
         next=slot;priority=rank;
       }
     }
-    if(next)wake=now+(priority>0 && (reader.activeJobs||reader.queue.length)?32:0);
+    if(next)wake=now+(reader.translation?.waitingForPixels?40:priority>0 && (reader.activeJobs||reader.queue.length)?32:0);
     if(timer && next===pendingSlot && dueAt<=wake)return;
     clearTimeout(timer);timer=0;pendingSlot=next;
     if(!Number.isFinite(wake))return;
@@ -67,6 +67,7 @@ export function createMinimapView(panel, reader, workspace, dockedViewportWidth)
     timer=setTimeout(()=>{
       timer=0;pendingSlot=null;
       if(blocked())return;
+      if(next && reader.translation?.waitingForPixels){requestNext();return;}
       if(next && slots.get(next.page.index)===next)load(next);
       else requestNext();
     },Math.max(0,wake-now));
@@ -113,15 +114,16 @@ export function createMinimapView(panel, reader, workspace, dockedViewportWidth)
       return camera({scale:zoom,top:viewport.scrollTop});
     }
     const panelWidth=track.clientWidth, height=track.clientHeight;
-    const groupWidth=reader.pages[0].layoutBox.width*(reader.readingMode==='double'?2:1);
+    const columns=reader.pageColumns, grid=reader.cleanGrid;
+    const groupWidth=grid?reader.fitColumnWidth():reader.pages[0].layoutBox.width*columns;
     if(!panelWidth||!height||!groupWidth)return;
     const extent=viewport.scrollHeight,visible=viewport.clientHeight,top=viewport.scrollTop;
     // CSSOM rounds the two heights to integers; scrollTop snaps to a device pixel.
     const range=extent-visible, endTolerance=1+.5/(workspace.ratio()*devicePixelRatio);
     const atEnd=top>0 && range-top<=endTolerance;
     const rows=reader.rows,last=rows.at(-1),paperHeight=last.top+last.height;
-    metrics={panelWidth,track:height,paperTrack:paperViewport.clientHeight,paperHeight, pageGroupWidth:groupWidth,
-      dockedGroupWidth:dockedViewportWidth()*(reader.sideColumnRatio||.5),viewport:visible,logicalHeight:extent/zoom};
+    metrics={panelWidth,track:height,paperTrack:paperViewport.clientHeight,paperHeight, pageGroupWidth:groupWidth,canvasToPanel:workspace.ratio()/workspace.uiScale,
+      dockedGroupWidth:grid?groupWidth:dockedViewportWidth()*(reader.sideColumnRatio||.5),viewport:visible,logicalHeight:extent/zoom};
     const g=mapGeometry({...metrics,extent,zoom,top:atEnd?range:top});
     const first=Math.min(rows.length-1,firstMapRow(rows,g.offset/g.scale));
     const lastVisible=Math.min(rows.length-1,firstMapRow(rows,(g.offset+metrics.paperTrack-.01)/g.scale));
@@ -129,10 +131,11 @@ export function createMinimapView(panel, reader, workspace, dockedViewportWidth)
     lastOffset=g.offset;
     const translation=reader.translation, translated=translation.mode==='overlay';
     const revision=translated?translation.revision:'';
-    const clean=reader.cleanReading, spread=reader.readingMode==='double', cover=spread&&reader.coverSingle;
+    const clean=reader.cleanReading, cover=!grid&&columns===2&&reader.coverSingle;
     // Store the strip in miniature pixels. Docking rescales the reader's rows
     // but leaves their projected page positions and resident thumbnails intact.
-    const layoutChanged=!plan||plan.width!==g.miniatureWidth||plan.spread!==spread||plan.cover!==cover;
+    const layoutChanged=!plan||plan.width!==g.miniatureWidth||plan.columns!==columns||plan.cover!==cover||
+      plan.gridWidth!==(grid?groupWidth:0);
     if(layoutChanged||renditionDirty||plan.revision!==revision||plan.clean!==clean||plan.noteIndex!==noteIndex||
       first!==plan.first||lastVisible!==plan.lastVisible||direction!==plan.direction){
       indexNotes();
@@ -140,8 +143,8 @@ export function createMinimapView(panel, reader, workspace, dockedViewportWidth)
       const lo=Math.max(0,first-(direction<0?ahead:2)),hi=Math.min(rows.length-1,lastVisible+(direction>0?ahead:2));
       const rebase=layoutChanged||Math.abs(g.offset-plan.origin)>4*height;
       const origin=rebase?rows[lo].top*g.scale:plan.origin;
-      const rasterWidth=clamp(Math.ceil(g.miniatureWidth/(spread?2:1)*Math.min(2,devicePixelRatio)/16)*16,16,320);
-      plan={origin,width:g.miniatureWidth,spread,cover,revision,clean,noteIndex,first,lastVisible,direction};
+      const rasterWidth=clamp(Math.ceil(g.miniatureWidth/columns*Math.min(2,devicePixelRatio)/16)*16,16,320);
+      plan={origin,width:g.miniatureWidth,columns,cover,gridWidth:grid?groupWidth:0,revision,clean,noteIndex,first,lastVisible,direction};
       renditionDirty=false;
       const wanted=new Set();
       cache.visiblePages.clear();

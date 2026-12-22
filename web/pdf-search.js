@@ -1,4 +1,5 @@
 import {searchObjects} from './search-objects.js';
+import {prepareReplacement} from './search-replace.js';
 import {createObjectSearchMarks} from './search-object-marks.js';
 import {uiText,languageInfo} from './ui-language.js';
 
@@ -25,13 +26,14 @@ function adjacentResult(s,direction){
 }
 
 /** Search jobs and their results belong to the initiating document session. */
-export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNavigate,linkTitle,objectNode,icon}) {
+export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNavigate,replaceNotes,objectNode,icon}) {
   const button=document.querySelector('#pdf-search-button'),panel=document.createElement('section');
   panel.id='pdf-search-panel';panel.hidden=true;panel.setAttribute('aria-label','搜索当前 PDF');
   panel.innerHTML=`<form class="pdf-search-form"><div class="search-heading"><strong>搜索当前 PDF</strong><button type="button" class="search-close" aria-label="关闭搜索">×</button></div>
     <div class="search-query-row"><input id="pdf-search-query" type="search" maxlength="256" placeholder="搜索文字…" aria-label="PDF 搜索文字" required><button type="button" class="search-match-option" data-option="caseSensitive" title="区分大小写" aria-label="区分大小写" aria-pressed="false">Aa</button><button type="button" class="search-match-option" data-option="wholeWord" title="全词匹配" aria-label="全词匹配" aria-pressed="false">W</button><button type="submit">搜索</button><button type="button" class="search-stop" disabled>停止</button></div>
     <div class="search-sources" role="group" aria-label="搜索对象">${Object.entries(categories).map(([id,name])=>`<label><input type="checkbox" data-source="${id}">${name}</label>`).join('')}</div>
-    <div class="search-range-row"><label><input id="pdf-search-range" type="checkbox">限定页码</label><input id="pdf-search-from" type="number" min="1" value="1" aria-label="搜索起始页" disabled><span>—</span><input id="pdf-search-to" type="number" min="1" value="1" aria-label="搜索结束页" disabled><small>默认全书</small></div></form>
+    <div class="search-range-row"><label><input id="pdf-search-range" type="checkbox">限定页码</label><input id="pdf-search-from" type="number" min="1" value="1" aria-label="搜索起始页" disabled><span>—</span><input id="pdf-search-to" type="number" min="1" value="1" aria-label="搜索结束页" disabled><small>默认全书</small><button type="button" class="search-replace-toggle" aria-expanded="false" aria-controls="search-replace-row">替换…</button></div>
+    <div id="search-replace-row" class="search-replace-row" hidden><input id="pdf-replace-value" type="text" autocomplete="off" placeholder="替换为…" aria-label="替换为"><div><button type="button" class="search-replace-find">查找下一处</button><button type="button" class="search-replace-one">替换</button><button type="button" class="search-replace-all">全部替换</button></div></div><p class="search-replace-status" role="status" hidden></p></form>
     <div class="search-progress-track" role="progressbar" aria-label="PDF 搜索进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span></div>
     <div class="search-status-row"><span class="search-progress" role="status" aria-live="polite">输入文字开始搜索</span><button type="button" class="search-previous" aria-label="上一个搜索结果" disabled>↑</button><button type="button" class="search-next" aria-label="下一个搜索结果" disabled>↓</button></div>
     <small class="search-criteria" hidden></small><div class="search-results" role="list" aria-label="搜索结果"></div><div class="search-list-pages"><button type="button" class="search-list-previous">前 100 项</button><span></span><button type="button" class="search-list-next">后 100 项</button></div>`;
@@ -43,7 +45,7 @@ export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNav
   const data=session=>session.search ||= {query:'',caseSensitive:false,wholeWord:false,limited:false,from:1,to:session.doc.pageCount,results:[],selected:-1,status:'idle',scannedPages:0,totalPages:0,run:null,last:null,command:0,serial:0};
   const post=(url,body={})=>api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   function criteria(s, count) {
-    return {query:s.query.trim(),caseSensitive:s.caseSensitive,wholeWord:s.wholeWord,limited:s.limited,
+    return {query:s.query,caseSensitive:s.caseSensitive,wholeWord:s.wholeWord,limited:s.limited,
       pdf:s.pdf!==false,cards:!!s.cards,links:!!s.links,
       startPage:s.limited?Number(s.from)-1:0,endPage:s.limited?Number(s.to)-1:count-1};
   }
@@ -83,6 +85,11 @@ export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNav
     for(const input of panel.querySelectorAll('[data-source]'))
       input.checked=s[input.dataset.source]??(input.dataset.source==='pdf');
     $('button[type=submit]').disabled=s.pdf===false&&!s.cards&&!s.links;
+    const eligible=s.pdf===false&&(s.cards||s.links),expanded=!!(s.replaceOpen&&eligible);
+    const toggle=$('.search-replace-toggle');
+    toggle.disabled=!eligible;toggle.setAttribute('aria-expanded',String(expanded));$('.search-replace-row').hidden=!expanded;
+    for(const actionButton of panel.querySelectorAll('.search-replace-row button'))actionButton.disabled=!s.query||!!s.replacing;
+    const message=$('.search-replace-status');message.hidden=!s.replaceMessage;message.textContent=s.replaceMessage||'';
     const summary=$('.search-criteria');summary.translate=false;summary.hidden=!s.last;summary.textContent=s.last?describe(s.last):'';
     for(const control of panel.querySelectorAll('.search-match-option'))control.setAttribute('aria-pressed',String(!!s[control.dataset.option]));
     $('.search-stop').disabled=!running;
@@ -126,6 +133,7 @@ export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNav
     if(!active||active!==getSession()||isBlocked())return false;const s=data(active);if(!s.results.length)return false;
     const next=(index+s.results.length)%s.results.length;
     const selectHit=()=>{
+      s.replaceAtEnd=false;
       s.pendingCursor=false;s.gap=null;s.selected=next;listPage=Math.floor(next/100);
       highlight();render();revealSelected();marks.reveal(next);
     };
@@ -228,7 +236,7 @@ export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNav
     if(resume&&s.status==='complete'){render();return;}
     const continuing=resume && matches(c,s.last) && s.status==='cancelled';
     const payload={query:c.query,caseSensitive:c.caseSensitive,wholeWord:c.wholeWord,startPage:c.startPage,endPage:c.endPage};
-    const objectHits=continuing?s.objectHits:searchObjects(session,reader,c,linkTitle);
+    const objectHits=continuing?s.objectHits:searchObjects(session,reader,c);
     if(!c.pdf)payload.includePdf=false;
     if(objectHits?.length)payload.objectPositions=objectHits.map(hit=>[hit.pageIndex,hit.y]);
     if(continuing)Object.assign(payload,{resumePage:s.nextPage,previousResults:s.results.length});
@@ -238,6 +246,7 @@ export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNav
       if(!continuing){
         Object.assign(s,{last:c,objectHits,results:[],selected:-1,gap:null,pendingCursor:true,nextPage:c.startPage,safeLength:0,
           scannedPages:0,totalPages:c.endPage-c.startPage+1,serial:s.serial+1,truncated:false});
+        s.replaceAtEnd=false;
         if(session===active)listPage=0;
       }
       s.status=run.stopping?'cancelled':'running';s.error='';
@@ -252,28 +261,114 @@ export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNav
     if(!getSession().doc){document.querySelector('#recent-search')?.focus();return;}
     if(active!==getSession())activate();panel.hidden=false;button.setAttribute('aria-expanded','true');initializeCursor(data(active));highlight();render();revealSelected();query.focus();query.select();
   }
+  function openReplace(){
+    if(isBlocked()||document.querySelector('dialog[open]')||!getSession()?.doc)return;
+    open();
+    const s=data(active);
+    if(s.pdf!==false||!s.cards&&!s.links){
+      s.replaceMessage=uiText('要替换，请取消勾选 PDF 原文，并勾选批注框或链接。');
+    }else{
+      s.replaceOpen=true;s.replaceMessage='';
+    }
+    render();
+    if(s.replaceOpen)$('#pdf-replace-value').focus();
+  }
+  function refreshObjectResults(session,c){
+    const s=data(session),all=searchObjects(session,reader,c),pages=c.endPage-c.startPage+1;
+    Object.assign(s,{last:c,objectHits:all,results:all.slice(0,5000),truncated:all.length>5000,status:'complete',
+      selected:-1,gap:null,pendingCursor:true,serial:s.serial+1,nextPage:c.endPage+1,safeLength:Math.min(5000,all.length),
+      scannedPages:pages,totalPages:pages,error:''});
+    initializeCursor(s);listPage=Math.max(0,Math.floor(s.selected/100));
+    highlight();render();
+  }
+  async function replace(all){
+    if(!active||active!==getSession()||isBlocked())return;
+    const session=active,s=data(session),c=criteria(s,session.doc.pageCount);
+    if(!s.replaceOpen||s.replacing||c.pdf||!c.cards&&!c.links||!c.query)return;
+    if(!Number.isInteger(c.startPage)||!Number.isInteger(c.endPage)||c.startPage<0||c.endPage<c.startPage||c.endPage>=session.doc.pageCount){
+      s.replaceMessage=uiText('页码范围须为 1–{0}，起始页不能大于结束页。',session.doc.pageCount);render();return;
+    }
+    const command=++s.command,replacement=s.replaceValue||'';
+    const activeRequest=()=>!panel.hidden&&active===session&&getSession()===session&&s.command===command&&s.replaceOpen&&
+      !isBlocked()&&matches(criteria(s,session.doc.pageCount),c)&&replacement===(s.replaceValue||'');
+    s.replacing=true;s.replaceMessage='';render();
+    try{
+      if(s.run)await stop(session);
+      if(!activeRequest())return;
+      let hit,nextId;
+      const result=await replaceNotes(session,valid=>{
+        if(!activeRequest()||!valid())return null;
+        if(!all){
+          if(!matches(c,s.last)||s.status!=='complete'){
+            s.replaceAtEnd=false;refreshObjectResults(session,c);
+          }
+          if(s.replaceAtEnd)return null;
+          const index=s.selected>=0?s.selected:adjacentResult(s,1);
+          hit=s.results[index];
+          if(!hit)return null;
+          nextId=s.results.slice(index+1).find(row=>row.noteId!==hit.noteId)?.noteId;
+        }
+        return prepareReplacement(session,reader,c,replacement,{current:hit,valid:()=>activeRequest()&&valid()});
+      },activeRequest);
+      if(!activeRequest())return;
+      if(!result){s.replaceMessage=uiText('请重新查找要替换的位置。');return;}
+      refreshObjectResults(session,c);
+      if(result.stale){s.replaceMessage=uiText('文字已更改，请确认新的搜索结果。');return;}
+      if(hit){
+        const same=s.results.find(row=>row.noteId===hit.noteId);
+        // Ignore occurrences inside the just-inserted text, even when it
+        // contains the query. Deletion can move the next match to this offset.
+        const resume=hit.end+(same?same.fieldText.length-hit.fieldText.length:0);
+        let next=s.results.findIndex(row=>row.noteId===hit.noteId&&row.start>=resume);
+        if(next<0&&nextId)next=s.results.findIndex(row=>row.noteId===nextId);
+        if(next>=0)select(next);
+        else {s.selected=-1;s.gap=null;s.replaceAtEnd=true;highlight();}
+      }
+      else s.replaceAtEnd=false;
+      s.replaceMessage=uiText('已替换 {0} 处',result.count);
+      if(result.skipped)s.replaceMessage+=' · '+uiText('已跳过 {0} 处跨文本结构或无法可靠映射的匹配',result.skipped);
+    }catch(error){
+      if(activeRequest())s.replaceMessage=error.message;
+    }finally{s.replacing=false;if(active===session&&!panel.hidden)render();}
+  }
+  function findNext(direction=1){
+    if(!active)return;
+    const s=data(active);
+    if(!matches(criteria(s,active.doc.pageCount),s.last)){start();return;}
+    step(direction);
+  }
   function close(){if(active?.search)active.search.command++;stop();panel.hidden=true;button.setAttribute('aria-expanded','false');highlight();}
   function deactivate(){if(active?.search)active.search.command++;stop();active=null;panel.hidden=true;button.disabled=true;button.setAttribute('aria-expanded','false');highlight();}
   function activate(){
     if(active!==getSession())deactivate();active=getSession();button.disabled=!active.doc;if(!active.doc)return;
-    const s=data(active);query.value=s.query;range.checked=s.limited;from.value=s.from;to.value=s.to;from.max=to.max=active.doc.pageCount;from.disabled=to.disabled=!s.limited;listPage=Math.max(0,Math.floor(s.selected/100));render();
+    const s=data(active);query.value=s.query;$('#pdf-replace-value').value=s.replaceValue||'';range.checked=s.limited;from.value=s.from;to.value=s.to;from.max=to.max=active.doc.pageCount;from.disabled=to.disabled=!s.limited;listPage=Math.max(0,Math.floor(s.selected/100));render();
   }
   function editForm(){
     if(active?.doc && active===getSession()){
-      Object.assign(data(active),{query:query.value,limited:range.checked,from:from.value,to:to.value});
+      if(data(active).replacing)data(active).command++;
+      Object.assign(data(active),{query:query.value,limited:range.checked,from:from.value,to:to.value,replaceMessage:'',replaceAtEnd:false});
       render();
     }
   }
   for(const input of [query,from,to])input.addEventListener('input',editForm);
   for (const input of panel.querySelectorAll('[data-source]')) input.addEventListener('change',()=>{
-    if (active?.doc && active===getSession()) {data(active)[input.dataset.source]=input.checked;render();}
+    if (active?.doc && active===getSession()) {
+      const s=data(active);if(s.replacing)s.command++;s[input.dataset.source]=input.checked;s.replaceMessage='';s.replaceAtEnd=false;
+      if(s.pdf!==false||!s.cards&&!s.links)s.replaceOpen=false;
+      render();
+    }
   });
   for(const control of panel.querySelectorAll('.search-match-option'))control.addEventListener('click',()=>{
     if(!active?.doc||active!==getSession())return;
-    const s=data(active),key=control.dataset.option;s[key]=!s[key];render();
+    const s=data(active),key=control.dataset.option;if(s.replacing)s.command++;s[key]=!s[key];s.replaceAtEnd=false;s.replaceMessage='';render();
   });
   $('.pdf-search-form').addEventListener('submit',event=>{event.preventDefault();start();});
   $('.search-close').addEventListener('click',close);$('.search-stop').addEventListener('click',()=>{if(active?.search)active.search.command++;stop();});
+  $('.search-replace-toggle').addEventListener('click',()=>{const s=data(active);if(s.replaceOpen){if(s.replacing)s.command++;s.replaceOpen=false;s.replaceMessage='';render();}else openReplace();});
+  $('#pdf-replace-value').addEventListener('input',event=>{if(active){const s=data(active);if(s.replacing)s.command++;s.replaceValue=event.target.value;s.replaceMessage='';render();}});
+  $('#pdf-replace-value').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();replace(false);}});
+  $('.search-replace-one').addEventListener('click',()=>replace(false));$('.search-replace-all').addEventListener('click',()=>replace(true));
+  $('.search-replace-find').addEventListener('click',()=>findNext());
   $('.search-previous').addEventListener('click',()=>step(-1));$('.search-next').addEventListener('click',()=>step(1));
   $('.search-list-previous').addEventListener('click',()=>{listPage--;render();});$('.search-list-next').addEventListener('click',()=>{listPage++;render();});
   range.addEventListener('change',()=>{from.disabled=to.disabled=!range.checked;editForm();});button.addEventListener('click',()=>panel.hidden?open():close());
@@ -329,15 +424,22 @@ export function createPdfSearch({workspace,reader,getSession,api,isBlocked,onNav
   });
   new ResizeObserver(positionPanel).observe(workspace);
   window.addEventListener('resize',positionPanel);
+  window.addEventListener('pdf-noter-replace',openReplace);
   window.addEventListener('keydown',event=>{
+    if(event.isComposing||event.keyCode===229)return;
+    if(event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&['h','f7'].includes(event.key.toLowerCase())){
+      event.preventDefault();event.stopImmediatePropagation();openReplace();return;
+    }
+    if(!event.ctrlKey&&!event.metaKey&&!event.altKey&&['F3','F24'].includes(event.key)&&getSession()?.doc&&!document.querySelector('dialog[open]')){
+      event.preventDefault();event.stopImmediatePropagation();if(panel.hidden)open();findNext(event.shiftKey?-1:1);return;
+    }
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='f'){event.preventDefault();event.stopImmediatePropagation();if(!document.querySelector('dialog[open]'))open();}
     else if(!panel.hidden&&!event.isComposing&&event.keyCode!==229 &&
-      (event.key==='F3'||(['ArrowUp','ArrowDown'].includes(event.key)&&panel.contains(event.target)&&
-        !event.target.matches('input[type="number"]')))){
-      event.preventDefault();event.stopImmediatePropagation();step(event.key==='ArrowUp'||event.key==='F3'&&event.shiftKey?-1:1);
+      ['ArrowUp','ArrowDown'].includes(event.key)&&panel.contains(event.target)&&!event.target.matches('input[type="number"]')){
+      event.preventDefault();event.stopImmediatePropagation();step(event.key==='ArrowUp'?-1:1);
     }
   },true);
-  return {activate,deactivate,open,close,get visible(){return !panel.hidden;},setImmersive(enabled){
+  return {activate,deactivate,open,openReplace,close,get visible(){return !panel.hidden;},setImmersive(enabled){
     if(enabled){if(immersiveSnapshot)return;immersiveSnapshot={session:active,open:!panel.hidden};panel.hidden=true;}
     else {if(!immersiveSnapshot)return;panel.hidden=!(active===immersiveSnapshot.session&&immersiveSnapshot.open);immersiveSnapshot=null;}
     button.setAttribute('aria-expanded',String(!panel.hidden));highlight();if(!panel.hidden){initializeCursor(data(active));highlight();render();revealSelected();}

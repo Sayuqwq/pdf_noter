@@ -11,15 +11,21 @@
 #canvas-viewport[data-camera-zoom] .pdf-page:not([data-render-window]):has(>.pdf-bitmap-layer:empty):has(>.pdf-text-layer:empty){
   box-shadow:none;isolation:auto;
 }
-#canvas-viewport[data-camera-zoom] .pdf-page:not([data-render-window]):has(>.pdf-bitmap-layer:empty):has(>.pdf-text-layer:empty)>:not(.is-error){display:none}
+/* Only page chrome can still paint on an empty page. A universal child
+   selector here invalidated the entire reader at both ends of every zoom. */
+#canvas-viewport[data-camera-zoom] .pdf-page:not([data-render-window]):has(>.pdf-bitmap-layer:empty):has(>.pdf-text-layer:empty)>:is(.pdf-page-label,.pdf-page-status,.pdf-text-status,.pdf-search-layer,.pdf-gesture-preview):not(.is-error){display:none}
 .pdf-bitmap-layer{z-index:1;pointer-events:none}.pdf-tile{position:absolute;display:block;max-width:none;user-select:none}
 .tab-preview{position:absolute;display:block;pointer-events:none}
 .camera-page-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 #canvas-viewport[data-camera-zoom] .camera-page-preview{display:block}
-#canvas-viewport[data-camera-zoom] .pdf-tile{z-index:var(--tile-detail,1)}
+.pdf-tile{z-index:var(--tile-detail,1)}
+#canvas-viewport:not([data-camera-zoom]) .pdf-tile.native-pixels{z-index:9000}
 #canvas-viewport[data-camera-zoom] .pdf-bitmap-layer:has(>.camera-page-preview)~.pdf-page-status:not(.is-error){visibility:hidden}
 .pdf-bitmap-layer:has(>.tab-preview)~.pdf-page-status:not(.is-error){visibility:hidden}
-.pdf-text-layer{z-index:3;line-height:1;color:transparent;cursor:text;user-select:text;-webkit-user-select:text}
+.pdf-text-layer{z-index:3;line-height:0;font-size:0;white-space:pre;color:transparent;cursor:text;user-select:text;-webkit-user-select:text}
+.pdf-selection-layer{position:absolute;inset:0;z-index:3;overflow:clip;pointer-events:none;user-select:none}
+.pdf-selection-rect{position:absolute;background:#71a6f477}
+.pdf-text-layer[data-pdf-selection] ::selection,.pdf-text-layer[data-pdf-selection]::selection{background:transparent!important}
 .pdf-reader[data-tool=select] .pdf-page.over-pdf-link,
 .pdf-reader[data-tool=select] .pdf-page.over-pdf-link .pdf-text-layer{cursor:pointer}
 .pdf-reader .pdf-text-layer span{position:absolute;display:block;white-space:pre;transform-origin:left top;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;overflow:visible;line-height:1.1}
@@ -36,9 +42,9 @@
 .pdf-mark-region{background:color-mix(in srgb,var(--mark-color) 12%,transparent);box-shadow:inset 0 0 0 calc(2px * var(--page-layout-scale,1)) var(--mark-color)}
 .pdf-mark-image{z-index:4;background:transparent;box-shadow:inset 0 0 0 calc(1px * var(--page-layout-scale,1)) color-mix(in srgb,var(--mark-color) 65%,transparent)}
 .pdf-mark-image img{width:100%;height:100%;object-fit:contain;background:#ffffffec;display:block;pointer-events:none}
-.pdf-ink{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;overflow:visible}.pdf-ink polyline{pointer-events:stroke}
+.pdf-ink{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;overflow:visible}.pdf-ink :is(polyline,path){pointer-events:stroke}
 /* The eraser resolves visible ink itself; native SVG path hit tests are redundant. */
-.pdf-reader[data-tool=eraser] .pdf-ink polyline,.pdf-ink[data-ink-only=true] polyline{pointer-events:none}
+.pdf-reader[data-tool=eraser] .pdf-ink :is(polyline,path),.pdf-ink[data-ink-only=true] :is(polyline,path){pointer-events:none}
 .pdf-page-status{position:absolute;z-index:1;top:22px;left:22px;right:22px;font:12px/1.7 sans-serif;color:#9b9c94;pointer-events:none;user-select:none}
 .pdf-page-status.is-error{z-index:5;padding:10px 14px;background:#fff2ed;color:#a14f39;border:1px solid #eed8ce;border-radius:6px}
 .pdf-text-status{position:sticky;z-index:5;top:12px;margin:0 22px;padding:8px 12px;background:#fff9e9;color:#795f30;border:1px solid #eadfbd;border-radius:6px;font:12px/1.7 sans-serif;user-select:none}

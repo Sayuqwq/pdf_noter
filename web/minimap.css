@@ -6,7 +6,7 @@
 #minimap-panel[data-side=right] { right:var(--map-gutter,0px); border-left:1px solid var(--line,#d9ded6) }
 #minimap-panel[data-side=left] { left:var(--map-outline,0px); border-right:1px solid var(--line,#d9ded6) }
 /* The frame remains draggable at the window edge. The paper leaves the native scrollbar exposed. */
-#minimap-panel:not([data-pinned]) { --map-input-inset:var(--map-bottom,0px); pointer-events:none }
+#minimap-panel:not([data-pinned]) { top:var(--map-top,0px); --map-input-inset:var(--map-bottom,0px); pointer-events:none }
 #minimap-panel[data-pinned] { position:relative; inset:auto; align-self:stretch }
 #minimap-panel[data-pinned][data-side=right] { order:1 }
 .minimap-track { position:absolute; inset:0; overflow:hidden; touch-action:none; user-select:none; cursor:default; outline-offset:-2px }

@@ -14,6 +14,9 @@ export function createShellToolbar() {
   let frame = 0;
   let rangePointer = null;
   let hasDocument = false;
+  const widths = new Map();
+  let gap = 0;
+  let deferred = false;
 
   function closeMenu(restoreFocus = false) {
     if (!openMenu) return;
@@ -41,15 +44,16 @@ export function createShellToolbar() {
   }
 
   function layout() {
+    const available = widths.get(row);
+    if (!available) return;
     const focused = document.activeElement;
-    if (rangePointer !== null || (toolbar.contains(focused) && focused.matches('input, select'))) return;
-    const bar = toolbar.getBoundingClientRect();
-    if (!bar.height) return;
-    const gap = parseFloat(getComputedStyle(row).columnGap) * bar.height / toolbar.offsetHeight;
-    const available = row.getBoundingClientRect().width;
+    deferred = rangePointer !== null || (toolbar.contains(focused) && focused.matches('input, select'));
+    if (deferred) return;
     let used = 0;
-    const firstHidden = groups.findIndex((group, index) => {
-      used += group.getBoundingClientRect().width + (index ? gap : 0);
+    const firstHidden = groups.findIndex(group => {
+      const width = widths.get(group);
+      if (!width) return false;
+      used += width + (used ? gap : 0);
       return used > available;
     });
     const visibleCount = firstHidden < 0 ? groups.length : firstHidden;
@@ -86,7 +90,6 @@ export function createShellToolbar() {
     hasDocument = Boolean(value);
     for (const control of documentControls) control.disabled = !hasDocument;
     syncPalette();
-    queueLayout();
   }
 
   for (const menu of menus) {
@@ -137,7 +140,7 @@ export function createShellToolbar() {
     event.stopImmediatePropagation();
     closeMenu(true);
   }, true);
-  toolbar.addEventListener('focusout', queueLayout);
+  toolbar.addEventListener('focusout', () => { if (deferred) queueLayout(); });
   toolbar.addEventListener('pointerdown', event => {
     if (event.target.matches('input[type=range]')) rangePointer = event.pointerId;
   });
@@ -145,22 +148,30 @@ export function createShellToolbar() {
     window.addEventListener(type, event => {
       if (event.pointerId !== rangePointer) return;
       rangePointer = null;
-      queueLayout();
+      if (deferred) queueLayout();
     }, true);
   }
   window.addEventListener('blur', () => {
     if (rangePointer === null) return;
     rangePointer = null;
-    queueLayout();
+    if (deferred) queueLayout();
   });
 
-  const sizes = new ResizeObserver(queueLayout);
-  for (const element of [row, ...groups]) sizes.observe(element);
-  new MutationObserver(queueLayout).observe(toolbar, {attributes: true, attributeFilter: ['hidden'], subtree: true});
-  new MutationObserver(() => {
-    syncPalette();
-    queueLayout();
-  }).observe(palette, {childList: true});
-  layout();
+  // Integrate sizes reported after layout. A focus change alone should never
+  // synchronously lay out a long document just to measure its toolbar.
+  const sizes = new ResizeObserver(entries => {
+    let changed = false;
+    for (const entry of entries) {
+      const width = entry.target === row ? entry.contentRect.width : entry.borderBoxSize[0].inlineSize;
+      if (widths.get(entry.target) === width) continue;
+      widths.set(entry.target, width);
+      if (entry.target === row) gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      changed = true;
+    }
+    if (changed) queueLayout();
+  });
+  sizes.observe(row);
+  for (const group of groups) sizes.observe(group, {box:'border-box'});
+  new MutationObserver(syncPalette).observe(palette, {childList: true});
   return {layout, closeMenus: () => closeMenu(), setDocument};
 }

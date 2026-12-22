@@ -1,3 +1,5 @@
+const NAVIGATION_DURATION_MS = 300;
+
 /** A bounded camera flight; it never changes document contents. */
 export function createNoteNavigation(workspace,{prepare=()=>{},moving=()=>{},refresh=()=>{}}={}) {
   const viewport=workspace.viewport;
@@ -25,8 +27,9 @@ export function createNoteNavigation(workspace,{prepare=()=>{},moving=()=>{},ref
   function cancel(){finish(false);}
   function hidden(){if(document.hidden)cancel();}
   function block(event) {
+    if(event.type==='keydown'&&document.body.classList.contains('sync-readonly')&&['ArrowUp','ArrowDown'].includes(event.key))return;
     if(!active)return;
-    const command=event.target.closest?.('#pdf-search-panel :is(.search-previous,.search-next,.search-result), #outline-tree .outline-title');
+    const command=event.target.closest?.('#pdf-search-panel :is(.search-previous,.search-next,.search-result), #outline-tree .outline-title, #sync-conflicts');
     if(command && ['pointerdown','pointerup','click'].includes(event.type))return;
     if(command && event.type==='keydown' && ['Enter',' ','Spacebar'].includes(event.key))return;
     if(event.type==='keydown') {
@@ -49,7 +52,9 @@ export function createNoteNavigation(workspace,{prepare=()=>{},moving=()=>{},ref
     if(!run.camera){cancel();return;}
     // A leaf covers native scrollbar hit areas without changing overflow or
     // relaying out the document. Outside controls can still cancel the flight.
-    const box=viewport.getBoundingClientRect(),parent=viewport.parentElement.getBoundingClientRect(),unit=workspace.ratio();
+    // The shield is a sibling of the DPI-compensated viewport, so its CSS
+    // coordinates use the parent's zoom, including the user's software zoom.
+    const box=viewport.getBoundingClientRect(),parent=viewport.parentElement.getBoundingClientRect(),unit=viewport.parentElement.currentCSSZoom||1;
     Object.assign(shield.style,{left:`${(box.left-parent.left)/unit}px`,top:`${(box.top-parent.top)/unit}px`,width:`${box.width/unit}px`,height:`${box.height/unit}px`});
     shield.hidden=false;if(!preserveFocus)viewport.focus({preventScroll:true});
     for(const type of ['wheel','touchmove','pointerdown','pointerup','click','contextmenu','keydown'])window.addEventListener(type,block,{capture:true,passive:false});
@@ -69,11 +74,11 @@ export function createNoteNavigation(workspace,{prepare=()=>{},moving=()=>{},ref
       // Begin the clock on the first moving frame, not on the last warmup
       // callback: raster preparation between those callbacks can be expensive.
       // A GPU raster flush may finish after the nominal warmup. Until actual
-      // movement starts, leave that wait outside the 500 ms animation clock.
+      // movement starts, leave that wait outside the animation clock.
       if(run.start===null)run.start=now;
       else if(!hasMoved&&gap>50&&!deferredStart){run.start=now;deferredStart=true;}
       delete viewport.dataset.cameraPreparing;
-      const t=Math.max(0,Math.min(1,(now-run.start)/500)),eased=t*t*(3-2*t);
+      const t=Math.max(0,Math.min(1,(now-run.start)/NAVIGATION_DURATION_MS)),eased=t*t*(3-2*t);
       if(t>0)hasMoved=true;
       run.camera.update(eased);
       // Camera frames only move the shared surface. Bound tile planning, text work and

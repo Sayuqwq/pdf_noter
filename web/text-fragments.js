@@ -24,8 +24,8 @@ function mergeFragments(fragments, size) {
   return result;
 }
 
-// Range rectangles supply partial-word positions along a line only. Their
-// height comes from the browser's substitute font and is not PDF geometry.
+// Clip partial character intervals along the line. The perpendicular extent
+// always comes from the native PDF text, including for invisible OCR.
 export function selectionTextRect(rect, word, startsWord = false, endsWord = false) {
   const result = [...rect], direction = word.direction || [1, 0];
   const axis = Math.abs(direction[0]) >= Math.abs(direction[1]) ? 0 : 1, cross = 1-axis;

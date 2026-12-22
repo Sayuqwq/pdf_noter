@@ -1,20 +1,28 @@
 import {readerFetch} from './window-access.js';
+import {uiText} from './ui-language.js';
 const running = new Set(['queued','running','ready','publishing','locked','switched']);
 const labels = {queued:'等待识别',running:'正在识别',recognize:'正在识别',compose:'生成文字层',verify:'核对页面',ready:'等待切换版本',
   publishing:'正在换版',locked:'等待解除占用',switched:'正在载入 OCR 版',awaitingOpen:'OCR 版已生成',paused:'已暂停',done:'OCR 完成',empty:'没有需要补充的文字',failed:'OCR 未完成',discarded:'已放弃'};
 
 export function createOcrPanel({current,api,pick,notify,choose,canSwitch,reload}){
   const node=key=>document.getElementById('ocr-'+key);
+  if(window.pdfNoterLinux){
+    node('button').hidden=true;
+    return {activate(){},sync(){},refresh(){},busy:()=>false,pause(){},forget(){}};
+  }
   const dialog=node('dialog'),locked=node('lock-dialog'),watchers=new Map();
   let owner=null,installing=false;
   const base=s=>'/api/documents/'+s.doc.id+'/ocr';
   const action=(s,name,body={})=>api(base(s)+'/'+name,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify(body),timeoutMs:125000});
   const isBusy=s=>running.has(watchers.get(s)?.data?.job?.state);
+  const failureStages={inspect:'检查',recognize:'识别',compose:'生成文字层',verify:'校验'};
   function describe(job){
     if(!job)return '';
-    const text=labels[job.stage]||labels[job.state]||'';
-    return text+(running.has(job.state)?' · '+job.percent+'%':'')+(job.error?' · '+job.error:'');
+    const count=job.report?.failures?.length||0;
+    const text=count && job.state==='empty'?'OCR 未添加文字':labels[job.stage]||labels[job.state]||'';
+    return uiText(text)+(running.has(job.state)?' · '+job.percent+'%':'')+(job.error?' · '+uiText(job.error):'')+
+      (count?' '+uiText('· {0} 页处理失败，已保留原页',count):'');
   }
   function sync(){
     const active=current(),w=watchers.get(active),j=w?.data?.job;
@@ -32,9 +40,14 @@ export function createOcrPanel({current,api,pick,notify,choose,canSwitch,reload}
     const data=watchers.get(owner)?.data,job=data?.job,info=data?.inspection;
     node('document').textContent=owner.doc.name;
     let summary='正在检查当前 PDF…';
-    if(info?.state==='complete')summary='可选择文本 '+info.selectableLines.toLocaleString('zh-CN')+' 行，覆盖 '+info.selectablePages+'/'+info.pages+' 页。\n其中已确认 OCR '+info.ocrLines.toLocaleString('zh-CN')+' 行。'+(info.uncertainPages?'另有 '+info.uncertainPages+' 页的文字来源待确认。':'');
-    if(info?.state==='checking')summary='正在检查 '+info.processed+' / '+info.pages+' 页…';
+    if(info?.state==='complete')summary=uiText('可选择文本 {0} 行，覆盖 {1}/{2} 页。\n其中已确认 OCR {3} 行。{4}',
+      info.selectableLines.toLocaleString(document.documentElement.lang),info.selectablePages,info.pages,
+      info.ocrLines.toLocaleString(document.documentElement.lang),
+      info.uncertainPages?uiText('另有 {0} 页的文字来源待确认。',info.uncertainPages):'');
+    if(info?.state==='checking')summary=uiText('正在检查 {0} / {1} 页…',info.processed,info.pages);
     if(info?.state==='failed')summary=info.error;
+    const separator=['zh-CN','ja'].includes(document.documentElement.lang)?'、':', ';
+    if(info?.failedPages?.length)summary+='\n'+uiText('未能检查的页码：{0}。',info.failedPages.map(p=>p.page).join(separator));
     node('assessment').textContent=summary;
     const busy=running.has(job?.state),resume=['paused','failed'].includes(job?.state);
     node('install').hidden=data?.installed!==false;
@@ -48,19 +61,32 @@ export function createOcrPanel({current,api,pick,notify,choose,canSwitch,reload}
     node('discard').hidden=!resume;
     node('progress').hidden=!busy;
     node('progress').value=job?.percent||0;
-    const totals=job?.report?' · '+job.report.pages+' 页、'+job.report.lines+' 行':'';
-    node('status').textContent=installing?'正在校验并安装组件…':describe(job)+totals+(job?.backup?' · 原件 '+job.backup:'');
+    const totals=job?.report?' '+uiText('· {0} 页、{1} 行',job.report.pages,job.report.lines):'';
+    node('status').textContent=installing?'正在校验并安装组件…':describe(job)+totals+(job?.backup?' '+uiText('· 原件 {0}',job.backup):'');
     const report=node('report'),warnings=job?.report?.warnings||[];
     const blanks=job?.report?.noTextPages||[];
-    report.hidden=!warnings.length&&!blanks.length;
-    if(report.dataset.job!==(job?.id||'') || Number(report.dataset.count)!==warnings.length || Number(report.dataset.blanks)!==blanks.length){
+    const failures=job?.report?.failures||info?.failedPages?.map(p=>({...p,stage:'inspect'}))||[];
+    report.hidden=!warnings.length&&!blanks.length&&!failures.length;
+    if(report.dataset.job!==(job?.id||'') || Number(report.dataset.count)!==warnings.length ||
+        Number(report.dataset.blanks)!==blanks.length || Number(report.dataset.failures)!==failures.length){
       report.dataset.job=job?.id||'';report.dataset.count=String(warnings.length);report.dataset.blanks=String(blanks.length);
-      report.querySelector('ul').replaceChildren(...warnings.map(p=>{
-        const li=document.createElement('li');li.textContent='第 '+p.page+' 页 · '+p.reasons.join('，');return li;
+      report.dataset.failures=String(failures.length);
+      report.querySelector('ul').replaceChildren(...failures.map(p=>{
+        const li=document.createElement('li');
+        li.textContent=uiText('第 {0} 页 · {1}失败，已保留原页 · {2}',p.page,uiText(failureStages[p.stage]||'处理'),uiText(p.reason||''));
+        return li;
+      }),...warnings.map(p=>{
+        const li=document.createElement('li');
+        li.textContent=uiText('第 {0} 页 · {1}',p.page,p.reasons.map(reason=>uiText(reason)).join(document.documentElement.lang==='zh-CN'?'，':separator));
+        return li;
       }));
-      if(blanks.length){const li=document.createElement('li');li.textContent='未检出文字的页码：'+blanks.join('、');report.querySelector('ul').append(li);}
+      if(blanks.length){const li=document.createElement('li');li.textContent='未检出文字的页码：'+blanks.join(separator);report.querySelector('ul').append(li);}
     }
   }
+  document.addEventListener('pdf-noter-language',()=>{
+    delete node('report').dataset.job;
+    sync();
+  });
   function dismiss(){if(dialog.open)dialog.close();owner=null;}
   function schedule(s,w,delay){
     clearTimeout(w.timer);
@@ -100,7 +126,8 @@ export function createOcrPanel({current,api,pick,notify,choose,canSwitch,reload}
             }
             const finish=await action(s,'ack',command);
             w.data=finish;
-            notify('《'+s.doc.name+'》OCR 完成，已启用可搜索版本。');
+            notify(uiText('《{0}》{1}，已启用可搜索版本。{2}',s.doc.name,describe(finish.job),
+              finish.job.report?.failures?.length?uiText('可在 OCR 窗口查看逐页报告。'):''));
             if(owner===s)await action(s,'inspect');
           }else if(next.job.state==='failed')notify(next.job.error,true);
         }finally{w.applying=false;if(!['switched','publishing'].includes(w.data?.job?.state)){w.switchHandle=null;s.ocrHandoff=false;}sync();}

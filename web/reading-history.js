@@ -1,4 +1,7 @@
+import {readingBounds,readingPointer} from './view-rotation.js';
 import {captureTopAnchor} from './link-position.js';
+const SIDE_BUTTON_PAUSE_MS = 500;
+
 /** Per-session reading positions. History contains no document or annotation data. */
 export function createReadingHistory({workspace, reader, getSession, isBlocked=()=>false, canRestore=()=>true, beforeNavigate=()=>true, navigate}) {
   const viewport=workspace.viewport, limit=120, idleDelay=1500;
@@ -6,20 +9,22 @@ export function createReadingHistory({workspace, reader, getSession, isBlocked=(
   const history=session=>session.readingHistory ||= {entries:[],index:-1};
   function capture() {
     if(!reader.document || !reader.pages?.length)return null;
-    const box=viewport.getBoundingClientRect();
-    const stage=reader.stage?.getBoundingClientRect();
-    const anchor=stage?captureTopAnchor({pages:reader.pages,viewport:box,stage,unit:workspace.ratio()*workspace.canvasScale}):null;
+    const box=readingBounds(viewport);
+    const stage=readingBounds(reader.stage);
+    const anchor=stage&&!reader.cleanGrid?captureTopAnchor({pages:reader.pages,viewport:box,stage,unit:workspace.ratio()*workspace.canvasScale}):null;
     const index=anchor?.pageIndex??reader.currentPage,page=reader.getPageClientRect(index);
     if(!page?.height)return null;
     // Find the page from cheap boxes, then measure only that page. Chromium's
     // fractional layout rounding must not accumulate into repeated history jumps.
-    return {pageIndex:index,y:(box.top-page.top)/page.height,
-      x:viewport.scrollLeft/Math.max(1,workspace.sheet.offsetWidth*workspace.canvasScale),
+    return {rotation:workspace.rotation??0,pageIndex:index,y:(box.top-page.top)/page.height,
+      x:viewport.scrollLeft/Math.max(1,workspace.notesLayer.offsetWidth*workspace.canvasScale),
       canvasScale:workspace.canvasScale,uiScale:workspace.uiScale,
-      readingMode:reader.readingMode,coverSingle:reader.coverSingle};
+      readingMode:reader.readingMode,coverSingle:reader.coverSingle,cleanReading:!!reader.cleanReading,
+      cleanTight:!!getSession()?.viewState?.cleanTight,cleanColumns:getSession()?.viewState?.cleanColumns,cleanReturnView:getSession()?.viewState?.cleanReturnView};
   }
   function equal(a,b) {
-    if(!a||!b||a.readingMode!==b.readingMode||a.coverSingle!==b.coverSingle||
+    if(!a||!b||(a.rotation??0)!==(b.rotation??0)||a.readingMode!==b.readingMode||a.coverSingle!==b.coverSingle||a.cleanReading!==b.cleanReading||
+      a.cleanReading&&(a.cleanColumns!==b.cleanColumns||!!a.cleanTight!==!!b.cleanTight||a.cleanColumns&&a.pageIndex!==b.pageIndex)||
       Math.abs(a.canvasScale-b.canvasScale)>1e-7||Math.abs(a.uiScale-b.uiScale)>1e-7)return false;
     const unit=a.canvasScale*a.uiScale,pa=reader.pages[a.pageIndex]?.layoutBox,pb=reader.pages[b.pageIndex]?.layoutBox;
     // Native scroll offsets round to device pixels. A one-pixel landing error
@@ -27,7 +32,7 @@ export function createReadingHistory({workspace, reader, getSession, isBlocked=(
     // of a page can be less than a tenth of a pixel), or erase Forward.
     const vertical=pa&&pb?Math.abs(pa.top+a.y*pa.height-pb.top-b.y*pb.height)*unit<2:
       a.pageIndex===b.pageIndex&&Math.abs(a.y-b.y)<.002;
-    return vertical&&Math.abs(a.x-b.x)*workspace.sheet.offsetWidth*unit<2;
+    return vertical&&Math.abs(a.x-b.x)*workspace.notesLayer.offsetWidth*unit<2;
   }
   function append(session,position) {
     if(!session || !position)return;
@@ -71,18 +76,19 @@ export function createReadingHistory({workspace, reader, getSession, isBlocked=(
   }
   function activate() {resetGesture();const session=getSession();if(session && !history(session).entries.length)append(session,capture());}
   function target(position) {
-    const page=reader.getPageClientRect(position.pageIndex),box=viewport.getBoundingClientRect();
+    const page=reader.getPageClientRect(position.pageIndex),box=readingBounds(viewport);
     if(!page?.height)return null;
-    const result={left:position.x*workspace.sheet.offsetWidth*workspace.canvasScale,
+    const result={left:position.x*workspace.notesLayer.offsetWidth*workspace.canvasScale,
       top:viewport.scrollTop+(page.top-box.top+position.y*page.height)/workspace.ratio()};
-    workspace.reserveScrollTarget?.(result.top);return result;
+    if(!reader.cleanGrid)workspace.reserveScrollTarget?.(result.top);
+    return result;
   }
   function nextIndex(h, from, direction) {
     let i=from+direction;
     while(i>=0 && i<h.entries.length && !canRestore(h.entries[i]))i+=direction;
     return i>=0 && i<h.entries.length ? i : -1;
   }
-  function move(direction) {
+  function move(direction, onArrival) {
     const session=getSession();if(!session||isBlocked())return false;
     const h=history(session);
     let index;
@@ -103,31 +109,39 @@ export function createReadingHistory({workspace, reader, getSession, isBlocked=(
     const currentFlight=flight={session,index,complete:null};
     const valid=()=>generation===token && getSession()===session && !isBlocked();
     currentFlight.complete=navigate(null,{valid,view:{canvasScale:position.canvasScale,uiScale:position.uiScale,
-      readingMode:position.readingMode,coverSingle:position.coverSingle,resolve:()=>target(position)},
-      done:()=>{if(valid()){h.index=index;delete h.interrupted;}if(generation===token){pending=false;flight=null;}},
+      rotation:position.rotation??0,pageIndex:position.pageIndex,readingMode:position.readingMode,coverSingle:position.coverSingle,
+      cleanReading:position.cleanReading,cleanColumns:position.cleanColumns,cleanTight:position.cleanTight,cleanReturnView:position.cleanReturnView,resolve:()=>target(position)},
+      done:()=>{
+        if(generation!==token)return;
+        pending=false;flight=null;
+        if(!valid())return;
+        h.index=index;delete h.interrupted;
+        onArrival?.();
+      },
       cancelled:()=>{if(generation===token){pending=false;flight=null;releaseButton();if(getSession()===session)h.interrupted=capture();}}});
     return flight===currentFlight || h.index===index;
   }
   function pressButton(event) {
     event.preventDefault();event.stopImmediatePropagation();
     releaseButton();
-    const session=getSession(),direction=event.button===3?-1:1;
-    if(!move(direction))return;
-    const press=held={button:event.button,session,timer:0};
-    function repeat(){
-      if(held!==press)return;
-      if(getSession()!==session||!move(direction)){releaseButton();return;}
-      press.timer=setTimeout(repeat,1000);
+    const direction=event.button===3?-1:1;
+    const press=held={button:event.button,session:getSession(),timer:0};
+    function pauseAfterArrival(){
+      if(held===press)press.timer=setTimeout(step,SIDE_BUTTON_PAUSE_MS);
     }
-    press.timer=setTimeout(repeat,1000);
+    function step(){
+      if(held!==press)return;
+      if(getSession()!==press.session||!move(direction,pauseAfterArrival))releaseButton();
+    }
+    step();
   }
   function scrollbar(event) {
     if(event.button!==0 || event.target!==viewport)return false;
-    const rect=viewport.getBoundingClientRect(),ratio=workspace.ratio();
+    const rect=readingBounds(viewport),ratio=workspace.ratio();
     const left=rect.left+viewport.clientLeft*ratio,top=rect.top+viewport.clientTop*ratio;
     const right=left+viewport.clientWidth*ratio,bottom=top+viewport.clientHeight*ratio;
-    return (event.clientX>=right && event.clientX<rect.right && event.clientY>=top && event.clientY<rect.bottom) ||
-      (event.clientY>=bottom && event.clientY<rect.bottom && event.clientX>=left && event.clientX<rect.right);
+    return (readingPointer(event).clientX>=right && readingPointer(event).clientX<rect.right && readingPointer(event).clientY>=top && readingPointer(event).clientY<rect.bottom) ||
+      (readingPointer(event).clientY>=bottom && readingPointer(event).clientY<rect.bottom && readingPointer(event).clientX>=left && readingPointer(event).clientX<rect.right);
   }
   function down(event) {
     if(event.button===3 || event.button===4) {
