@@ -1,0 +1,28 @@
+{
+  "app-id": "io.github.Sayuqwq.PDFNoter",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "25.08",
+  "sdk": "org.freedesktop.Sdk",
+  "base": "org.electronjs.Electron2.BaseApp",
+  "base-version": "25.08",
+  "command": "PDFNoter",
+  "finish-args": [
+    "--share=ipc", "--share=network", "--socket=wayland", "--socket=fallback-x11",
+    "--device=dri", "--filesystem=home", "--filesystem=/mnt", "--filesystem=/media",
+    "--filesystem=/run/media", "--talk-name=org.freedesktop.FileManager1"
+  ],
+  "modules": [{
+    "name": "pdf-noter",
+    "buildsystem": "simple",
+    "build-commands": [
+      "mkdir -p /app/opt/pdfnoter /app/bin /app/share/applications",
+      "cp -a . /app/opt/pdfnoter/",
+      "ln -s /app/opt/pdfnoter/PDFNoter /app/bin/PDFNoter",
+      "ln -s /app/opt/pdfnoter/PDFNoterMCP /app/bin/PDFNoterMCP",
+      "ln -s /app/opt/pdfnoter/PDFNoterSync /app/bin/PDFNoterSync",
+      "cc -O2 -o /app/bin/pdfnoter-sync-background sync-background.c $(pkg-config --cflags --libs gio-2.0)",
+      "install -m644 desktop/io.github.Sayuqwq.PDFNoter.desktop /app/share/applications/"
+    ],
+    "sources": []
+  }]
+}
