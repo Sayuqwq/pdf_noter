@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PDF Noter
+Name[zh_CN]=页笺 PDF
+Exec=PDFNoter %F
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
