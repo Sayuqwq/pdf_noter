@@ -47,6 +47,13 @@ async function checkEditorStructures(page) {
       const addedRows = table().rows.length;
       selectCell(2, 0);
       paste('', '乙\t9\n丙\t11');
+      const literalCell = table().rows[2].cells[0].textContent;
+      const literalRows = table().rows.length;
+      field.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true })
+      );
+      selectCell(2, 0);
+      paste('', '| 乙 | 9 |\n| --- | --- |\n| 丙 | 11 |');
       const values = Array.from(table().rows, (r) => Array.from(r.cells, (c) => c.textContent));
       const saved = api.read();
       field.dispatchEvent(
@@ -94,7 +101,7 @@ async function checkEditorStructures(page) {
         new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
       );
       const changedHeading = api.read().commentHtml;
-      return { width, addedRows, values, saved, undone, redone, reopened, multi, changedHeading, errors };
+      return { width, addedRows, literalCell, literalRows, values, saved, undone, redone, reopened, multi, changedHeading, errors };
     } finally {
       api.destroy();
       box.remove();
@@ -103,6 +110,8 @@ async function checkEditorStructures(page) {
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.width, [2, 2]);
   assert.equal(result.addedRows, 3);
+  assert.equal(result.literalRows, 3);
+  assert.equal(result.literalCell, '乙\t9\n丙\t11');
   assert.deepEqual(result.values.slice(-2), [
     ['乙', '9'],
     ['丙', '11']
