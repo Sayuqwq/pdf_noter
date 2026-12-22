@@ -167,8 +167,8 @@
       "context": "web/ai-annotation-ops.js / stageAnnotationOps"
     },
     "ai-annotation-ops.stageAnnotationOps.7": {
-      "source": "请选择文字高亮、区域或可关联的笔迹作为原文。",
-      "hash": "de436e7a05c483d6e4720f739d1f61afc67df2b618d8ac52c98adc7f06181ec0",
+      "source": "请选择文字高亮、区域、图片或可关联的笔迹作为原文。",
+      "hash": "e3bc9b5a2a55725408bb91c1adc46e02f920d9671389b6229cdc80f1237a1b3f",
       "context": "web/ai-annotation-ops.js / stageAnnotationOps"
     },
     "ai-annotation-ops.stageAnnotationOps.8": {
@@ -215,6 +215,21 @@
       "source": "目标 PDF 标签已经关闭，请重新选择已打开的文档。",
       "hash": "02bad0d978288d23980810da1d7ef21ddf0f4cb13df17e7ba911f21c08d7564c",
       "context": "web/ai-batches.js / resolve"
+    },
+    "ai-batches.dispatch.29": {
+      "source": "未找到此标签的进行中批次。",
+      "hash": "0692320852b91327395704c9625adb369fb58faccd114a34033dc99190f2cb62",
+      "context": "web/ai-batches.js / dispatch"
+    },
+    "ai-batches.dispatch.20": {
+      "source": "本批正在处理上一项请求。",
+      "hash": "aa4bf45c52923a4ac5c742c808e3db68275fa48d317ce6864801d3b9c4da8f64",
+      "context": "web/ai-batches.js / dispatch"
+    },
+    "ai-batches.dispatch.30": {
+      "source": "查看批注栏布局需要指定页码。",
+      "hash": "5450819f91fbe55ab1ba5682faf138feba635bbfa34ed50529c11fd8eaf9a47b",
+      "context": "web/ai-batches.js / dispatch"
     },
     "ai-batches.dispatch.1": {
       "source": "此标签没有该批注。",
@@ -314,11 +329,6 @@
     "ai-batches.dispatch.19": {
       "source": "单次暂存上限为 100 项，每批上限为 2000 项。",
       "hash": "3bf76ab766357f75240b4dbdcf5beeb14a29ab471e5940a3691624564c829fca",
-      "context": "web/ai-batches.js / dispatch"
-    },
-    "ai-batches.dispatch.20": {
-      "source": "本批正在处理上一项请求。",
-      "hash": "aa4bf45c52923a4ac5c742c808e3db68275fa48d317ce6864801d3b9c4da8f64",
       "context": "web/ai-batches.js / dispatch"
     },
     "ai-batches.dispatch.21": {
@@ -701,6 +711,21 @@
       "hash": "526013e0c607abd964f7d0baafdebef5c06c130d7f243d018b257d05d85f75ed",
       "context": "web/annotation-editor.js / createAnnotationEditor"
     },
+    "annotation-editor.createAnnotationEditor.70": {
+      "source": "批注框缩放",
+      "hash": "53b82eb13ce497489f409577d1e325b5d90c66de6a19e2e96dd192047bc1bca5",
+      "context": "web/annotation-editor.js / createAnnotationEditor"
+    },
+    "annotation-editor.createAnnotationEditor.71": {
+      "source": "缩放",
+      "hash": "b762aec769a35fff251ab2891c32a7bc01fa6204cf09c38be2b15dafb55e7702",
+      "context": "web/annotation-editor.js / createAnnotationEditor"
+    },
+    "annotation-editor.createAnnotationEditor.72": {
+      "source": "批注框缩放 {0} 级 · {1}%",
+      "hash": "253c8936aa89ac92369aadeafd2865432eb740884d517cb9536f56b19e1d4909",
+      "context": "web/annotation-editor.js / createAnnotationEditor"
+    },
     "annotation-editor.createAnnotationEditor.16": {
       "source": "链接地址",
       "hash": "b72d1092302977ac99b2f68c319f018d41039c434aa8ef8fb81c9087ad3c6864",
@@ -751,11 +776,6 @@
       "hash": "5d0bb2712dc8b22b6d3ffd077b611d83dbebcdf5b35244a40c726b1d83780a69",
       "context": "web/annotation-editor.js / createAnnotationEditor"
     },
-    "annotation-editor.createAnnotationEditor.22": {
-      "source": "正文",
-      "hash": "d661c3d96d53ebc0ca8a55aae24b5df4a4d1bf28d37337b982fe8ebf54846eeb",
-      "context": "web/annotation-editor.js / createAnnotationEditor"
-    },
     "annotation-editor.createAnnotationEditor.23": {
       "source": "二级标题",
       "hash": "d69947f39796fc118ac30dc00abf9e84cdae266c0d7f5e621b0a9cde33cb995f",
@@ -764,6 +784,11 @@
     "annotation-editor.createAnnotationEditor.24": {
       "source": "三级标题",
       "hash": "7d96cb13e68934a4d4b0e453034a63ed949e9d91e916c4b3f349813ae169dca3",
+      "context": "web/annotation-editor.js / createAnnotationEditor"
+    },
+    "annotation-editor.createAnnotationEditor.22": {
+      "source": "正文",
+      "hash": "d661c3d96d53ebc0ca8a55aae24b5df4a4d1bf28d37337b982fe8ebf54846eeb",
       "context": "web/annotation-editor.js / createAnnotationEditor"
     },
     "annotation-editor.createAnnotationEditor.25": {
@@ -946,6 +971,11 @@
       "hash": "5a7d6804e2f6f5776e0f2e0522308e6fa9978c724d33f6461e048dc6315bc4db",
       "context": "web/annotation-editor.js / createAnnotationEditor"
     },
+    "annotation-editor.createAnnotationEditor.73": {
+      "source": "插入制表符",
+      "hash": "1d5dcbdd9f2ce56880c416045ee6b3724a29c9d1350d576723b129c47feac8a6",
+      "context": "web/annotation-editor.js / createAnnotationEditor"
+    },
     "annotation-editor.createAnnotationEditor.61": {
       "source": "撤销 Ctrl+Z",
       "hash": "b3d5fe5c6ee206b472e091a326445db3933705d3b745ccda0cab298b3d4716bb",
@@ -991,6 +1021,11 @@
       "hash": "d3f9c4bd3494c39838b77a0c9f495c7fe6961bc541fe609dd2b3a20f3342cb54",
       "context": "web/annotation-editor.js / createAnnotationEditor"
     },
+    "annotation-editor.createAnnotationEditor.74": {
+      "source": "定位图片",
+      "hash": "3fd0195859cd44f3e4c72253ea491813cff00783066ad6b3a154c077fd3a0236",
+      "context": "web/annotation-editor.js / createAnnotationEditor"
+    },
     "annotation-editor.createAnnotationEditor.68": {
       "source": "此批注没有对应的 PDF 原文",
       "hash": "9a3888a7f30acb89511e697cbb2c06fb96877733744a8d99236ac64b22351b1c",
@@ -1025,6 +1060,11 @@
       "source": "· 跳过 {0}",
       "hash": "a38d1ff2488ce985f820b530f7062cf648304273dc51974d749fd420c8f25dfe",
       "context": "web/app.js / ui"
+    },
+    "app.installAiChanges.1": {
+      "source": "请先完成笔记同步冲突处理。",
+      "hash": "1643fbc5261d280e1b1a082e389aa8c682af7feb0bf5a9f9e3ec0575aca98ba9",
+      "context": "web/app.js / installAiChanges"
     },
     "app.ui.4": {
       "source": "文字已复制",
@@ -1096,6 +1136,11 @@
       "hash": "8dba32df9baa9b6f463ee45e1dbf67f0055437e1a09f09cc443bbf968f60c796",
       "context": "web/app.js / setSaveStatus"
     },
+    "app.addTabCommands.6": {
+      "source": "笔记同步设置",
+      "hash": "db8916f891f37a46a6314b638ced3ccd602165ae7649e22e3f43084225a744e4",
+      "context": "web/app.js / addTabCommands"
+    },
     "app.copy.1": {
       "source": "复制失败，请检查系统剪贴板后重试。",
       "hash": "9dd71f626f00759d2420178af0cd4a50ff4d0b20960d14079c7c7be4946f0feb",
@@ -1160,6 +1205,11 @@
       "source": "已保存到 PDF 旁",
       "hash": "09aed5d19e7e0101fc04c5264b12682b7c707d6501239b73e1cac99ff4ac3376",
       "context": "web/app.js / refreshSaveStatus"
+    },
+    "app.saveNow.4": {
+      "source": "此笔记正在处理同步冲突，请使用「完成合并」。",
+      "hash": "416effe67ad54e6789d31a1acbb333bd42a73d8aa687f13e813f5295b8c967ae",
+      "context": "web/app.js / saveNow"
     },
     "app.saveNow.1": {
       "source": "本标签基于修订 {0}，当前磁盘修订为 {1}，内容存在差异。",
@@ -1256,6 +1306,11 @@
       "hash": "cc289dca21873f6f6bab5eb8953451210b4bbf3bf6ad52f37d2276b3d672d8b6",
       "context": "web/app.js / syncReadingModeControls"
     },
+    "app.syncReadingModeControls.2": {
+      "source": "纯净浏览，每行 {0} 页",
+      "hash": "dce8e4ac1d65ab2c0d174e09c5df396f65e3a0886e01fc546be529f9d3bca040",
+      "context": "web/app.js / syncReadingModeControls"
+    },
     "app.syncReadingModeControls.5": {
       "source": "阅读视图：{0}",
       "hash": "8c185cb0088c961827bb44dfb5936c1938e32840fa6973f163f5f1ca0b2ad2e3",
@@ -1306,11 +1361,6 @@
       "hash": "2737065f2dd91d916b8b71193067cf8b490599f0a4d68be1286e584e990b018a",
       "context": "web/app.js / prepareWidthRepair"
     },
-    "app.performDocumentLoad.2": {
-      "source": "{0} · 页笺 PDF",
-      "hash": "1e0c4dc7697479cb6ddab8dd976fd194388bb8ae07de41f6b14e3cb070ab1ba6",
-      "context": "web/app.js / performDocumentLoad"
-    },
     "app.applyBookxDocument.1": {
       "source": "请先完成当前批注编辑。",
       "hash": "8d44dbcc59eeff62183b67ff328810f018d6f745f15ae59782e97336f8a2daa1",
@@ -1331,6 +1381,11 @@
       "hash": "d2a9b7a0cdc60e5f2d9fd939be1f07fc771ee29c17fa1cc5d165f2eee0d2b16e",
       "context": "web/app.js / applyBookxDocument"
     },
+    "app.closeTab.1": {
+      "source": "正在应用同步内容，请稍后关闭。",
+      "hash": "13df1c1bf35c3a053d172b2a8acd92b0bc92580ce28094f34da132631d0308a9",
+      "context": "web/app.js / closeTab"
+    },
     "app.resolvePdfPath.1": {
       "source": "这份 PDF 是从哪个位置移来的？",
       "hash": "f8f6b4af0ec2f4d91c597f425bdfc0b7123b498f2cfb51b03c6da3c57045220c",
@@ -1346,10 +1401,10 @@
       "hash": "63d80664a0afcbf94fad0ef9a2beeb71d76da814af9f74e1aac118d37756d991",
       "context": "web/app.js / resolvePdfPath"
     },
-    "app.resolvePdfPath.4": {
-      "source": "已取消打开。",
-      "hash": "48ff167a0181669f22c07bc0f20f22b79933cb0fc66b0814892d2cf21e47cdc6",
-      "context": "web/app.js / resolvePdfPath"
+    "app.ui.9": {
+      "source": "请在最近打开的 PDF 中重新定位原文件。",
+      "hash": "19d18f5362921d4ca7020cd749baacd2254d3ebf1d1d28b56151803d12ff70e8",
+      "context": "web/app.js / openPdf"
     },
     "app.setTool.1": {
       "source": "拖选原文添加批注。批注页向下框选完整控件，向上框选相交控件。Shift 点选增减成员，Shift 框选追加，按住 Alt 转为减选",
@@ -1362,8 +1417,8 @@
       "context": "web/app.js / setTool"
     },
     "app.setTool.3": {
-      "source": "自由绘画 · 按住 Shift 连续点击画折线，松开完成 · 水平／垂直轻微吸附 · Esc 取消",
-      "hash": "ab845c7456e11d33b7bfe147bb165e72fb22fb01bd8b258b710a4cdc0905eec9",
+      "source": "自由绘画 (B) · 按住 Shift 连续点击画折线，松开完成 · 水平／垂直轻微吸附 · Esc 取消",
+      "hash": "d1546206cce332e1a4a00d8bf0839cb8786b97481100ba927b3179f521a5d19a",
       "context": "web/app.js / setTool"
     },
     "app.setTool.4": {
@@ -1420,6 +1475,11 @@
       "source": "已断开链接，原文标记和批注框均已保留 · Ctrl+Z 撤销",
       "hash": "422cc30307a53bce132ea510af3a22c6dfe2608882b0d446c4fd2a183350f0f6",
       "context": "web/app.js / detachHighlight"
+    },
+    "app.align.1": {
+      "source": "批注栏空间不足，无法按此方式排列。",
+      "hash": "945f09db9885712ced3f42152062fc82b300ef3fef451946b1a564979ac002e4",
+      "context": "web/app.js / align"
     },
     "app.fitCard.1": {
       "source": "暂时无法可靠计算最适尺寸，请稍后重试。",
@@ -1481,11 +1541,6 @@
       "hash": "855dbf552486343d821485e2966a50e57ae4d304190cd78ad4164d7a6b67805d",
       "context": "web/app.js / syncRestoreTabs"
     },
-    "app.ui.9": {
-      "source": "请在最近打开的 PDF 中重新定位原文件。",
-      "hash": "19d18f5362921d4ca7020cd749baacd2254d3ebf1d1d28b56151803d12ff70e8",
-      "context": "web/app.js / ui"
-    },
     "app.ui.10": {
       "source": "部分标签页未能恢复",
       "hash": "4a56847f321ec3bdff91a2561ee3475665f20442dd5930d633bf9f85fbf20c51",
@@ -1510,11 +1565,6 @@
       "source": "确认移出",
       "hash": "ff27eec8d046cc778982b7cee8a11b2067db1891fe8e5d45b4631ac87393c7bc",
       "context": "web/app.js / removeRecent"
-    },
-    "app.performHome.1": {
-      "source": "最近打开的 PDF · 页笺 PDF",
-      "hash": "f2666856bc5c39495af1f3dc371e6e06573231868bd07edd67900410d6f71568",
-      "context": "web/app.js / performHome"
     },
     "app.renderNoteList.1": {
       "source": "未填写的批注",
@@ -1564,6 +1614,11 @@
     "app.ui.13": {
       "source": "批注颜色 {0}",
       "hash": "85a61761317bd9bf473cab40d2ec51e370cda880d84132e73908d7a7e7e7b672",
+      "context": "web/app.js / ui"
+    },
+    "cursor.unboundControl": {
+      "source": "当前控件未绑定文字高亮批注",
+      "hash": "422a230309c67303a31b79d77e4c67721b38d4054569332bbf1fc771611e5a24",
       "context": "web/app.js / ui"
     },
     "app.ui.14": {
@@ -1726,9 +1781,14 @@
       "hash": "7345ed45ce936fffac229d92ac568e989ea7714493c7668549b49fda288e23a4",
       "context": "web/app.js / ui"
     },
-    "app.ui.41": {
-      "source": "正在打开文档或切换窗口，请稍后再退出。",
-      "hash": "6bf254e73bded4edf7bf26f31c9b5996fa9be3c45230344e6c98c38dd5a00881",
+    "app.ui.2": {
+      "source": "正在应用同步内容，请稍后退出。",
+      "hash": "7f1d0cd98b6e1b59939c22827cb54744c3c0ec92349f4e9c85fdfc6851e29799",
+      "context": "web/app.js / ui"
+    },
+    "app.ui.3": {
+      "source": "正在切换窗口或处理文件，请稍后再退出。",
+      "hash": "46bbef59f30106f3b381d228267c4d82ffcb1189396e31d472daa1ccf8dc1d40",
       "context": "web/app.js / ui"
     },
     "app.ui.42": {
@@ -1776,20 +1836,10 @@
       "hash": "822dfb2576834ca71431f45cbee2ceeb2489a58ab1b65a8b8d5166a419753219",
       "context": "web/app.js / ui"
     },
-    "app.openExplorerFile.2": {
-      "source": "正在打开 {0}",
-      "hash": "fdedb3b6cf00e3cc881698732b9f672d6b288eb5b6e2aaca24d9c781f039a6a7",
-      "context": "web/app.js / openExplorerFile"
-    },
-    "app.resolveExplorerFile.1": {
-      "source": "请先完成当前批注编辑，再打开此 PDF。",
-      "hash": "d6210c25b8d7aeda81126c4a65b5d5c3db7e36e0ab88c74113bc9491d00210f7",
-      "context": "web/app.js / resolveExplorerFile"
-    },
     "app.startExplorerReceiver.1": {
       "source": "无法打开 {0}。\n{1}",
       "hash": "b471015da903809c0e72793d62e995d535a1c784c9b0b34fc6c4117c04e00c69",
-      "context": "web/app.js / startExplorerReceiver"
+      "context": "web/app.js / openExplorerFile"
     },
     "app.reconnect.1": {
       "source": "有文档出现保存冲突，请切换到对应标签核对草稿。",
@@ -2141,6 +2191,21 @@
       "hash": "ed222ef443a962f8af2fe77a5cd850ad86e082cc9e7655542cb49240e4ff1203",
       "context": "web/context-menu.js / addContentCommands"
     },
+    "context-menu.addContentCommands.18": {
+      "source": "查看原图",
+      "hash": "3bf80228de8cb64171a5a76ec78fed695ce0dd2402d034b7b08b752f2297f91c",
+      "context": "web/context-menu.js / addContentCommands"
+    },
+    "selection-toolbar.createSelectionToolbar.8": {
+      "source": "重新链接",
+      "hash": "92056aa5d5f96626c20f690414eb9fc7d2197368b3c8e60c5b549c0e73c634b6",
+      "context": "web/context-menu.js / addContentCommands"
+    },
+    "selection-toolbar.createSelectionToolbar.7": {
+      "source": "断开链接",
+      "hash": "8dc7de8ab6f5e2640e9ffce7b70d825f73e1c463d462e69adb253c587a54b955",
+      "context": "web/context-menu.js / addContentCommands"
+    },
     "context-menu.addContentCommands.7": {
       "source": "复制图片",
       "hash": "4c2b82e6b7eae95a3928273a2bc40d931d15ee52e6fddad38fc46d0af2e96c3d",
@@ -2296,6 +2361,21 @@
       "hash": "4e3c161ff3437ff5002a29e5cbf48c4fe1b742b0af82ff643b0322059feb5f4e",
       "context": "web/distribution-ui.js / paint"
     },
+    "app.performHome.1": {
+      "source": "最近打开的 PDF · 页笺 PDF",
+      "hash": "f2666856bc5c39495af1f3dc371e6e06573231868bd07edd67900410d6f71568",
+      "context": "web/document-shell.js / renderTabs"
+    },
+    "index.html.10": {
+      "source": "页笺 PDF",
+      "hash": "27cfc8c401e42bade8c8b76ec95eaa67210b8ef156cb97b0372672452c2c1e45",
+      "context": "web/document-shell.js / renderTabs"
+    },
+    "app.performDocumentLoad.2": {
+      "source": "{0} · 页笺 PDF",
+      "hash": "1e0c4dc7697479cb6ddab8dd976fd194388bb8ae07de41f6b14e3cb070ab1ba6",
+      "context": "web/document-shell.js / renderTabs"
+    },
     "document-shell.renderTabs.1": {
       "source": "未命名 PDF",
       "hash": "2c04b49837358706bc718354810dee48834a1f087951375a8f7a4dae2d67ca9a",
@@ -2321,35 +2401,35 @@
       "hash": "357d5148aebe96aaec8d3f2d69e619a7906a373231a7eb64f4a08c776871ac26",
       "context": "web/document-shell.js / renderTabs"
     },
-    "document-shell.renderRecent.1": {
-      "source": "原文件路径不可用",
-      "hash": "6b76cea581051b1f5e33e9b7971d0c437fd4b2fe2c25be4f5370d9a7f2ea0f6f",
-      "context": "web/document-shell.js / renderRecent"
-    },
-    "document-shell.renderRecent.2": {
-      "source": "尚未记录打开时间",
-      "hash": "c6558f34f2a260ed3f00b1a28bb9a7ca23b76d3ad6056211d43514819d86751e",
-      "context": "web/document-shell.js / renderRecent"
-    },
     "document-shell.renderRecent.4": {
       "source": "文件缺失",
       "hash": "0f9bf71dc0739e79a62ac6a7718739666869e41b3e74243f662300a9eadcc0dc",
-      "context": "web/document-shell.js / renderRecent"
+      "context": "web/document-shell.js / update"
     },
     "document-shell.renderRecent.5": {
       "source": "已打开",
       "hash": "76ef4ba66457fd6d41f6d97b960d8d995b41d02f84607f94fe771f2689dfa266",
-      "context": "web/document-shell.js / renderRecent"
+      "context": "web/document-shell.js / update"
     },
     "document-shell.renderRecent.6": {
       "source": "未打开",
       "hash": "a0a4c71b52ccec8f1688f5a8529ee744f454e22764a0eb8eb42aa6cf5da29a34",
-      "context": "web/document-shell.js / renderRecent"
+      "context": "web/document-shell.js / update"
+    },
+    "document-shell.renderRecent.1": {
+      "source": "原文件路径不可用",
+      "hash": "6b76cea581051b1f5e33e9b7971d0c437fd4b2fe2c25be4f5370d9a7f2ea0f6f",
+      "context": "web/document-shell.js / update"
+    },
+    "document-shell.renderRecent.2": {
+      "source": "尚未记录打开时间",
+      "hash": "c6558f34f2a260ed3f00b1a28bb9a7ca23b76d3ad6056211d43514819d86751e",
+      "context": "web/document-shell.js / update"
     },
     "document-shell.renderRecent.3": {
       "source": "{0} 页 · {1} · {2}",
       "hash": "5935a9bd50a1c8ade77f2d18e18a7874d9654de2d1fb47a3bb614e6bcec5a131",
-      "context": "web/document-shell.js / renderRecent"
+      "context": "web/document-shell.js / update"
     },
     "document-shell.renderRecent.7": {
       "source": "没有找到匹配的 PDF。",
@@ -2361,6 +2441,31 @@
       "hash": "3adc381d91f4d967bf106932fa5a4e32319bdb76b440ffba5831ff8a01e8f160",
       "context": "web/document-shell.js / renderRecent"
     },
+    "editor-images.embeddedFile.1": {
+      "source": "剪贴板图片过大。",
+      "hash": "c9660c8767621933d66aeefa63e527f13ca43d33c061a0b5ac88fc18c8c62f59",
+      "context": "web/editor-images.js / embeddedFile"
+    },
+    "editor-images.insert.1": {
+      "source": "编辑位置已改变，请重新插入图片。",
+      "hash": "8e0bdcff0b6a166e2bd11fbc890a370adda39c2a832be0d84d82367014f17a40",
+      "context": "web/editor-images.js / insert"
+    },
+    "editor-images.insert.2": {
+      "source": "请先在批注中选择插入位置。",
+      "hash": "49d50ad052605928f568a526283714898989a126c36511998c7a6cc9e3dd08ee",
+      "context": "web/editor-images.js / insert"
+    },
+    "editor-viewport.attachEditorViewport.5": {
+      "source": "临时调整编辑区{0}",
+      "hash": "bc1e16875bac5d7a5fffaf3e098fa9d344c992f09066e3c84c505ee19208b713",
+      "context": "web/editor-viewport.js / attachEditorViewport"
+    },
+    "editor-viewport.attachEditorViewport.3": {
+      "source": "大小",
+      "hash": "50db7447b966f5ef60a1d5fd1ad9f605ed40138f068015543745c9a227207f6b",
+      "context": "web/editor-viewport.js / attachEditorViewport"
+    },
     "editor-viewport.attachEditorViewport.1": {
       "source": "宽度",
       "hash": "3b730da0ad1ab52f08cbb3355c1c79830f3d783422511aa94ba5f6b0278ce2a1",
@@ -2369,16 +2474,6 @@
     "editor-viewport.attachEditorViewport.2": {
       "source": "高度",
       "hash": "968dd036cbb1eb2b073ae010d7f1712864a1574aac3e7b9f0481c24f262e9713",
-      "context": "web/editor-viewport.js / attachEditorViewport"
-    },
-    "editor-viewport.attachEditorViewport.3": {
-      "source": "大小",
-      "hash": "50db7447b966f5ef60a1d5fd1ad9f605ed40138f068015543745c9a227207f6b",
-      "context": "web/editor-viewport.js / attachEditorViewport"
-    },
-    "editor-viewport.attachEditorViewport.5": {
-      "source": "临时调整编辑区{0}",
-      "hash": "bc1e16875bac5d7a5fffaf3e098fa9d344c992f09066e3c84c505ee19208b713",
       "context": "web/editor-viewport.js / attachEditorViewport"
     },
     "exit-workflow.run.1": {
@@ -2539,6 +2634,11 @@
     "image-clipboard.cleanCaption.4": {
       "source": "剪贴板卡片尺寸无效。",
       "hash": "5064d67cb45962edb88d005964ee4c2f794eba05fe1b605985a8136ebeaeec3b",
+      "context": "web/image-clipboard.js / cleanCaption"
+    },
+    "image-clipboard.cleanCaption.6": {
+      "source": "剪贴板批注框缩放等级无效。",
+      "hash": "6b523bddce7c92a7044cee40bf92a35c436a867e2c2b0be3ba29db00c05aecfe",
       "context": "web/image-clipboard.js / cleanCaption"
     },
     "image-clipboard.cleanCaption.5": {
@@ -2726,6 +2826,11 @@
       "hash": "eba44824420038799571535f06bc7ec876a2c00c41368c9001359584d97ca70d",
       "context": "web/leaf-highlight.js / ui"
     },
+    "leaf-highlight.ui.12": {
+      "source": "虚线",
+      "hash": "3978a356f89e996e3cae2849e6b2be472bca879b8e702c678bdee3f7181ed082",
+      "context": "web/leaf-highlight.js / ui"
+    },
     "leaf-highlight.ui.6": {
       "source": "波浪线",
       "hash": "b51f54be7e9f2805d17fca972774adc40c1c27b5dc81a956c5ba800d2d37aa0e",
@@ -2755,6 +2860,251 @@
       "source": "未命名章节",
       "hash": "789acc7186a8c6da86dfe6e441135b2bd41f4d3400baa688076e9bdea9b04965",
       "context": "web/link-position.js / positionLinkTitle"
+    },
+    "note-sync-views.drawCommits.1": {
+      "source": "尚无本地提交记录。",
+      "hash": "bd3e9a242ecfa81c2c9643cf25887928f41ee898811d1d6dcade5cf14b58254c",
+      "context": "web/note-sync-views.js / drawCommits"
+    },
+    "note-sync-views.describe.1": {
+      "source": "已删除",
+      "hash": "077a6d37719a0e21e68abe1bf3ec7b83cd05069cec86570c16de88640ffc519f",
+      "context": "web/note-sync-views.js / describe"
+    },
+    "note-sync-views.manualFields.1": {
+      "source": "以哪一侧为基础",
+      "hash": "014a11b33b8e27484b0b4b89761eff091b939d5802ce27e1abd1529509dc09b7",
+      "context": "web/note-sync-views.js / manualFields"
+    },
+    "note-sync-views.manualFields.2": {
+      "source": "以本机为基础",
+      "hash": "4fb8d27ef4c8a70c7e217c091d7a3f547fe77f8019b55fff582ec7dc0ae8bd6d",
+      "context": "web/note-sync-views.js / manualFields"
+    },
+    "note-sync-views.manualFields.3": {
+      "source": "以远端为基础",
+      "hash": "df0edf53193249c492987be7fc3afb88b11cecc3438b3381f3311eeb535317ef",
+      "context": "web/note-sync-views.js / manualFields"
+    },
+    "note-sync-views.refresh.1": {
+      "source": "水平位置",
+      "hash": "5484805add5582525620268f16a2350dae4360cacc75a3ba98dd370dbeeb46fd",
+      "context": "web/note-sync-views.js / refresh"
+    },
+    "note-sync-views.refresh.2": {
+      "source": "垂直位置",
+      "hash": "985aade0a01364fde717c98e4da1c08fbd139782ab6c3da1bca517ea17b94200",
+      "context": "web/note-sync-views.js / refresh"
+    },
+    "note-sync-views.refresh.3": {
+      "source": "批注正文",
+      "hash": "2ddef0ebded3937a784a38d762728d5664c18d7d690326f2c3b0b80cbc300d3b",
+      "context": "web/note-sync-views.js / refresh"
+    },
+    "markdown.validate.4": {
+      "source": "批注文字",
+      "hash": "6493c3963cfd25cf474534deb01ca25f4ad4afef93ebde8c61568798533111d0",
+      "context": "web/note-sync-views.js / refresh"
+    },
+    "position-links.createPositionLinks.1": {
+      "source": "链接说明",
+      "hash": "72eceb4de6a6c73d27ca2171e0cf6125c6ebdf91d185f0e20daeadb527a4dd06",
+      "context": "web/note-sync-views.js / refresh"
+    },
+    "pdf-reader.ui.7": {
+      "source": "文字",
+      "hash": "14b69bd6eeb0839b41f193e8190713b89e19d280bf1b688bfff962dca31362b9",
+      "context": "web/note-sync-views.js / refresh"
+    },
+    "note-sync-views.manualFields.4": {
+      "source": "采用编辑结果",
+      "hash": "3108e77b47d4d8b2ccc49b94b255a7c1dc552b3e71afaf237e5c291af0276309",
+      "context": "web/note-sync-views.js / manualFields"
+    },
+    "note-sync-views.go.1": {
+      "source": "本机",
+      "hash": "8a94c4a1cdbd821ebbd32eff1549e6ae9ebcbc540dcd39c933d1ea2177d1ce5f",
+      "context": "web/note-sync-views.js / go"
+    },
+    "note-sync-views.go.2": {
+      "source": "远端",
+      "hash": "edca84b97c5d90b84b313c9ad357e4adc1c07b6b4a953d49c24982534a5ad3b0",
+      "context": "web/note-sync-views.js / go"
+    },
+    "note-sync-views.go.3": {
+      "source": "采用本机",
+      "hash": "1b5d13007a179d7ad73ecfcc94d44f271afae390f512d453b127d2077f0fc456",
+      "context": "web/note-sync-views.js / go"
+    },
+    "note-sync-views.go.4": {
+      "source": "采用远端",
+      "hash": "2c840370279057074958f6896e722f16f47a9709fb1654d5d9a47032a5711616",
+      "context": "web/note-sync-views.js / go"
+    },
+    "note-sync-views.go.5": {
+      "source": "保留双方",
+      "hash": "b2a4e4dce0b746fcf708fe88495226f318ecba4e10ba22a01688fb6a660dea0e",
+      "context": "web/note-sync-views.js / go"
+    },
+    "note-sync-views.go.6": {
+      "source": "手动合并",
+      "hash": "9d89b87efd04e1739582f320055428d92aac6bc25c5346abd6abec2170bc1968",
+      "context": "web/note-sync-views.js / go"
+    },
+    "note-sync-views.changeText.1": {
+      "source": "新增批注",
+      "hash": "82bcebf456a0f522d9ace58a89812f5bdd71d7b67e0f50ee6e1767799094c108",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "note-sync-views.changeText.2": {
+      "source": "修改批注",
+      "hash": "5e807b376ee84424eb4287c9836803b1b5a1f47c8c6fb45d8a48e6ea567ad482",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "annotation-editor.createAnnotationEditor.64": {
+      "source": "删除批注",
+      "hash": "298efe921eeb9491b11d69fe532364a50f40f64652fb5f76e3e7bd5bc2f950c5",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "note-sync-views.changeText.3": {
+      "source": "译本变更",
+      "hash": "1e242ad3c4a5cc394e2c42aa573841a1c1fd1aac555cdb21c7a06dbca0f38bbc",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "note-sync-views.changeText.4": {
+      "source": "原文变更",
+      "hash": "06764fac60112eb744a3e3d510e38d191eba228fb673dd83fa671f01f7bf8cb1",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "note-sync-views.changeText.5": {
+      "source": "AI 历史变更",
+      "hash": "3808162610c9c7732d08ccddbc1067cffbaf28bd7386a38ba1337ca9f8c3216d",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "index.html.117": {
+      "source": "译本",
+      "hash": "9a3d92afcc1f91dac4a757f1599dee19c3329b63342a3b363f8e825145ab1905",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "pdf-search.render.11": {
+      "source": "原文",
+      "hash": "354b28c85333456866931a77eacdf6cd18d80b79981ccf1f4ca927b84fd99302",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "note-sync-views.changeText.6": {
+      "source": "AI 批次",
+      "hash": "e9ea7fa4bccff298b7e8afb130ebf382e028f483cf3d8e95ee975d89393c3f3b",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "note-sync-views.changeText.7": {
+      "source": "附件",
+      "hash": "c7225dbf105eeed5ba8d667dd1d85f7bbbc4c6befe31fb95ec976779c0c9b22e",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "note-sync-views.changeText.8": {
+      "source": "页码",
+      "hash": "0c0c4dcb33a36a3a7eed377e97f095e89271ed66c35c9ebaf28299fca018d590",
+      "context": "web/note-sync-views.js / changeText"
+    },
+    "note-sync.ui.1": {
+      "source": "实验性同步已关闭",
+      "hash": "1df98353fd7d031f73ebe2383271a2e8b6d704be2ce849e802b74757d3564ba4",
+      "context": "web/note-sync.js / ui"
+    },
+    "note-sync.ui.2": {
+      "source": "未连接远端",
+      "hash": "ab8e47e84200bb3537d0b4bfd867ca41d8c2c8d5a006a4172fdd3710089c7697",
+      "context": "web/note-sync.js / ui"
+    },
+    "note-sync.ui.3": {
+      "source": "就绪",
+      "hash": "b073db9c0bd6f2edb13632e70fd7709039504a4eafca09b18aaa576c97b89a37",
+      "context": "web/note-sync.js / ui"
+    },
+    "note-sync.ui.4": {
+      "source": "已收到远端更新，等待应用",
+      "hash": "0e78362fde9af574b74579f1b05f72b8b077f2ab634a6f99a0ff169c96447f6a",
+      "context": "web/note-sync.js / ui"
+    },
+    "note-sync.ui.5": {
+      "source": "需要解决冲突",
+      "hash": "4347a40804412c7bff877de843b3787edf26e48e95f0cee0dc6ffd3b3052c571",
+      "context": "web/note-sync.js / ui"
+    },
+    "note-sync.ui.6": {
+      "source": "同步失败",
+      "hash": "336e8460fd284629b0712892b701d89a4293d9bad24c38ba51c55c74028413ef",
+      "context": "web/note-sync.js / ui"
+    },
+    "note-sync.ui.7": {
+      "source": "后台任务已排队",
+      "hash": "1349183e28225a06750e310733f33382893662ac6916eb87bafc98837c65fab0",
+      "context": "web/note-sync.js / ui"
+    },
+    "note-sync.showSettings.1": {
+      "source": "已保存，留空沿用",
+      "hash": "c2d73615e3cbbbac3f80e15579b51cf7a96fd74d9ba4d05996cf7ced667f6902",
+      "context": "web/note-sync.js / showSettings"
+    },
+    "note-sync.showSettings.2": {
+      "source": "粘贴服务端生成的令牌",
+      "hash": "861c5f8968c8c052287598d6085019094150467529fcb0c910219f02b6ab1570",
+      "context": "web/note-sync.js / showSettings"
+    },
+    "note-sync.draw.1": {
+      "source": "关闭此通知",
+      "hash": "50f8ac633e0ceaec7f471ebb8fbe60ae137e11d07766d22aa7d9dfcb9baa4394",
+      "context": "web/note-sync.js / draw"
+    },
+    "note-sync.draw.2": {
+      "source": "来自 {0} 的同步更新",
+      "hash": "6e7dc6967048ac3f175d10ddc0ebb2c9d80fb1deeaade2ca4572d00bee70b171",
+      "context": "web/note-sync.js / draw"
+    },
+    "note-sync.draw.3": {
+      "source": "笔记同步",
+      "hash": "159cd00026c62ad70d0c7242184c827c565cf6d89f102adf9a7e6487deebba29",
+      "context": "web/note-sync.js / draw"
+    },
+    "note-sync.saveSettings.1": {
+      "source": "已保存",
+      "hash": "1bd91a7d0c53c93693523300ece2f5ee35f4643df383495723e944d6f056a720",
+      "context": "web/note-sync.js / saveSettings"
+    },
+    "note-sync.editBinding.1": {
+      "source": "使用全局远端时可留空",
+      "hash": "804b3b7568eea20465f040547beba07e32bd11a920903b88caf749f41555f4db",
+      "context": "web/note-sync.js / editBinding"
+    },
+    "note-sync.createNoteSync.1": {
+      "source": "请先完成当前编辑操作，再推送。",
+      "hash": "cc696851b408cd799d4c428e7148cb59a483edfd1450d3ab1f90b929bdc7f6d6",
+      "context": "web/note-sync.js / createNoteSync"
+    },
+    "note-sync.createNoteSync.2": {
+      "source": "正在读取远端目录…",
+      "hash": "28e7266b39a279b6f2d03f6d1f98785d2ea731ebea01f69e2786d34dfb3ebe2d",
+      "context": "web/note-sync.js / createNoteSync"
+    },
+    "note-sync.createNoteSync.3": {
+      "source": "远端还没有笔记。",
+      "hash": "574f38abc83cece2f5771f05f548b9f1abfd62417842759ba4b167bc3bb6fc85",
+      "context": "web/note-sync.js / createNoteSync"
+    },
+    "note-sync.download.1": {
+      "source": "笔记",
+      "hash": "b778e307964fb978f7deb01a76dcfb63f3c97b8ee695d9804e278dfc1dd4f016",
+      "context": "web/note-sync.js / download"
+    },
+    "note-sync.download.2": {
+      "source": "正在下载 {0}",
+      "hash": "d9e9330bab4f7a5a6c2f08ae064e6a1b2b370c0f4cacc57bca10eed392e05642",
+      "context": "web/note-sync.js / download"
+    },
+    "note-sync.download.3": {
+      "source": "下载已保留在后台队列。",
+      "hash": "81d8d7130d0277300f62cae986b9ba3e8423ee0855a1720c6d6eeb92d7323fb0",
+      "context": "web/note-sync.js / download"
     },
     "object-link-view.navigateObject.1": {
       "source": "链接目标暂不可用，可右击链接重新定位",
@@ -2851,6 +3201,31 @@
       "hash": "b6719689189554a458cc745ac0051ebeede07f521c877e117f54172e6475e21d",
       "context": "web/ocr-panel.js / ui"
     },
+    "ocr-panel.createOcrPanel.5": {
+      "source": "检查",
+      "hash": "978e275133d14c1c4f0dc2f157804b8b8cf9e65973d2e859778b896c1a963080",
+      "context": "web/ocr-panel.js / createOcrPanel"
+    },
+    "ocr-panel.createOcrPanel.6": {
+      "source": "识别",
+      "hash": "d11889af0ebe220bc40b5e07d05ea5adab9828108bea0072a54a5ef01a2af13c",
+      "context": "web/ocr-panel.js / createOcrPanel"
+    },
+    "ocr-panel.createOcrPanel.7": {
+      "source": "校验",
+      "hash": "41b0af8c5c9fbd4067ca2883c8e9b70ed7919910fa20f7ec015f68c1d22c3196",
+      "context": "web/ocr-panel.js / createOcrPanel"
+    },
+    "ocr-panel.describe.1": {
+      "source": "OCR 未添加文字",
+      "hash": "8296078cbf7fde2c4fb136cf82f3958ef9e380acef1add717376abd37995631d",
+      "context": "web/ocr-panel.js / describe"
+    },
+    "ocr-panel.describe.2": {
+      "source": "· {0} 页处理失败，已保留原页",
+      "hash": "01535a63a304ebbf2dfd69f6a8c4dddd4a998d934b16fa8a27b89647f95b4273",
+      "context": "web/ocr-panel.js / describe"
+    },
     "ocr-panel.sync.1": {
       "source": "应用菜单",
       "hash": "d9fd539c34f4ca2dc83317f7d5a39885fd16793b446a541c14a48896ec78c246",
@@ -2881,6 +3256,11 @@
       "hash": "e13917734ae21b515efd1020890828583f77563b8cba5d1f02c18be8b6c9f257",
       "context": "web/ocr-panel.js / sync"
     },
+    "ocr-panel.sync.2": {
+      "source": "未能检查的页码：{0}。",
+      "hash": "dd59c7b600af55df56b78c98e9cfeb8b9d880442d79cb51218d28786bf38dba7",
+      "context": "web/ocr-panel.js / sync"
+    },
     "ocr-panel.sync.13": {
       "source": "继续上次识别",
       "hash": "70bd64bad56f8eb0c2f6d787e5da06ddfecdffedd2dcabbfda96f3c3743b1f88",
@@ -2906,14 +3286,29 @@
       "hash": "6e7365c3a368ff53e8abde7791fd7611ee1d73825a40d98c448b5bb8cd7645ce",
       "context": "web/ocr-panel.js / sync"
     },
+    "ocr-panel.sync.3": {
+      "source": "第 {0} 页 · {1}失败，已保留原页 · {2}",
+      "hash": "0081c3d9980f6405b2118b518d054e0e80c4110d47fafaabe465b1c01ee6c984",
+      "context": "web/ocr-panel.js / sync"
+    },
+    "ocr-panel.sync.5": {
+      "source": "处理",
+      "hash": "e99a6717b6917534c1c18542e6402fcdc19a69d5c2922b017dba4a9cc9968d98",
+      "context": "web/ocr-panel.js / sync"
+    },
     "ocr-panel.sync.43": {
       "source": "未检出文字的页码：{0}",
       "hash": "8a215ce4ea631f7a3932ef32a6bbc4b7c9e0926063b7c1b8438864a6d92b7cc2",
       "context": "web/ocr-panel.js / sync"
     },
-    "ocr-panel.refresh.2": {
-      "source": "《{0}》OCR 完成，已启用可搜索版本。",
-      "hash": "2b6a054db0931d3b9f59f6dc07e04252c5848968c64bcbb170be881ae86d685b",
+    "ocr-panel.refresh.1": {
+      "source": "《{0}》{1}，已启用可搜索版本。{2}",
+      "hash": "93f824e53c56661765abf0eee3d0fb343da09f67f60edcb76e64499acc7ac15c",
+      "context": "web/ocr-panel.js / refresh"
+    },
+    "ocr-panel.refresh.3": {
+      "source": "可在 OCR 窗口查看逐页报告。",
+      "hash": "c6064fc07ae2eea5f6db9426314a8ee939461484907fab9cdb574f9d851e30cf",
       "context": "web/ocr-panel.js / refresh"
     },
     "ocr-panel.createOcrPanel.1": {
@@ -2935,6 +3330,11 @@
       "source": "放弃任务",
       "hash": "20964c8ed34f10d42e9b538d762732b20c005ac6b7cd7ccc2c909b99dbb598ca",
       "context": "web/ocr-panel.js / createOcrPanel"
+    },
+    "original-image-viewer.open.1": {
+      "source": "无法打开原图。",
+      "hash": "982c592255a69101f3182f2d692f42a292f7541d9a2d4e4f7503e01224b6b483",
+      "context": "web/original-image-viewer.js / open"
     },
     "outline-panel.syncLayout.1": {
       "source": "取消固定目录",
@@ -2996,6 +3396,61 @@
       "hash": "43d5a3416dd3196bb8db47d874d3ab78eb3d78ecd9ef22ad08655c45edc4117c",
       "context": "web/pdf-links.js / track"
     },
+    "pdf-open.ui.1": {
+      "source": "等待加载",
+      "hash": "e1cfcbb06d7cdf756454b67129f6fb4902858768d4dfbad807823adefa1d4e1e",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.2": {
+      "source": "启动加载进程",
+      "hash": "bf22b6a052308578b97170695471c084411eac82c22667afb3d793b7a433428c",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.3": {
+      "source": "读取 PDF",
+      "hash": "21f6ee5e82dcb2783939fb3b9cbe68c75891ca9b2dc09fac0edafe58003335b1",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.4": {
+      "source": "校验文件",
+      "hash": "b72e9fb4da0ba509cb42350f61d730f45f084fb84b436cc94deff9ec6b202335",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.5": {
+      "source": "解析 PDF",
+      "hash": "6421291e629f69762b4b4f90737ca86966f616ed1aec2f629b8753e467993a00",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.6": {
+      "source": "读取页面",
+      "hash": "0e625b1be6b3b6e7224f8fa1d7d98e447e15cef344c5fa7edd5376136a05d66e",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.7": {
+      "source": "读取批注",
+      "hash": "28a3519d9e7390cc14c372a2794802e335ab2ae09f38b4c19121e09ca12db1a7",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.8": {
+      "source": "读取目录",
+      "hash": "04520ce7563c5a770945c9a9eec33579f8bf10a1880eb32d4b71a4f9da7bc227",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.9": {
+      "source": "检查草稿",
+      "hash": "48bb796777f58c6bf881357e1228ba25b41299aaf752cb854d38d6edb5332c91",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.10": {
+      "source": "接收文档",
+      "hash": "b2761c73715ba71025167433c34e53ccd7c89ac27d57693bde2e1a86d3c4d888",
+      "context": "web/pdf-open.js / ui"
+    },
+    "pdf-open.ui.11": {
+      "source": "准备标签页",
+      "hash": "a92271e30c983961907ca01cac69043a28b0d03b3b535232e975b2af795c619d",
+      "context": "web/pdf-open.js / ui"
+    },
     "pdf-print.print.1": {
       "source": "当前浏览器未启用 PDF 查看器，无法打印原始 PDF。",
       "hash": "686109ec4fd37617f42331636601271dafb559bcd47444a70dc82a24bd3e3916",
@@ -3039,11 +3494,6 @@
     "pdf-reader.ui.6": {
       "source": "重试第 {0} 页{1}",
       "hash": "f3bf2da35bd3cb44d2f6172a569bf5062565ce51500e2d5a1d20b3d9de9f0aea",
-      "context": "web/pdf-reader.js / ui"
-    },
-    "pdf-reader.ui.7": {
-      "source": "文字",
-      "hash": "14b69bd6eeb0839b41f193e8190713b89e19d280bf1b688bfff962dca31362b9",
       "context": "web/pdf-reader.js / ui"
     },
     "pdf-reader.ui.8": {
@@ -3156,6 +3606,36 @@
       "hash": "7c550a30bd1fb3cc7ce17265ba9b54adae2a8aeca6bc95330c5b1ee6cf7c75d7",
       "context": "web/pdf-search.js / createPdfSearch"
     },
+    "search.replace.toggle": {
+      "source": "替换…",
+      "hash": "f1db89d3cbb8557a6597912eaa963935c5a9919823de808df59149b5b12d86f8",
+      "context": "web/pdf-search.js / createPdfSearch"
+    },
+    "search.replace.placeholder": {
+      "source": "替换为…",
+      "hash": "9ee7de64d14e245fb86cdec4242016034bb9595d642622f8a57fa36bde494be2",
+      "context": "web/pdf-search.js / createPdfSearch"
+    },
+    "search.replace.value": {
+      "source": "替换为",
+      "hash": "7d37f059645bf210d081ffac012bd8d7c9a42b27ad323d7ec3c6e10183887e35",
+      "context": "web/pdf-search.js / createPdfSearch"
+    },
+    "search.replace.next": {
+      "source": "查找下一处",
+      "hash": "d5a64934ff1bba862a2fec3b27f884e7beda424f77493b6d9eb257637e83dab8",
+      "context": "web/pdf-search.js / createPdfSearch"
+    },
+    "search.replace.one": {
+      "source": "替换",
+      "hash": "131b13aa265996df5823e98d08c6e48659c1ff809eb97baefa528ce8e3b48021",
+      "context": "web/pdf-search.js / createPdfSearch"
+    },
+    "search.replace.all": {
+      "source": "全部替换",
+      "hash": "2357445f30da54fb82a693283834ff9ffe2a80255c52774a4f66cc827968f234",
+      "context": "web/pdf-search.js / createPdfSearch"
+    },
     "pdf-search.createPdfSearch.14": {
       "source": "PDF 搜索进度",
       "hash": "9f8c1b08b1767ffb678e28cb27f5612c9d0b7b1111086abb11cb71db8b9d26a9",
@@ -3266,11 +3746,6 @@
       "hash": "827488722e3e278141f38a65f00835e5e9db4bda3343d601308b3b56718cd06e",
       "context": "web/pdf-search.js / render"
     },
-    "pdf-search.render.11": {
-      "source": "原文",
-      "hash": "354b28c85333456866931a77eacdf6cd18d80b79981ccf1f4ca927b84fd99302",
-      "context": "web/pdf-search.js / render"
-    },
     "pdf-search.accept.1": {
       "source": "搜索结果与当前请求不匹配。",
       "hash": "9157fe3473f7cbfea1903899ceb9af37f690deb0121e68e8b4229d39c68506b2",
@@ -3280,6 +3755,31 @@
       "source": "页码范围须为 1–{0}，起始页不能大于结束页。",
       "hash": "b70e863ae4a821716df7ed2b2626a7f9ca04227d79a245da5af8bd8e1acce2bb",
       "context": "web/pdf-search.js / start"
+    },
+    "search.replace.requireObjects": {
+      "source": "要替换，请取消勾选 PDF 原文，并勾选批注框或链接。",
+      "hash": "fd092107dfb933300f817d97dbe90882091a021733d1efc97cf305d70b58f7a1",
+      "context": "web/pdf-search.js / openReplace"
+    },
+    "search.replace.locate": {
+      "source": "请重新查找要替换的位置。",
+      "hash": "53faf312a8c204e7f0cf2a2cbd200995360ad89de2cde25532071f5749f5dfe3",
+      "context": "web/pdf-search.js / replace"
+    },
+    "search.replace.stale": {
+      "source": "文字已更改，请确认新的搜索结果。",
+      "hash": "da5b3f5c09d43ceb81f610302f040e29dc7046edf17a0e6cea2da5910091774c",
+      "context": "web/pdf-search.js / replace"
+    },
+    "search.replace.count": {
+      "source": "已替换 {0} 处",
+      "hash": "eb2b67a8d3e84bd05240ad35355e06762d2ca2b0984f4e1e3342fca102952761",
+      "context": "web/pdf-search.js / replace"
+    },
+    "search.replace.skipped": {
+      "source": "已跳过 {0} 处跨文本结构或无法可靠映射的匹配",
+      "hash": "2b3ff70d2cd8f6bcc965d05b8531380758fee831045696e9bd015096c819ca6a",
+      "context": "web/pdf-search.js / replace"
     },
     "pen-path.pointLimitError.1": {
       "source": "这笔笔迹的采样点过多，请分成几笔绘制。",
@@ -3295,11 +3795,6 @@
       "source": "无法确定笔迹所在页面的尺寸。",
       "hash": "76f8617b11199e0a6b4c5997743e9d2df90c784c08a5acddd9bdfc9d25076eb4",
       "context": "web/pen-path.js / createStraightPenPath"
-    },
-    "position-links.createPositionLinks.1": {
-      "source": "链接说明",
-      "hash": "72eceb4de6a6c73d27ca2171e0cf6125c6ebdf91d185f0e20daeadb527a4dd06",
-      "context": "web/position-links.js / createPositionLinks"
     },
     "position-links.createPositionLinks.2": {
       "source": "可选说明",
@@ -3391,6 +3886,16 @@
       "hash": "2b3d8acd5cd511fda81f46efe87ae57822b52e68e58e1d93626698a1413e15d7",
       "context": "web/request.js / request"
     },
+    "search-replace.rewrite.1": {
+      "source": "批注 Markdown 源码不能超过 200000 个字符。",
+      "hash": "6de69613c8c5c38c9de1505327a9e69f59f37875a757b751a20c63dda349f819",
+      "context": "web/search-replace.js / rewrite"
+    },
+    "search-replace.rewrite.2": {
+      "source": "链接说明不能超过 2000 个字符。",
+      "hash": "5c0ee542edba28a525dd848157beefea83ea8b5440dfaa8be24e48d02dd30cac",
+      "context": "web/search-replace.js / rewrite"
+    },
     "selection-toolbar.createSelectionToolbar.1": {
       "source": "添加批注",
       "hash": "150f47300f4de9bb1dc96510e68eb28d70e5c39bc16bbf619f7e513aa76055aa",
@@ -3429,21 +3934,6 @@
     "selection-toolbar.createSelectionToolbar.6": {
       "source": "删除原文标记和批注框（Del）",
       "hash": "a6dc4b82b7b42cbf912f1af3036930093dd07075c638c69d678a6393a470e9b6",
-      "context": "web/selection-toolbar.js / createSelectionToolbar"
-    },
-    "annotation-editor.createAnnotationEditor.64": {
-      "source": "删除批注",
-      "hash": "298efe921eeb9491b11d69fe532364a50f40f64652fb5f76e3e7bd5bc2f950c5",
-      "context": "web/selection-toolbar.js / createSelectionToolbar"
-    },
-    "selection-toolbar.createSelectionToolbar.7": {
-      "source": "断开链接",
-      "hash": "8dc7de8ab6f5e2640e9ffce7b70d825f73e1c463d462e69adb253c587a54b955",
-      "context": "web/selection-toolbar.js / createSelectionToolbar"
-    },
-    "selection-toolbar.createSelectionToolbar.8": {
-      "source": "重新链接",
-      "hash": "92056aa5d5f96626c20f690414eb9fc7d2197368b3c8e60c5b549c0e73c634b6",
       "context": "web/selection-toolbar.js / createSelectionToolbar"
     },
     "selection-toolbar.createSelectionToolbar.9": {
@@ -3741,6 +4231,16 @@
       "hash": "649fb4d7361465c7e54504a009a5276e4955eeca0fef0888d62ff64d5715f74f",
       "context": "web/translation-panel.js / sync"
     },
+    "translation-panel.sync.6": {
+      "source": "正在压缩…",
+      "hash": "47e4877088cd1106945e6835d817412e74d6dbb5fcfc291e63644dc6650c573c",
+      "context": "web/translation-panel.js / sync"
+    },
+    "translation-panel.sync.7": {
+      "source": "压缩此译本",
+      "hash": "6e85db7d53fa6388874dd596bba35ea9d58b7c0504b53b729d6c9703b593b663",
+      "context": "web/translation-panel.js / sync"
+    },
     "translation-panel.sync.4": {
       "source": "正在核对译本…",
       "hash": "3a6b9b362d1d5058432ab0d800592d804fc3f0d57c008af650f6190b0b66ae79",
@@ -3794,12 +4294,22 @@
     "translation-panel.createTranslationPanel.1": {
       "source": "译本导出失败。",
       "hash": "8b3bec328103a119c7bc5f9a66bd62aa266a3f340dc64d9c5ca0e00d0f8272cd",
-      "context": "web/translation-panel.js / createTranslationPanel"
+      "context": "web/translation-panel.js / transfer"
+    },
+    "translation-panel.transfer.1": {
+      "source": "译本大小：{0} → {1} MiB",
+      "hash": "5d284e686dbde3a81e75bebface6d53ff616c14e7a75656660b594e3d1ea401f",
+      "context": "web/translation-panel.js / transfer"
+    },
+    "translation-panel.transfer.2": {
+      "source": "。数据库空间暂未回收，可稍后再次压缩。",
+      "hash": "93360e1d9b6fce8623066ab09e6c9401a9e8c5997de2276439a3e93aea14cf34",
+      "context": "web/translation-panel.js / transfer"
     },
     "translation-panel.createTranslationPanel.5": {
       "source": "已准备下载 {0}",
       "hash": "79cb295af7942ed5a7b5d74c4728943acf4ef1070adb5808d031892c883a2538",
-      "context": "web/translation-panel.js / createTranslationPanel"
+      "context": "web/translation-panel.js / transfer"
     },
     "translation-panel.createTranslationPanel.3": {
       "source": "翻译提示词已复制",
@@ -3830,6 +4340,901 @@
       "source": "译文阅读区",
       "hash": "a3e77d15ad47493508c02c826b6eed2bbe95cf57a53f1e86c2ae985eea389fdd",
       "context": "web/translation-reader.js / ui"
+    },
+    "release.1.1.22.title": {
+      "source": "PDF 拖选、复制和高亮对齐字符边界",
+      "hash": "1217ba7fc705d6c04096a42302568f219f343dde623a1f356900d510a03fca5f",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.22.change.0": {
+      "source": "按 PDF 的字符宽度确定拖选起点和终点。划过行末句点时，选区不再往回跳，复制时也不会多出空格。跨词选择保留原有词间空格。",
+      "hash": "2190f81529af0dde78689f8b784e8efb6677773779fd9afdc40e9f4aa8b520f2",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.22.change.1": {
+      "source": "双击选词后继续拖动可按词扩选。单击确定起点，再按 Shift 单击终点也能选取两点之间的文字。",
+      "hash": "e703f8141975c86ed9ac9270cdfdbf2ea4eddd6de8c189812d8c8f3d96dd951b",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.22.change.2": {
+      "source": "选区、批注引用和高亮左右拖柄共用同一组字符边界。改善反向拖选、紧排行、旋转页和译文中的选字。",
+      "hash": "8dfba4314a6381eefb0fa20111de197db8f1f59ef6f9a45c6f151d8cfe2f1f90",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.22.change.3": {
+      "source": "拖选同一个 PDF 段落时排除穿插的独立页边注。跨页复制时保留页间分隔。",
+      "hash": "4deff552f4b14c72a1dfad4f03f2f437a1debf109183418834d77385c200da88",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.21.title": {
+      "source": "低倍率画笔更平滑，橡皮擦松手时减少重排",
+      "hash": "b25c5319c36f69db37e52c233d1f5df7127e65848f9a8f25c467e9a82913b531",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.21.change.0": {
+      "source": "画笔快捷键改为 B。低倍率徒手画线时，先沿轨迹平滑鼠标的像素台阶，再拟合贝塞尔曲线。保留起点、终点和回折，已保存的笔迹与 Shift 折线保持原形。",
+      "hash": "e9d9e2fcfa33988a51751e173b72e50189e5ba01e1d46fc3caf99d6e2b8a8b27",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.21.change.1": {
+      "source": "橡皮擦松手时只更新擦到的笔迹和相关批注框。减少撤销记录和草稿的重复处理，保留整笔撤销和局部擦除。",
+      "hash": "219c013e7d13b4aeeeb6fe6edf2329bc23e1a09efb251e0b079a2d1199ea9d9b",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.20.title": {
+      "source": "切换标签时优先显示 PDF，批注按视口分批载入",
+      "hash": "30d47431a6e65651ad287b7730725829f68404663e26f7ac551eefbe1dfc1ecb",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.20.change.0": {
+      "source": "切回批注较多的 PDF 时，先显示上次阅读的页面，再加载视口内的高亮、批注框、图片和链接。复用近期看过且内容未变的批注框，远处的控件在空闲时分批补齐。",
+      "hash": "f52305442f010ac1ef66dfe353f93a7f8a96fb2956aaee13e63753f5dff2d869",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.20.change.1": {
+      "source": "连续切换标签时取消旧页面的待加载任务。从批注列表、搜索结果或对象链接跳转时优先显示目标。框选、编辑和保存可在载入期间进行。",
+      "hash": "99ec68fa212fbb4a3aa57ffcbf639e0fac3797171acb3c9f56ab93c5fdbfeeb9",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.19.title": {
+      "source": "每个批注框可单独设置五级缩放",
+      "hash": "024f1e9551a313f76f5e0b5d072473e1f4bb66363b15acc1f2a103a118e04de1",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.19.change.0": {
+      "source": "双击批注框，在编辑器里选择 1–5 级缩放，分别为 60%、80%、100%、120%、140%。第 3 级沿用原大小。正文、图片、表格、页码、日期、引用和正在编辑的文本框同步缩放。",
+      "hash": "5592569c4637503d486fdb0ecd13212c4070f1416bcd4667a0d9393e5a146112",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.19.change.1": {
+      "source": "宽度超过批注页可用范围时自动限宽换行，调回原档时恢复原宽。保存后重新打开仍保留各框的缩放等级。",
+      "hash": "35bc66e9268bdb232a500ecc295fef0f83b7cc5cc1d3a139c9c0331844950258",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.19.change.2": {
+      "source": "在高缩放下，即使编辑器工具栏已经超出视窗，也能双击右下角临时展开文本框。",
+      "hash": "bf367b36219f6226fad81041758aa205b63395e7fef1efb6b36aca7521d3fd1e",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.18.title": {
+      "source": "AI 批注可查看空位，精确调整位置和尺寸",
+      "hash": "644963e8851cbcb885927f66fb03b9eedadaa63961926a96870c48a0d43cb89b",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.18.change.0": {
+      "source": "AI 可以查看摆放页上已有的批注框、链接和图片，包含从其他页移来或延伸过来的内容。提交前可以预览本批的重叠情况，调整位置和尺寸。",
+      "hash": "c4ee8f5d43d62639f610a7770280959427c5ea208a196f25e91c974fd3004464",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.18.change.1": {
+      "source": "取消新批注框的随机偏移。按指定坐标摆放，未指定位置时按原文锚点放置。已有笔记保持原位。",
+      "hash": "f9c88d7813da9311d83353e1a613599a3e5ec40445147aec5c973d846a78c072",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.17.title": {
+      "source": "批注正文可插入制表符，粘贴代码保留原有排版",
+      "hash": "0703fc153d5dcc3587d94f54f3b3d58e1cf8a9603f3f288a6b6c273d4d7286fe",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.17.change.0": {
+      "source": "点击批注编辑器底部的「Tab」可在光标处插入一个制表符，支持多光标和撤销。键盘 Tab 仍用于缩进和切换表格单元格。",
+      "hash": "81124250faca7717cd68aeb92bfb2030431d2e4f436acd1aec287081d4a5c7e6",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.17.change.1": {
+      "source": "粘贴纯文本时，仅将带竖线和分隔行的 Markdown 表格转换成表格。保留代码中的连续制表符和 /* … */ 注释符号，仍可直接粘贴网页表格。",
+      "hash": "4bd9b6bcd4dc82c7313727201ea827de2b9f120821f16f085efd89faeb4a9cf3",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.16.title": {
+      "source": "修复显卡查询引起的长时间停顿，优化返回最近打开",
+      "hash": "7022714004df53e6860e6a72787b7570c74d1f523819d84e287d867e9594aabc",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.16.change.0": {
+      "source": "Windows 版关闭内置浏览器的 WebGPU 支持情况统计，避免查询显卡时画面停住十多秒。保留硬件合成。",
+      "hash": "2ef32f61e61469f437fc7912caa835535cb759a9329b395b1b6f176690d0879f",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.16.change.1": {
+      "source": "点击「页笺 PDF」或「最近打开」时复用列表行和封面。切换视图时保留后台标签的未保存提示，减少重复检查批注。",
+      "hash": "3e0c85cc6459098ab6ce9ab2422dfa1a2065f5a64fbacead51cd83c08a5f5cea",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.16.change.2": {
+      "source": "长文档只为阅读位置附近的页面创建高亮、区域和手绘图层。切回 PDF 时按已保存的宽度排版批注框。",
+      "hash": "95c9c3dbf9cf238ddc00d2890851fe7b9889de8672e30ee65fa2f70aca68597e",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.16.change.3": {
+      "source": "修复启动或重新连接时立即打开 PDF，标签已出现却仍停留在首页的问题。",
+      "hash": "7b487e8ad798d92cfec7a838320eeac335a4f675a58c686e4484001ef59ed4b3",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.16.change.4": {
+      "source": "卡顿日志区分画面绘制、显卡信息查询、提交等待和实际线程耗时，同时记录系统内存余量。",
+      "hash": "0f181c17de6d25b6b914f06dc44aa198d079596942578ab2a1ce98047ff3283a",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.15.title": {
+      "source": "后台打开 PDF，按文件显示进度和取消",
+      "hash": "ad33cafd97461a301df5ee0165c1f01c42a4ef75262cfd3cf8b1bdf97ac09c37",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.15.change.0": {
+      "source": "从资源管理器双击、最近打开、恢复标签页或直接打开 PDF 时，右下角分别显示每份文件的加载进度。点击取消只停止对应文件。",
+      "hash": "aeaa5a23e8ecc991e5152418944651542f25cdbc96ab3f2c5c8833055729dd8d",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.15.change.1": {
+      "source": "最多同时加载两份 PDF。等待时可以继续阅读和编辑其他标签页，慢文件加载完成后不会抢走后来选中的标签页。",
+      "hash": "ed456510ef2bfb08e78666368ac25444a6a142f01c81ede9c91564dabaf6c5b2",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.14.title": {
+      "source": "文件拖出阅读窗口时立即收起提示",
+      "hash": "87ca52783421044caba8864913cf2e448466860598965595d6b4e2ba3182ea09",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.14.change.0": {
+      "source": "从资源管理器把图片或 PDF 拖到窗口上方时显示添加提示。拖出窗口、取消拖动或松开文件时，提示立即收起。",
+      "hash": "2a11a1638eb9d1cf0ea2d5a0e5cd4f3d1d3608b66c84712d67dd7cbcc8c96838",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.13.title": {
+      "source": "在批注正文的光标处粘贴图片",
+      "hash": "5999508a1f62405780660dedbf93487d92be917e2564039c01fe2e5c227063d1",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.13.change.0": {
+      "source": "在编辑框按 Ctrl+V、右键粘贴或用「图片」选择文件，可把图片插入文字之间。图片随批注保存，支持撤销和重做。",
+      "hash": "f5896b618f0255717c5b528174594834cbec806d3db57f0d4c8e7d78b0c5bdf1",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.12.title": {
+      "source": "提前记录 Windows 阅读窗口的卡顿现场",
+      "hash": "aa8c0d3f3aac327284cc7b7974b5f43b57c0077fd777568185a0459e44acd011",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.12.change.0": {
+      "source": "阅读器启动时开始滚动跟踪。前台输入卡顿后，本地日志保存输入前后的渲染、合成和显卡提交耗时，以及浏览器报告的实际图形适配器。",
+      "hash": "b2683ce583b330cdc8762a200404d5ade6cf2a2961fe030d554efcbcf620a7fe",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.11.title": {
+      "source": "修复打开批注编辑框时末行被遮住的问题",
+      "hash": "d5156bd17832f44ca210034f0073f852c0544f90899bd7bc5c7194b1d9567b46",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.11.change.0": {
+      "source": "双击正文或列表项进入编辑时，按光标落点确定初始高度。若行内代码或加粗标记展开后多占一行，编辑框会在可用窗口高度内补足。",
+      "hash": "78e172ad6367b5e90c6373027df54ea27921f79ae031b6e47c356896e01024ed",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.10.title": {
+      "source": "选择重叠的区域、高亮和手绘批注",
+      "hash": "4e2ef3f6455b9143011b6eed30c5bae10f61e813f68800fd8b65d9c3d1be8ec8",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.10.change.0": {
+      "source": "点击多条批注重叠的位置，可从列表中选择其中任意一条，包括区域框盖住的高亮文字和穿过文字的笔画。",
+      "hash": "e4c8858fd5f5b58c49702d811d42af730a5369ab14fe95071fc4eec0dac08516",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.9.title": {
+      "source": "双显卡电脑可用节能显卡合成阅读画面",
+      "hash": "3b0d4101f7f64807fb5251e6d91b7a100c2e1b826f5c9b9a5d59095a1a18d40c",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.9.change.0": {
+      "source": "Windows 图形兼容配置可为页笺单独选择节能显卡，供静置后首次操作有停顿的双显卡电脑使用。浏览器缓存换目录后也会沿用这项选择。",
+      "hash": "05322a3d7ec4713a9ed4dab315741679f7ae26b7ee5bae201a2199746b9ed4e7",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.8.title": {
+      "source": "减少切回阅读窗口时的停顿",
+      "hash": "7365664e4b58d971edee0d3d2942843098b4c6df00307ee5cb2e22fd3b170930",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.8.change.0": {
+      "source": "工具栏复用浏览器已计算的控件宽度。切换焦点时跳过重复测量，窗口宽度、界面缩放或按钮尺寸改变时再调整工具栏。",
+      "hash": "b5aac57d5199c3e4b193513ecbf0b99ae8823c59bca75cca0e8cdb20c31fbf5d",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.7.title": {
+      "source": "搜索时保留首尾空格",
+      "hash": "5fd3c56924f084dff914ee9be669cf3ca76282b7e977b8e48c545ebe6ebd2fcf",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.7.change.0": {
+      "source": "搜索 PDF 正文、批注框和链接说明时，首尾空格按输入数量参与匹配。高亮和替换也包含这些空格，短语仍可跨行查找。",
+      "hash": "be1654993daf76e896e79161ab1943384e6b044602ee6743575d2e609ff0e27c",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.6.title": {
+      "source": "修复切换 PDF 和 OCR 局部失败处理",
+      "hash": "cd151d72f9d29dec5933d9b6567bd4622ddc89d5f7e9a77da7e6df10ef5e20ac",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.6.change.0": {
+      "source": "长文档滚动后切换标签或打开其他 PDF 时，及时清除已回收页面的链接悬停状态。",
+      "hash": "7c15b26310723bf7c64031193641c486eedbce6255628b1585533ef1a12df9be",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.6.change.1": {
+      "source": "修复相邻重复文字的 OCR 校验误报。单页处理失败时保留原页，继续处理其余页面，逐页报告显示失败页码、阶段和原因。",
+      "hash": "19fac80433c6411b42bb03da207427379cc1715603f309e4a62f0d710fe2f128",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.5.title": {
+      "source": "让高性能显卡偏好跟随页笺浏览器",
+      "hash": "86fe930c583dbdb5ef9745533f739c0b74e2a32060fdfa28476035abf3b72400",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.5.change.0": {
+      "source": "Windows 版每次启动时为自带浏览器的实际路径设置高性能显卡偏好，缓存目录变更后也能继续优先使用独显。",
+      "hash": "0202053cca4efdc4e5ce3989ef96094130e9874435608a0019d72929d50bf0c9",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.4.title": {
+      "source": "修复打开页笺约两分钟后画面卡住",
+      "hash": "e3e0bbd603990063b701134edc000e0b7937223621542209d03f6cc34293ef46",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.4.change.0": {
+      "source": "Windows 版按窗口需要启动图形进程，避开浏览器打开约两分钟后占用图形主线程的显卡统计查询。",
+      "hash": "c96aefe0506cf96e91dcbeb790ee648cd7f49b5dd7ac54017147ec93afd0dbaf",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.3.title": {
+      "source": "减少缩放时的全页样式重算",
+      "hash": "789df867ecd9af0188c352c1755d6e27a5f390a35c796acceb6dae447a300492",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.3.change.0": {
+      "source": "缩放开始和结束时，只更新空白页的页码、状态和覆盖层，避免为屏幕上的数千个无关元素重新计算样式。",
+      "hash": "9ad7a2db56a8290affc9b9c36877fd820856ee1f5cdbeef0d865c7b9f5834d01",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.3.change.1": {
+      "source": "Windows 前台输入持续等待画面更新时，短时记录 Chromium 各阶段的出帧情况，供定位数秒停顿。",
+      "hash": "ce8f375909b90a5370c5fa6b9455741e79eeddcbb8c3362d026003e6218e91d2",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.2.title": {
+      "source": "缩短批注文档首次缩放的停顿",
+      "hash": "03c6920b4fb564d268b5a6af04f806a0a57593cb848ce6084f03faafd9fd2566",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.2.change.0": {
+      "source": "缩放到横向滚动条刚好出现或消失时，继续同一次缩放，避免反复结算缩放、重新排版批注与页面。",
+      "hash": "c67bf9c6d48cfa4108ef5510d0568e8b3a0f35c377985c1d79426b92a86f35c1",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.2.change.1": {
+      "source": "Windows 窗口呈现兼容模式使用工作线程栅格化图块，保留显卡合成，减少首次缩放带批注文档时的长帧。",
+      "hash": "f2d8357df9e5bfdc6c09abf4257320aed3e374946b30c378fc98dc61510915b7",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.1.title": {
+      "source": "长文档缩放与批注卡片自适应",
+      "hash": "0ae198d3e0d3497512b0f63db123ff7dac271d8e42f47943c29f9666b3cb9019",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.1.change.0": {
+      "source": "长文档按可见行加载页面显示层，减少连续缩放时的样式计算和布局开销，保留页内定位、选区和已解码的画面。",
+      "hash": "49137180fec23c5911c0f0a69f2df0918e445e698420ae0793260282c6b4e578",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.1.change.1": {
+      "source": "修复在长文档靠后页码、非整数缩放比例下双击批注框边框或边角时，自适应尺寸测量可能失败的问题。",
+      "hash": "50c657a4f5182d28b78e7168db36afc2914e812e01014606bf94da1e04ba11a4",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.0.title": {
+      "source": "互联 · 实验性个人笔记同步",
+      "hash": "c1c5d78a9c7c4aeff98d74ef2edbb38f570efffe7747dc2504c83d77130ffc98",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.1.0.change.0": {
+      "source": "在设置的「实验性功能」中连接个人树莓派。右击 PDF 标签可设置远端笔记路径，在工具栏查看 Git 提交树，手动获取、拉取或推送。",
+      "hash": "680925c94eb1b98b5d56e32b5d22df4a126412217c2855c6defcbdfe66d5de3a",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.0.change.1": {
+      "source": "支持打开时自动拉取、关闭时后台推送。收到变更会显示来源设备和变更摘要。批注、图片、AI 版本和已完成的译本随笔记同步。",
+      "hash": "0a7ca8334a5b36b1e8c068b8df0ce5249303a2fc59f1d1a2fd125a7298f93216",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.0.change.2": {
+      "source": "同一处内容发生冲突时，可在右上角逐项比较、定位并选择保留的版本。处理进度随笔记保留，其他标签仍可编辑。",
+      "hash": "8831d8bbe2db225d8ac046109b25d1c0e0dfcf43fff7c41a84ff7c8ffee705bb",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.1.0.change.3": {
+      "source": "批注框恢复五个拉伸位置。左边框、左上角和左下角取消拉伸，左侧拖动条用于移动批注框。",
+      "hash": "82e0c9ddcbc25f4c0789ba092098439c696a09ac6ec68b0c344b8d2edab23edd",
+      "context": "web/version-history.js / change"
+    },
+    "release.1.0.0.title": {
+      "source": "互联 · Linux x86-64 桌面版",
+      "hash": "22488db4583e537aaf07755b6ae54c6e3d81540d46af1fd4b9800f6afb92e647",
+      "context": "web/version-history.js / title"
+    },
+    "release.1.0.0.change.0": {
+      "source": "Linux 便携包自带浏览器与 PDF 引擎，支持本地阅读、批注和 Agent 接入。Linux 版暂不包含 OCR。",
+      "hash": "b53554432eaa940a9ee496b08b77f97f8e2f90d57640959adf5c35e92cae3310",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.14.title": {
+      "source": "固定区域批注缩放时的调节手柄大小",
+      "hash": "af5d403ebcfdcb1e3915e6efbbfec93af9b9c59b74ced40a00649295b4be095b",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.14.change.0": {
+      "source": "选中区域批注后，滚轮缩放和视图跳转动画中的八个调节手柄保持 12 像素，拖动命中范围随画面同步。",
+      "hash": "63d09821b318d1b86d8e18310a384802150cb5cdf89d3f5342be96620c0e88d3",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.13.title": {
+      "source": "修复 Ctrl 缩放与普通滚轮切换时跳页",
+      "hash": "4ccc441a032cd1a9b0e640e5ea2d5f95d30fc512f42623e843e86d4083e69ceb",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.13.change.0": {
+      "source": "在长文档中用 Ctrl 加滚轮缩放时，滚动条逐帧跟随指针下的页面。松开 Ctrl 接着滚动或在右键拖动中缩放，都从当前画面继续。",
+      "hash": "89aa5b460713d3e2953c94b9f4813f6ac6ec3d44e7d3a394d04889d48629c920",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.12.title": {
+      "source": "修复跨行断词的搜索计数",
+      "hash": "e40f1863a3edb94b8ba6689fa3f4bab84ae6ed2c84f60ea5fe30614990818bfa",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.12.change.0": {
+      "source": "搜索 PDF 原文时，一个句子跨行或在行末断词，结果列表只计一处，选中后同时高亮各行。同一句在另一处出现时仍单独列出。",
+      "hash": "6d2b3fc3b2127d29c20e856045da1b6d2685d60566c1ec690317a04ecd7fdaf3",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.11.title": {
+      "source": "统一纯净多页视图的页角页码",
+      "hash": "18d76d3ada0d694bba5d45ce1bae20d3a9b95f6ebe3cfef9563e8e069dca4454",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.11.change.0": {
+      "source": "鼠标悬停在纸面上时，右上角页码使用统一的字号和边距。三列时略微放大，十六列放大阅读时也保持同样大小。",
+      "hash": "bb8ea65546cfa847e707fe9b2598a25eea79f087fe5121303ec6afae37ccbff7",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.10.title": {
+      "source": "旋转圆盘文字随视图转动",
+      "hash": "2b30383a3bf8f72d47cbd83a4a1a9c5e1fcfe304f8929950ca8feb70d6422a6b",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.10.change.0": {
+      "source": "拖动圆盘或点选方向时，中央的「回転」和视图同步转动。点击重置后，文字也回到正向。",
+      "hash": "43ce4a5ad46ea3991970b6998dc44e91a63d7db56ad3f31566246659ef0e6a07",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.9.title": {
+      "source": "Windows 显示兼容模式",
+      "hash": "71332aa38cbb3301134646ac4201ab3eb2b5727e473105cec3036ba4b7972736",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.9.change.0": {
+      "source": "在关闭 DirectComposition 后仍偶发数秒画面停顿的电脑上，可启用 Chromium 软件合成。启动日志记录实际选用的显示模式。",
+      "hash": "6aa9e12a287d2f55b3c8bcd6bc289010e2d58731eac359590de5ed995d2dfe1b",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.8.title": {
+      "source": "跨框选字、吸附开关和多页缩放",
+      "hash": "bfe1fc9fb8728ba72c3b134e053aaa9ee5412f9bcd0e1a9e0df3ae33352afa48",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.8.change.0": {
+      "source": "从弹窗内拖到外部再松开会保留弹窗。批注编辑框支持在框外结束选字，格式按钮作用于完整选区。",
+      "hash": "3320d4e251a072108d354fdd30192a2d53924877708d7c3d23b5e35e3651e478",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.8.change.1": {
+      "source": "工具栏磁铁或双击 A 可以切换对齐吸附，重启后记住选择。",
+      "hash": "559469197159fc71ed45b48ea6515120989fb114ca3899363bdadd141d91426d",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.8.change.2": {
+      "source": "纯净多页视图按每行页数调整缩放范围，可按文档启用页面紧邻显示。选取 PDF 文字时暂时隐藏高亮范围拖拽柄。",
+      "hash": "ce6629a61d423268f5df3510c06529e0d556e73e90311c3d9682562049e9f3a9",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.7.title": {
+      "source": "旋转阅读视图",
+      "hash": "c068d29735c47336b215138fe2cd94aa1d2334944d9a6a0048eb63536cee5dc4",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.7.change.0": {
+      "source": "在视图菜单中拖动「回転」圆盘，或点击方向，即可将整张画布旋转到四个直角方向。右下角可重置。",
+      "hash": "6703b822fff67433514ecf9281a8adb725563fa5f83fed189b26aebfedc9d4cf",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.7.change.1": {
+      "source": "每个打开的标签页独立保留方向。原文、译文与批注一起旋转，目录与鸟瞰图保持直立；鼠标侧键可回到之前的阅读方向。",
+      "hash": "15434850f7cf46863bf9d8a6be2b85ffd57cc0a19abc4ffe337c2d2a46d2e62f",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.6.title": {
+      "source": "修复批注编辑区双击展开",
+      "hash": "1bce198b6027aeb3acc337bca0456091754e4cdc497271f7f398c98b1b6d7bdd",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.6.change.0": {
+      "source": "双击文字框右下角时，即使鼠标有轻微移动也能展开。宽、高分别向 800 × 480 屏幕像素展开，已经更大的尺寸保留。",
+      "hash": "3250b1bb7be691de6c6db17163c02c8a3b6847382d7a2aeb8b4fd6cbfaf7447d",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.6.change.1": {
+      "source": "从批注里的流程图进入编辑时，文字框会显示源码开头的输入光标。",
+      "hash": "bd3936810c4056ac60275cf5ef25449c70290a32c9b29f2ca69d73449ccdecbd",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.5.title": {
+      "source": "缩短鼠标侧键连续跳转的停留时间",
+      "hash": "fcec06fdc687f6cf1fa3de996be8a4a0a336172bef2f2d16871fc0b62913b5d6",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.5.change.0": {
+      "source": "按住鼠标 4 或 5 时，每次回溯或前进的动画为 0.3 秒，到达后停留 0.5 秒再继续。",
+      "hash": "74473e9ddf4b33bf1172bfa5de930df84eba59e7f7c3953a0a37cb1752bb8779",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.4.title": {
+      "source": "批注多光标编辑与拉伸吸附",
+      "hash": "5c8f658de66751f111e3c295234e572b0b0aa28c0a99031656314a32ea4692ff",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.4.change.0": {
+      "source": "双击批注正文或表格可从点击的位置编辑。双击流程图进入源码开头，双击编辑区右下角可临时展开至 800 × 480 屏幕像素。",
+      "hash": "0150db2eed7a900a175c1b3b40f251988793a03b5e16e3235ebd868a1ac678e6",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.4.change.1": {
+      "source": "编辑时按 Alt 单击可增减光标，支持中文输入、分行粘贴和一次撤销。表格内 Ctrl+A 选择各光标所在单元格的内容。",
+      "hash": "8e3aabca8ba08f936bdcfa6cd5a2bc3bdc43ebfe4b52275a33da98ee89aab51d",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.4.change.2": {
+      "source": "空行退格先去掉列表标记，再逐级减少缩进，最后与上一行合并。",
+      "hash": "6da6bbe6c3388512389250cb4fa078543eec6959c096885776d41bf8a33b226f",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.4.change.3": {
+      "source": "拉伸批注框、链接、图片和区域时按住 A，可对齐邻近边缘或留出 1 像素间距。图片角点保持原比例，松开 A 即恢复自由拉伸。",
+      "hash": "44fc6353f0167e07c0f6aaac01eab14893504692d5d0b628c4c50983d63d35a6",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.3.title": {
+      "source": "查看原图时透出阅读页面",
+      "hash": "db52eb969e6471b96c546166a6042ee251c8af63b4fe18ce2aeca910da1b4ac0",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.3.change.0": {
+      "source": "查看原图时，图片以外的区域覆盖一层 30% 不透明的白色遮罩，仍可看清后方页面。图片自身的透明部分显示为白底。",
+      "hash": "386f4f97ed854f7588b5820fe934caad31733af4cb517e5f0ac1dab383e23c4c",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.2.title": {
+      "source": "调整批注编辑框的格式按钮顺序",
+      "hash": "5e2a63042ac0593cbaf9adfa16a148f3a412585b6f5a9a947d673c1b08d11bba",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.2.change.0": {
+      "source": "批注文字编辑框中的段落格式按钮从左到右依次为 H2、H3、正文。",
+      "hash": "a0261ba11ed5213a2cf4e634ae02c9eae9612408d8aa6c1bb4429a610b0c42b0",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.1.title": {
+      "source": "搜索并替换批注正文和链接说明",
+      "hash": "49e85ceb0acccc2447deaf50d0c647f1d66e58f3e33ff01864a70faf6839c94c",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.1.change.0": {
+      "source": "Ctrl+H 打开替换。取消勾选「PDF 原文」并选择批注框或链接后，可以查找下一处、逐处替换或全部替换。链接只搜索手写说明。",
+      "hash": "f6e1747915c19451f8d18f0e95752b38bbf27973f9f3fd12555114808aa40a4b",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.1.change.1": {
+      "source": "替换遵循本次页码、大小写和全词条件，可留空删除匹配文字。全部替换扫描符合条件的所有批注，一次撤销即可恢复整批文字和 AI 归属。跨段落或单元格的匹配会显示跳过数量。",
+      "hash": "89bf68e76afccdd5910c0e59140d04fadf85d4e961dfa4591a8fba89fa78d0c2",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.1.change.2": {
+      "source": "Windows 便携版支持用 F3 和 Shift+F3 跳到下一处和上一处命中。",
+      "hash": "9869cfd72c8fcfcf4f6468808ee80a476cfa436ec627888334105a989e839520",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.0.title": {
+      "source": "批注两端切换与阅读快捷键",
+      "hash": "da2fbb29e411e08fca5d38c508fff6738791dbd381a1f89a279b6fa9d5b240ff",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.10.0.change.0": {
+      "source": "跳页、目录、搜索和鼠标侧键回溯的视图动画缩短到 0.3 秒。鼠标工具的下拉菜单可以分别设置选中文字时自动弹窗、选中已有标记时隐藏小窗。",
+      "hash": "834571dc04a2a688196dfb7fb29d24d46c4b510389078d90865b061edb35eb2a",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.0.change.1": {
+      "source": "点选批注框或链接时可以沿置顶的连接线辨认绑定的原文。连按两次 C 在绑定两端之间跳转，Ctrl 加上、下方向键按正文顺序浏览文字高亮或对应的控件。",
+      "hash": "d0971220e0d409c5fbc632e5692dc4561b6ed7fe6b99c5a655331b23e6572c14",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.10.0.change.2": {
+      "source": "工具栏「…」中的使用帮助补全了多选、吸附、尺寸自适应、临时翻译和鼠标侧键等手势，并用键帽角标区分连按和按住。",
+      "hash": "5d065bf96f4c9aa94ef053f6da8c210ef2552d3d0ca1ffa3e12d5aba79eb3555",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.36.title": {
+      "source": "纯净浏览可按每行 1 至 16 页排列",
+      "hash": "f38551b2e7e18261f22c8620bfc1ff5979253fef2a39840338432f8095971dd9",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.36.change.0": {
+      "source": "在显示选项中开启纯净浏览，可逐份 PDF 选择每行 1 至 16 页。整行自动适宽，鸟瞰图跟随列数，缩放和跳页继续可用。",
+      "hash": "4453a7bf8b68090f6989ca7505d4914732db0d57633357e0dc4c75d19c661df3",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.36.change.1": {
+      "source": "退出纯净浏览会恢复批注视图的布局和缩放，再次打开该 PDF 会记住选定的列数。",
+      "hash": "d5227fa33dabba019d3d1f25c5e5add62070dd18228352884e1ad84ebdd0704f",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.35.title": {
+      "source": "多选对齐、垂直分布与拖动吸附",
+      "hash": "46e1395b6cc2652ff952d6df9ebbd529943a47b2dd510d6ba83c1dd88a6b9736",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.35.change.0": {
+      "source": "在批注区多选控件后，可用阅读视窗右上角的小工具栏对齐边缘、水平居中，或按 1 像素净间距、顶边等距离垂直分布。每次排列可以一步撤销。",
+      "hash": "36cd2ec44e7f22753f59073fe9cbbbcd0d5affabcdecfacd5eec3e2d01df0106",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.35.change.1": {
+      "source": "拖动单个控件或多选框时，按住 A 可吸附到附近控件的边缘或留出 1 像素间距。辅助线提示吸附位置，松开 A 即可继续自由拖动。",
+      "hash": "b6aa1acd18991cf37fef025606429b39a732eed36aec48e28e63cdcc6dcf3f2f",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.34.title": {
+      "source": "多选控件超出视口后仍可用方向键移动",
+      "hash": "275357f7898cfcd5afa3829a6d5bf420d703bc3cb867606ca7c0af6a4c8d70af",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.34.change.0": {
+      "source": "部分选中的控件超出窗口上、下、左或右边缘时，可以沿该方向继续微调整组，也可以反向移回。长按方向键会保持控件间距，直到碰到批注栏边界。",
+      "hash": "0589b978f92b9a1fc7a8e361f650473d3bba5be700d2deb0b8baf49266fad4dc",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.34.change.1": {
+      "source": "选中的图片跨页后再换方向微调，会以新页为基准移动，保持在组内的相对位置。",
+      "hash": "0649d07347834c271e417e4e70ccb7e28b1ff4ff05c45611bd9bce4acfb62313",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.33.title": {
+      "source": "链接与批注框共用拖动边界",
+      "hash": "93213b17dd660a8b35e11e9fe722a7a747a61324a9ba92458a89f484979b65f7",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.33.change.0": {
+      "source": "页面链接和对象链接与批注框保留相同的左右留白。拖出批注栏后仍可沿另一方向移动，在栏外松手会保留最后的位置。",
+      "hash": "f06ed4c5d6aa779fb07ae4dbd583e942f8e736f7c6c4e45fe11766778e9cff40",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.33.change.1": {
+      "source": "双页中拖过正文时，链接留在原侧，进入另一侧批注栏才换侧。旧的贴边链接在打开时自动显示留白。",
+      "hash": "b97173d8f42c65b33418061250a591be768a9addc0a2f4718684cbdd76129cc5",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.32.title": {
+      "source": "编辑中定位原文与图片原图查看",
+      "hash": "82ea9b359d0964c073bf45acababd0d0ca2b785a29f13a1e52dd5f3c6f395e35",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.32.change.0": {
+      "source": "编辑框里点击定位原文可以保留正在编辑的文字、选区和临时尺寸。调整文字框时可以同时滚动或按住右键拖动页面。",
+      "hash": "d9dfe8aff080b009e4da068b53429ab63fcbd75ff56a534d674cc668e9dd4dfc",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.32.change.1": {
+      "source": "编辑区滚到边缘后，滚轮交给正文，连续滚动按实际输入距离移动。",
+      "hash": "85a35d63dedc3233cb7dafd096e0ec77d1216c5368b3b169403a930b0ab0e56d",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.32.change.2": {
+      "source": "右击 PDF 或批注页上的图片，选择查看原图，可以滚轮缩放、右键平移，按 Esc 或双击退出。高亮范围两端的蓝色手柄改为空心圆。",
+      "hash": "ed3a5865eb8f59194fb3a78e2f25f221b2458c96ad2bdb62a85a05f0096b245c",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.31.title": {
+      "source": "原文引用浮窗沿用正文的滚轮手感",
+      "hash": "bb25b91d94640da42227151bac69db9d28c9ff77a99fa4f83c683042e5401a47",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.31.change.0": {
+      "source": "鼠标停在批注框展开的原文引用上时，上下滚动沿用正文的平滑滚动。拖选引用文字时，小窗会保留到松开鼠标。",
+      "hash": "a447610be4b5143d24cd592507681206cabfab2c8f737252b8a98424c116aa14",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.30.title": {
+      "source": "贴边拉伸可回拉，编辑区也支持八向拉伸",
+      "hash": "cc8cf63e40333ebcbcd5702703588b9273fadd788eff2591a79c3cdc664ffbed",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.30.change.0": {
+      "source": "边界拉伸后反向拖动，对边会立即收回已经伸出的距离。收完后，继续回拉即可移开贴边的手柄。",
+      "hash": "31a4da6a215fbe3d2d9310f3ce59ced12a11612ec3990b456d5b01aa3e6a9014",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.30.change.1": {
+      "source": "批注文字编辑框的文本区支持拖动四边和四角。临时尺寸和位置随编辑框关闭而清除，重新打开时再次对齐阅读卡片。",
+      "hash": "17a692dbf2997797e76c00e25c0681495ae656482654da00ae5f811ecdf66b8d",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.29.title": {
+      "source": "贴边后继续拉伸控件",
+      "hash": "b52bee36327635b995888a9d35f7b6e9b7a9a5e177f61e5faab35676e0c17e1a",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.29.change.0": {
+      "source": "拖动边或角时，超过批注区边界 200 像素后，贴边的一侧固定，对侧继续伸展。鼠标抵住物理屏幕后继续向外移动会立即生效。",
+      "hash": "a061cbffd0c112eb5e7e0911f38e2be44222c23d67ee4ae89dd62d77f4496d53",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.29.change.1": {
+      "source": "批注框、链接、图片和区域框支持四条边和四个角。批注框左侧的移动把手仍可拖动。",
+      "hash": "e5f04cefd7992b9390f9be34528f45237cdb88944270af1d56f1c866bcf89d1a",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.28.title": {
+      "source": "多选控件贴边时整组停止",
+      "hash": "de75cf4524effce5d2d5db8a6939a5c42c6537ecfe1c88fbba187caf165185f6",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.28.change.0": {
+      "source": "方向键以多选包络框微调位置。任一控件先碰到可见画布或批注页边界，整组就一起停下，保持原有间距。反向按键可立即移回。",
+      "hash": "afc0854d2ef47b7495488ffb2ea94026f80107a18e1e67877d6db0d935a3d76c",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.27.title": {
+      "source": "链接说明按内容适应高度",
+      "hash": "ba55c7952b38688b684e52fd487a9dcbcfc5541d00953b96ae4dcc2c95e18d94",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.27.change.0": {
+      "source": "页码链接和对象链接在保存说明时按当前宽度计算实际行数，增删文字会调整高度。底部与双击边框适应高度一样预留 1 个布局像素。",
+      "hash": "f1e1dc3744af4d4b2cdbc9d4357d1ee10fbb6433738cdf288dc605a5724a2b34",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.27.change.1": {
+      "source": "手动多留的空白在编辑后保留。AI 自动排版和 BookxNote 导入的批注也使用相同的高度余量。",
+      "hash": "adeb41e351540bb4898574c8ea7c7b8dfba5eb8942625355692c7c3da114e589",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.26.title": {
+      "source": "批注正文原位编辑",
+      "hash": "914c227439df145aef45460578192a209c20182f7696f8b126aeee92bf5eb8f0",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.26.change.0": {
+      "source": "双击批注框，编辑区在原正文的位置打开，保留宽高、换行和滚动位置。",
+      "hash": "130a5a5cecf440cd83d103a3562e2db7a160b174bfdcb1ca6f20ddd2e0b63ef9",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.26.change.1": {
+      "source": "可拖动标题栏或左边缘移动编辑小窗。关闭后，原批注仍在原处，再次编辑时重新对齐。",
+      "hash": "d5d91d6386414b6632865a458ab87a57089976a4b4049449bd364027fb1d5b7b",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.25.title": {
+      "source": "跨行高亮的选框与范围调节",
+      "hash": "64866f2adf22ed199f70be0a0f0691f6421d3ab710ee7d4fa4225ea258522821",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.25.change.0": {
+      "source": "选中跨行高亮时，相交的行框合成一圈圆角外轮廓，彼此分开的文字仍各自描边。",
+      "hash": "de028e8a0708f8c30e8638d19d45641ab7aa6ecfbc3cc3acd22727926796298b",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.25.change.1": {
+      "source": "修复竖排页边文字穿插在正文行间时，已有高亮缺少左右调节柄的问题。拖动任一端保持另一端的位置，引用只包含选中的正文。",
+      "hash": "5dc9e9214c9e1d9e2eaf14854e2eb2cba7e689f8949bbc0c9384f9fdd96c7a65",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.24.title": {
+      "source": "缩小波浪下划线",
+      "hash": "f2f1383884d747584bf74b23a55fef6a4b074fa6456558feef076fbc718f3dc9",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.24.change.0": {
+      "source": "正文批注的波浪线波长、波高和笔画粗细均缩至原来的 66%。已有波浪线批注也会按新比例显示。",
+      "hash": "ffa02ddcb9a1249a45179017a2148463fcf888b0bb25b3fc50f266c21a190307",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.23.title": {
+      "source": "调密虚线下划线",
+      "hash": "c4ebff546f577cc0f86fd79f2632ca72e5983c9754e14113c7e6e912bbc94aea",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.23.change.0": {
+      "source": "虚线下划线采用 @153 两倍的密度，线段和间隙等长。调整高亮范围时保持间距，只在末端裁切。已有虚线批注自动采用新样式。",
+      "hash": "bece0c14fe0cb97491b9a5f20431a19bf6373489a91279ce9d82c9c458590a05",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.23.change.1": {
+      "source": "样式按钮用六个圆点表示点状下划线，用两段长划表示虚线。",
+      "hash": "d62ad1423289c4ff14d270d63a82c80edbb08ec8d3c22a707242fc6ae564e93e",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.22.title": {
+      "source": "虚线下划线与完整的起笔圆点",
+      "hash": "92ade9cd1bd2f9735531841bb23330c52309e43cc0b9572857d0a7f6f5fe5b03",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.22.change.0": {
+      "source": "文字高亮新增「虚线」，线段与间隔等长。点状下划线的起笔现为完整圆点，已有批注也会按新方式显示。",
+      "hash": "4e161504d87964d04f9ed4ba3f775d433cc5ec6deeabd43a7d6c2d6ba8f80202",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.21.title": {
+      "source": "图片批注可重新链接与断开",
+      "hash": "795272504fbbff9cf9e284cb2dc7450ff9e4d4c5a9c4cc255de0a39a439dcb85",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.21.change.0": {
+      "source": "选中或右击正文页、批注页上的图片，可以重新链接到批注框或链接控件。断开后图片和原来的批注框或链接控件都保留在原位，支持撤销与重做。",
+      "hash": "cc71c9775108e790209aeb6d7f6058b03f5e6f199b3932cc71b27e9c1258e3f4",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.20.title": {
+      "source": "跨页正文与批注文字按阅读倍率绘制",
+      "hash": "409d8fb38f137b4693d3024f8adaf3fbdd4c51e27df42204c2e58a27f4025767",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.20.change.0": {
+      "source": "修复停在两页交界时一页文字发糊或呈锯齿、滚走再回来才恢复的问题。PDF 和批注控件分别绘制，批注框与链接保持原有排版。",
+      "hash": "f6c62ce0f1f3b6f2da810a62f44974276b94b37391587fecb63ae611a8533047",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.19.title": {
+      "source": "跨页阅读时的文字清晰度",
+      "hash": "7b9c8abe3a70b4fc6830106e788fa11deddb9389628da1b3150041eefeceb2e6",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.19.change.0": {
+      "source": "停在两页交界处时，按屏幕分辨率绘制的文字保留原生像素。缩放或切换标签后，已经就绪的清晰图块会优先显示。",
+      "hash": "d4fbf227b3ece85dfd1ed909a7b2c6c135ce656b540143cf8aae4764e1afd04c",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.18.title": {
+      "source": "关窗后立即重开即可更新",
+      "hash": "489fa4b357e600b4858aed429768db6d5fbf3e9b788f3a06e9bd6753b93703d6",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.18.change.0": {
+      "source": "旧窗口还在收尾时重新打开页笺，会在同一次启动中启用已排队的新版。从资源管理器双击的 PDF 也会交给新窗口。",
+      "hash": "740f9ea6e417f03771f8e79cceac80ea255aa22652995d0b4a1c81e2d2fbaabd",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.17.title": {
+      "source": "匿名模式可隐藏窗口和标签上的 PDF 名称",
+      "hash": "39a36e69be6601d48e615198e5f9e47343f57d4b8ca24b72bfb925527971fd22",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.17.change.0": {
+      "source": "在设置的通用页开启匿名模式后，窗口标题只显示应用名，所有 PDF 标签的名称留空。这个选择对所有文档生效，重启后仍会保留。",
+      "hash": "34dd94baed9a1effeae0707878b6c0a8263d19670c970d5811cc86ed035633bb",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.16.title": {
+      "source": "拉伸控件和调整高亮范围时可同时移动视图",
+      "hash": "3a08f21d1a44bb5b5569516a4548a6b83741ac9a623b35ffdb39fa61dc913863",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.16.change.0": {
+      "source": "按住批注框、链接、图片或区域批注的拉伸手柄时，可以滚动、按住右键平移，或用 Ctrl 加滚轮缩放。松开左键后，一次撤销即可恢复原尺寸。",
+      "hash": "b4f736ecccf1eb0e92c0a6dc236945a2fc170626bb40f3ad48c663c72ebb87e0",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.16.change.1": {
+      "source": "调整文字高亮的起点或终点时也能移动视图，另一端留在原来的字符上。",
+      "hash": "3f0d9a2e3453a3b6642aa29fb2e838d8ce2232d8057a06949afe33bc9a919364",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.15.title": {
+      "source": "放大查看时更平滑的手绘笔迹",
+      "hash": "d0386c67bb47c3616cb7bf6a8a32e0a77313b75c7e40444e9b5e52067eefd372",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.15.change.0": {
+      "source": "自由画笔会沿慢画斜线和弧线的走势选取贝塞尔控制点。低倍绘制后放大查看、保存重开时，笔迹仍按同一条矢量曲线显示。Shift 直线保留点击确定的折点。",
+      "hash": "1dfc2c7c410441a259850f1fcde3aab7d9c8b1f3f3af186fb2db03a6e24c8a63",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.14.title": {
+      "source": "编辑后批注框的高度余量",
+      "hash": "5917f13a33cf8a567de847dc62bed9a93f9b36a1c0ee05f1618c852c3c2ebda6",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.14.change.0": {
+      "source": "关闭文字编辑器时，批注框按内容增高或缩短，并与双击边框自适应一样，在底部预留 1 个布局像素。重复编辑不会累加余量。",
+      "hash": "ba143a2591b31a60fc9f5b80857e9ed80f939e603026d4949abf504f9be9c15a",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.13.title": {
+      "source": "跨屏界面缩放与固定目录",
+      "hash": "3a8a513b9b20aa449126b02fdd0ab0ea4a4954e777ae7edc9e63e00c2650cbc1",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.13.change.0": {
+      "source": "在 Windows 100% 与 150% 屏幕间移动窗口时，目录、鸟瞰图和最近打开列表跟随工具栏缩放，翻译小窗对齐工具栏按钮。PDF 和批注继续使用原来的纸面尺寸。",
+      "hash": "5a7bdc063f4b1f2ea7997b71adc136ea4c21daed2e4f0a07befb1cd5901139aa",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.13.change.1": {
+      "source": "关闭已固定的目录后，切换 PDF 标签、切回原标签或经过「最近打开」页，目录都会保持关闭。再次点击目录按钮会按原来的固定方式打开。",
+      "hash": "1870b18cdee012a8581f447b14dcba0e3ce6f62cf34fa41c6323c18df2238baf",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.12.title": {
+      "source": "原文引用悬窗与双击标签保存",
+      "hash": "ccba43010858b4b8aba318d0bc267838cbc8a48dfbc2974eff824a4b2b5d338b",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.12.change.0": {
+      "source": "鼠标移出批注框的原文引用悬窗后，在边缘 32 像素内停留时，悬窗会保留 1.2 秒。移回即可继续阅读，移远立即收起。按住鼠标拖选引文期间保持展开。",
+      "hash": "12cd92b348ceaaf5f6110d0583a4c4fca291005bfacf705369dcb51b3c0d6ac8",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.12.change.1": {
+      "source": "双击 PDF 标签名称即可保存该文档的批注，与 Ctrl+S 共用保存及冲突处理流程。",
+      "hash": "3ac33e10cb56101291adf240ab3e878cbac6f1496d5035a3aafeb637356f4f2b",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.11.title": {
+      "source": "减小 AI 翻译副本",
+      "hash": "30685ed830b1bd8adb5dee2b7e1307b28f4e0adf947db7c6401f835055e06388",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.11.change.0": {
+      "source": "新译本按页绘制译文，全书共用字体。翻译小窗里的「压缩此译本」也能缩小已经生成的译本、回收数据库空间，无需重新翻译。导出旧译本时同样会优化副本大小。",
+      "hash": "9280054fe66dc6a0f16aadc92ad7d55285b643ebb61f459dfb040623cac61ff9",
+      "context": "web/version-history.js / change"
+    },
+    "release.0.9.10.title": {
+      "source": "优先显示当前视图的译文",
+      "hash": "b46ff0ac834fd4650cdb7411161fb94044533a00ccccceb8c317282f56e0adbd",
+      "context": "web/version-history.js / title"
+    },
+    "release.0.9.10.change.0": {
+      "source": "从文档中段打开译本或首次按住 Alt 看译文时，优先加载眼前的页面。原位覆盖、左侧对照和临时查看译文都按当前视口创建页面图层。",
+      "hash": "c0c6a7b03a43366d2a75bed323af7c7bbc37855f3a59d7642327fd09f1ecfc60",
+      "context": "web/version-history.js / change"
     },
     "release.0.9.9.title": {
       "source": "启动时提示程序和语言包更新",
@@ -6181,11 +7586,6 @@
       "hash": "08633eda08b27cfd26141e2ca817de4f33a3ac36d07f190aba043c5c8157255b",
       "context": "web/note-editor/document.js / clean"
     },
-    "markdown.validate.4": {
-      "source": "批注文字",
-      "hash": "6493c3963cfd25cf474534deb01ca25f4ad4afef93ebde8c61568798533111d0",
-      "context": "web/note-editor/markdown.js / validate"
-    },
     "markdown.validate.5": {
       "source": "批注格式内容",
       "hash": "8f54ba727eac60604005e2afdb293d8d06d19d96542efcb94655835ed29ac305",
@@ -6226,6 +7626,11 @@
       "hash": "d5e83d083a0f620f3c46e41bf2545c22107bcba76d271afd9e4a04d09bd7f440",
       "context": "web/index.html / html"
     },
+    "index.html.250": {
+      "source": "松开以添加文件",
+      "hash": "4f980d1113765ae4b91883c08c66829a9a71bd847033cca702b35b23c7be71d0",
+      "context": "web/index.html / html"
+    },
     "index.html.2": {
       "source": "页笺 PDF · 自动化窗口",
       "hash": "eaff36e3b1a4a2045c6cb804ed2afc29b5b922621cb4b7f542434ea99af23550",
@@ -6264,11 +7669,6 @@
     "index.html.9": {
       "source": "最近打开的 PDF",
       "hash": "1790c18a2fd3de971de0a92bca52e853ff34ae4da2e9ec3efec60325bc4851a4",
-      "context": "web/index.html / html"
-    },
-    "index.html.10": {
-      "source": "页笺 PDF",
-      "hash": "27cfc8c401e42bade8c8b76ec95eaa67210b8ef156cb97b0372672452c2c1e45",
       "context": "web/index.html / html"
     },
     "index.html.11": {
@@ -6431,9 +7831,19 @@
       "hash": "9476c3299e10e09bda1d8e5e2c5c908d3256ff862e48652177a12873b38a8b0d",
       "context": "web/index.html / html"
     },
-    "index.html.41": {
-      "source": "选中文字时自动弹出批注小窗",
-      "hash": "0de3680225ebf29dc928b0b07d3846323504cd8cfba1de6cb35cb43ecfeade61",
+    "cursor.options": {
+      "source": "鼠标选项",
+      "hash": "88609a8ec7dcd3a003fa171a8dad475da8cc2397873489fc600dce187231521b",
+      "context": "web/index.html / html"
+    },
+    "index.html.251": {
+      "source": "对齐吸附",
+      "hash": "f51fc519fe8133e910cbd231369bca6ba51598ee26705b7d508a16b1ab3faddb",
+      "context": "web/index.html / html"
+    },
+    "index.html.252": {
+      "source": "对齐吸附（双击 A）",
+      "hash": "1318d2ae05170057ae94855d40621dbffc26cf031dd6318c42d475bf75248a87",
       "context": "web/index.html / html"
     },
     "index.html.42": {
@@ -6447,8 +7857,8 @@
       "context": "web/index.html / html"
     },
     "index.html.44": {
-      "source": "画笔 (P) · 按住 Shift 连续点击画折线，松开完成 · 水平／垂直轻微吸附",
-      "hash": "9debf0fbd1aebe9e0835265a89de88c91e92d0df06f10fb59f57d192031d7a1b",
+      "source": "画笔 (B) · 按住 Shift 连续点击画折线，松开完成 · 水平／垂直轻微吸附",
+      "hash": "ea498b8fb7c213c708ed69eac3dbc0dbf234e74c674938e7b68d9bb914b74f43",
       "context": "web/index.html / html"
     },
     "index.html.45": {
@@ -6681,6 +8091,16 @@
       "hash": "df3d58c7d84b85f2037cdd20ffca0f386668645ea53008c11b0c8887182b0356",
       "context": "web/index.html / html"
     },
+    "index.html.253": {
+      "source": "笔记同步与提交树",
+      "hash": "133facff8e2605aa9fc4a523b6922bae50743b79d01ed9e40b840fc5780d8a78",
+      "context": "web/index.html / html"
+    },
+    "index.html.254": {
+      "source": "已连接远端",
+      "hash": "3e5942c4ffcf6a4eb4706dd000a30d42aad89fb3f9342e48f84b1690815ffd66",
+      "context": "web/index.html / html"
+    },
     "index.html.91": {
       "source": "更多工具",
       "hash": "6ba91021aaaf083102f4d41c351b4ced75755799fdcb115b4765971c5208a3bb",
@@ -6706,14 +8126,69 @@
       "hash": "993e186baac1af43e8c1f27f0d4a463a86536a7068ff20e6acd8fc045fdd6679",
       "context": "web/index.html / html"
     },
+    "index.html.41": {
+      "source": "选中文字时自动弹出批注小窗",
+      "hash": "0de3680225ebf29dc928b0b07d3846323504cd8cfba1de6cb35cb43ecfeade61",
+      "context": "web/index.html / html"
+    },
+    "cursor.hideMarkPopup": {
+      "source": "选中高亮批注时不显示批注小窗",
+      "hash": "7907d00edce720ef5754c902822c9c9a39470813514d816f5605a41db91a4e72",
+      "context": "web/index.html / html"
+    },
     "index.html.96": {
       "source": "纯净浏览",
       "hash": "1b16d7d2a42f317c450784f94325f9b09123d6bb3bc375fb72984a5c282e8bb2",
       "context": "web/index.html / html"
     },
+    "index.html.255": {
+      "source": "每行页数",
+      "hash": "637ee8c80fed56d0debb0f38065001434caf9663a0b8f76ac1d407de0b51c349",
+      "context": "web/index.html / html"
+    },
+    "index.html.256": {
+      "source": "跟随单页或双页视图",
+      "hash": "4d26956b059bb53556e1d43051a3be031cc3f6df4e9b7c1d720b4afdf19146ab",
+      "context": "web/index.html / html"
+    },
+    "index.html.257": {
+      "source": "页面紧邻显示",
+      "hash": "20c4983fb05e8cf160590842dd8de45f228300075e08cbd14d5ae7a95af73583",
+      "context": "web/index.html / html"
+    },
     "index.html.97": {
       "source": "显示批注连接线",
       "hash": "8ad01a57c7f0900d6de3509773c24784328b6d6e80c102ff45b9ab47b83bbe0d",
+      "context": "web/index.html / html"
+    },
+    "index.html.258": {
+      "source": "旋转视图",
+      "hash": "810f37be85c552daba899a4dd16ff355da06a57d8e2a5151a4c0de03bf181154",
+      "context": "web/index.html / html"
+    },
+    "index.html.259": {
+      "source": "不旋转",
+      "hash": "1a29624ccf84b900e1468da6fe8446228c79956135806fd3c578282461d21be2",
+      "context": "web/index.html / html"
+    },
+    "index.html.260": {
+      "source": "顺时针90度",
+      "hash": "e1fac986c7a2198a7c81a50bc9f548891c24eec0e614f3892e392985cf3338a6",
+      "context": "web/index.html / html"
+    },
+    "index.html.261": {
+      "source": "180度翻转",
+      "hash": "cfdd07a386bde35c7e4224fccf19736136f0cf4207b254238fa1cca69501e226",
+      "context": "web/index.html / html"
+    },
+    "index.html.262": {
+      "source": "逆时针90度",
+      "hash": "3236890dff172cd956e9fb8b6c5099502b7368862c8cd3f4eaa1826cdbd46d3b",
+      "context": "web/index.html / html"
+    },
+    "index.html.263": {
+      "source": "重置",
+      "hash": "cb5d682bac3d1a2d0012ad9d472f38630b60b4f2849d99b2ae3b4d109a962d87",
       "context": "web/index.html / html"
     },
     "index.html.98": {
@@ -6809,11 +8284,6 @@
     "index.html.116": {
       "source": "立即重试",
       "hash": "77c30e62fbac3631981c6fa4d273a35f9e82446f9f140d18b8c506a87a8f17c7",
-      "context": "web/index.html / html"
-    },
-    "index.html.117": {
-      "source": "译本",
-      "hash": "9a3d92afcc1f91dac4a757f1599dee19c3329b63342a3b363f8e825145ab1905",
       "context": "web/index.html / html"
     },
     "index.html.118": {
@@ -6916,6 +8386,11 @@
       "hash": "fbd16172c980b626e887ece76d000048848711256869c79cbf5abfc403154a63",
       "context": "web/index.html / html"
     },
+    "index.html.264": {
+      "source": "浏览远端笔记",
+      "hash": "2130e4692f4b999c309d3b6e5a5d3a002dc74bb9737074c7807539802d6c78f3",
+      "context": "web/index.html / html"
+    },
     "index.html.140": {
       "source": "搜索文件名或路径…",
       "hash": "ef60ebf348aa643419c093501e298a3d9ab298fbfd7085963b66f5bb5005fe81",
@@ -6979,6 +8454,46 @@
     "index.html.152": {
       "source": "拖动调整宽度，双击恢复默认",
       "hash": "4357f563c23f12d31f86c185a1a7ce18c8760eab4778f7c0fc3a89ec1464c9f7",
+      "context": "web/index.html / html"
+    },
+    "index.html.265": {
+      "source": "多选对齐与分布",
+      "hash": "8503a85970c570105cb9d84db4a65c8cb13d7f339dea54c5270b2a51f6ba8690",
+      "context": "web/index.html / html"
+    },
+    "index.html.266": {
+      "source": "左对齐",
+      "hash": "2bd74486069f0a3e2761d985183487342d040181b64432b07f7d08b12e5d02f8",
+      "context": "web/index.html / html"
+    },
+    "index.html.267": {
+      "source": "右对齐",
+      "hash": "331c711e0660cc4881b5d26c0de6acce56a80a8343e66d0151387852b41505fb",
+      "context": "web/index.html / html"
+    },
+    "index.html.268": {
+      "source": "水平居中对齐",
+      "hash": "885e6d1908cb73fb07b01bd56975488624a18e9f43c81db112829b599253b144",
+      "context": "web/index.html / html"
+    },
+    "index.html.269": {
+      "source": "上对齐",
+      "hash": "505fe02ba7f0e86420e2f6596318d9623c712787df390b5112f800d4048e6ca7",
+      "context": "web/index.html / html"
+    },
+    "index.html.270": {
+      "source": "下对齐",
+      "hash": "1cd0ce7addaae9197af5b991d229c64d361587850a4feb797744f6631027a8ac",
+      "context": "web/index.html / html"
+    },
+    "index.html.271": {
+      "source": "垂直分布，间距 1 像素",
+      "hash": "06f6fa0b57994fad3f41a448a23cd4918bd9aa434adad21e8818380e63b356e5",
+      "context": "web/index.html / html"
+    },
+    "index.html.272": {
+      "source": "按顶边坐标垂直等距分布",
+      "hash": "e6bec0eeb7754cbc827086b613a5a0e61b3bcc3e2ce8b7c291ad3d6bd252d34e",
       "context": "web/index.html / html"
     },
     "index.html.153": {
@@ -7156,6 +8671,11 @@
       "hash": "f2ed517c4d649625eb853a7e1603ee93c0ca7461d59d5e9de6e9285bb9fee155",
       "context": "web/index.html / html"
     },
+    "index.html.273": {
+      "source": "实验性功能",
+      "hash": "4c322f4b7d921c0fc50f269d3335f054c9730e9a81f0d5ba2ce22507de21a361",
+      "context": "web/index.html / html"
+    },
     "index.html.221": {
       "source": "界面语言",
       "hash": "3d13868593ae4eeb5881c13f68abea9a1f705df6501203a742c274ad16543de3",
@@ -7164,6 +8684,11 @@
     "index.html.222": {
       "source": "正在加载语言包…",
       "hash": "7e6cb4bda9c6c7d59b24a93992057568db5ed6c96d7411be4052c834eb44a01c",
+      "context": "web/index.html / html"
+    },
+    "index.html.274": {
+      "source": "匿名模式（隐藏窗口标题和标签页中的 PDF 名称）",
+      "hash": "4ac8ce01998f15e7c23a25b628cf2d28951e0abc925dfcb81d3e69fb80d7961e",
       "context": "web/index.html / html"
     },
     "index.html.249": {
@@ -7211,6 +8736,36 @@
       "hash": "f1d1bce2ef434286f90abe2395a8ae9506e61bbef969c9dbcbcf192dfb26e372",
       "context": "web/index.html / html"
     },
+    "index.html.275": {
+      "source": "启用个人笔记同步（实验性）",
+      "hash": "1448162373c2bd67cc6b8c1c14718c4a68dc060c3af9336e15776015a593d4d2",
+      "context": "web/index.html / html"
+    },
+    "index.html.276": {
+      "source": "默认远端 URL",
+      "hash": "63d9ef904e5a6f11d46fc933d5f0365058dc4224825e80e01c7eccc8af154e6a",
+      "context": "web/index.html / html"
+    },
+    "index.html.277": {
+      "source": "此远端的认证令牌",
+      "hash": "8bce336f71ac4ab686f98f5cfe6edf671ac1cf0d5c48dfa6ae9c181474dc3363",
+      "context": "web/index.html / html"
+    },
+    "index.html.278": {
+      "source": "本机设备名称",
+      "hash": "a904f05de468f5d7eaaa67b927d83ae530e3002f2a7b937e52a8c030a659c2b1",
+      "context": "web/index.html / html"
+    },
+    "index.html.279": {
+      "source": "打开笔记时拉取，关闭时推送",
+      "hash": "3395212f282a7a27307d5ce49c16bff556bfb5696f704a57355eb4592aa10191",
+      "context": "web/index.html / html"
+    },
+    "index.html.280": {
+      "source": "保存同步设置",
+      "hash": "91a92469fb35a2f3d8d3535b0f5f5c12a0777b18713f0a907917bb026385712a",
+      "context": "web/index.html / html"
+    },
     "index.html.172": {
       "source": "输入本地 PDF 路径",
       "hash": "e211bccd56fda31e13fff07d8068265f42450c5c53299ec992b70714263cde5f",
@@ -7249,6 +8804,136 @@
     "index.html.179": {
       "source": "关闭帮助",
       "hash": "60af20c75c8f76e3e6e4a3d91e13f8561c906cef6280e0509018d520fa7d4548",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.title": {
+      "source": "阅读与批注快捷操作",
+      "hash": "174d4edafb65edce8109a2e41ee94c875a7ad92f106628700817752a01dfda8c",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.side": {
+      "source": "鼠标 4 / 5",
+      "hash": "8d4aad02643048fa7b4e610ed548c48f53f9f63a28467c195631fffe72a97f8e",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.history": {
+      "source": "鼠标 4 回溯，鼠标 5 前进。连续点击会从上一次的目标位置开始下一次跳转。",
+      "hash": "cc6e6333a4241ae4bbe024d7b583c35850265d2ade9b0a9ad91570c8bc983609",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.repeat": {
+      "source": "持续按住侧键可连续回溯或前进。每次移动 0.3 秒，到达后停留 0.5 秒，再跳到下一处。",
+      "hash": "60a601f41c30edf8c93a317dae837c2262a940ba7ab88f99a8bf23120c6fe957",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.highlightOrder": {
+      "source": "选中正文高亮后，按原文顺序选中上一条或下一条高亮。",
+      "hash": "a15364689ae333c41fae67efce9f88f5dc6cac0432c32d96515bba436bb9cb6e",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.controlOrder": {
+      "source": "选中与高亮绑定的控件后，依次选中前后高亮对应的控件，跳过没有绑定控件的高亮。",
+      "hash": "2a1d641cd9778259c5871dbac16885d701f1e9ec0d6af76ffb5b5fb58bf63111",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.connection": {
+      "source": "连按两次 C，在已绑定的标记和控件之间跳转，并选中另一端。支持高亮、区域、绘画和图片。",
+      "hash": "fc0108d756c9c567ee49855d692413275691873ac1e12ef20861699785e0aa7d",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.drag": {
+      "source": "左键拖动",
+      "hash": "415e900dedb0f33d222ba4d3105d0e597ca9ceaceb9183bdf9d4c5552a5dccbf",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.marquee": {
+      "source": "在批注页空白处向下框选，选中完全落在框内的控件。向上框选，选中与框相交的控件。",
+      "hash": "19878efb4f07ad9447d9c6131e455c8f20cbf94a9f49a81463038e8b863e1797",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.add": {
+      "source": "按住 Shift 单击控件可加入或移出多选，拖出新选框可追加选择。",
+      "hash": "ab6e70508f809ece3fd23b0a40ce2b18be3cc239d55f7b97990beb8691031c1c",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.subtract": {
+      "source": "先按住 Shift，再按住 Alt 并框选，从当前选择中移除命中的控件。",
+      "hash": "ca718a935dffcf5d421352749d3be4db8a1e909c6ce4159c3fe28b243fdfb53e",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.axis": {
+      "source": "拖动控件或多选框时按住 Shift，只沿水平或垂直方向移动。松开后恢复自由移动。",
+      "hash": "04472e315fc18243e963ca9c7a7f0e06be27014cee9a422e92b9f878c25d8730",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.snapToggle": {
+      "source": "双击 A 或点击工具栏磁铁可切换对齐吸附。拖动控件、多选框或拉伸控件时，可对齐邻近边缘或留出 1 像素间距。",
+      "hash": "08a87820210017c340c48f2a97096fd6162484998362618bfe6dff435c79cdb8",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.nudge": {
+      "source": "方向键每次微调 1 像素，长按可连续移动。多选时移动整个选区，Del 可整组删除。",
+      "hash": "7b7be51f8c9ea0c950a630e39cd6afd1fa6a4a4a6c0ff1e1e0c46b05cddb0161",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.translation": {
+      "source": "原位覆盖时按住任一 Alt 键看原文。「按住 Alt 看译文」模式中按住可看译文。松开还原。",
+      "hash": "50046e9270af21bddd15582959449069b1fe56d696d83cc7fc2edf79af1423d9",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.edge": {
+      "source": "控件边框",
+      "hash": "f099cd40775df8259fc652dce8bd778cd60bd83ccf5c2eb8f4dad311a3acede2",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.fit": {
+      "source": "双击侧边适应宽度，上下边适应高度，右下角同时适应宽高。可用于批注框和链接控件。",
+      "hash": "9987f651497d6e1966f339eaa58747e12a150688632069e6f5619d5fb156b6d9",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.multiCaret": {
+      "source": "双击批注正文可从点击处编辑。编辑中按住 Alt 单击可增减光标。按 Esc 回到单光标，再按一次关闭。粘贴的行数与光标数相同时按顺序分配。",
+      "hash": "a9d03e34c1252619ad2640c290c63210224ab51bfc9b3ab8ed5ae254c9d84ffd",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.selectCells": {
+      "source": "在表格中全选光标所在单元格的内容。多个光标可同时选择多个单元格。",
+      "hash": "4432caaf582ed5736fe4adceb5e1216c15083dddf689868f0becf64ea150d40e",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.emptyIndent": {
+      "source": "在空行依次移除列表标记、逐级退回缩进，再与上一行合并。",
+      "hash": "93a57c505c2a39b42a59de7007ea3dcdc87c3f464e386c6d678453e0ec7fa3f8",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.fieldCorner": {
+      "source": "编辑区右下角",
+      "hash": "bcf87225127fbfa32d1d56b6ef4541dc6a5578a7e967c64492d1ab8057cf7979",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.enlargeField": {
+      "source": "双击文字框右下角可临时展开。宽度不足 800、高度不足 480 屏幕像素时分别按可用空间增大，已超过目标的尺寸保留。重新打开时恢复批注框的尺寸。",
+      "hash": "8399cddf5e9f2cf36774ba5fca6b4d592d4e52d43896b1c4939a911a236de886",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.tab": {
+      "source": "PDF 标签",
+      "hash": "87659d2415075a556c149646eadf2a5d33f68b6bf480306df3c4a87d12c7e439",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.saveTab": {
+      "source": "双击 PDF 标签页，立即保存该文档。",
+      "hash": "a3ee5f4197f359365ec4fae16cf1d85321648fa81af0637e9443d4516d6d6005",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.cursor": {
+      "source": "展开工具栏「鼠标」的下拉菜单，可以分别配置选中文字和选中已有高亮时的批注小窗。",
+      "hash": "897f545eff5a92d9ddfad2a2e92b64ed95c78a404cddb5bc2b8e5f46be9cf51b",
+      "context": "web/index.html / html"
+    },
+    "help.shortcuts.replace": {
+      "source": "取消勾选「PDF 原文」，勾选批注框或链接，即可替换批注正文和链接说明。可逐处替换，也可全部替换，整批操作可以一步撤销。",
+      "hash": "12c0544331ff3e9f2b5b65ded768c8ff8ff25192a8e1aff4aeb2bb629a4b6095",
       "context": "web/index.html / html"
     },
     "index.html.243": {
@@ -7377,8 +9062,8 @@
       "context": "web/index.html / html"
     },
     "index.html.201": {
-      "source": "纵向、横向滚轮、右键拖动及缩放停止约 1.5 秒后记录一个回溯点；连续操作合并。鼠标 4/5 后退和前进，同时恢复画布比例、软件比例及横纵位置。直接拖动滚动条和跳转页码也会记录；卡片及表格内部滚动不新增点。在顶部工具栏输入页码并按 Enter 跳转，使用 0.5 秒柔和动画；跳转期间暂时锁定滚动。阅读历史独立于批注撤销。",
-      "hash": "c50686752f0250d9057f7890c384be21b0727de28fbf5c5281278820ffb6d4a0",
+      "source": "纵向、横向滚轮、右键拖动及缩放停止约 1.5 秒后记录一个回溯点；连续操作合并。鼠标 4/5 后退和前进，同时恢复画布比例、软件比例及横纵位置。直接拖动滚动条和跳转页码也会记录；卡片及表格内部滚动不新增点。在顶部工具栏输入页码并按 Enter 跳转，使用 0.3 秒柔和动画；跳转期间暂时锁定滚动。阅读历史独立于批注撤销。",
+      "hash": "2a26f757a57f7bf9eb9d77cda58a4b970e606b951ca34c8f766c227dd7d5349f",
       "context": "web/index.html / html"
     },
     "index.html.202": {
@@ -7466,14 +9151,114 @@
       "hash": "19f8f203f0f6b154b73c7f7e05fe6c9fc421c2ff7c709dd7117526905bc1e3ac",
       "context": "web/index.html / html"
     },
+    "index.html.281": {
+      "source": "连接此笔记到远端",
+      "hash": "91dba0b7968a1a75bd89bfbe81f53d6b2f136b770f2dc05e2aa8dd97c15ae87f",
+      "context": "web/index.html / html"
+    },
+    "index.html.282": {
+      "source": "远端 URL",
+      "hash": "94e133997003233c7d6278e1928c3ecbcb5cd50c5718ae49992186b83bbb84cb",
+      "context": "web/index.html / html"
+    },
+    "index.html.283": {
+      "source": "留空使用全局设置",
+      "hash": "02e9a57c892207f3929fb559a536dd5fdfb6102b0dd1a9b0b05b851c8bafdd1b",
+      "context": "web/index.html / html"
+    },
+    "index.html.284": {
+      "source": "远端笔记路径",
+      "hash": "f20cb7f36782d33b2c3650e639b71dcadd1f7de161ee879895c05419a2ca055b",
+      "context": "web/index.html / html"
+    },
+    "index.html.285": {
+      "source": "/书架/Linux/系统编程",
+      "hash": "5c6ddf4c5ba0fa0e9a0fdc45c19930ba280a1f3f0b4476b03d986a06f636142f",
+      "context": "web/index.html / html"
+    },
+    "index.html.286": {
+      "source": "保存笔记设置",
+      "hash": "93008e60575f3e5ddaaa0eecd54f94ec2c164d92f42a374b825fc971451f9a75",
+      "context": "web/index.html / html"
+    },
+    "index.html.287": {
+      "source": "获取 Fetch",
+      "hash": "08f941648c17bad827455783601b1ec807ebe339b78b82f87d45f4db8366e127",
+      "context": "web/index.html / html"
+    },
+    "index.html.288": {
+      "source": "拉取 Pull",
+      "hash": "480fdeca92929517e4b6bcd244ff2bbf2f96694d362ede694bf5c9e8d58d8eac",
+      "context": "web/index.html / html"
+    },
+    "index.html.289": {
+      "source": "推送 Push",
+      "hash": "1af126795536e8ccc994acd5c7b37dc8bfb58d4f57eaadc5a80917485551b648",
+      "context": "web/index.html / html"
+    },
+    "index.html.290": {
+      "source": "提交树",
+      "hash": "32b89cbd84065daf82924181bda5b8654e3eaa659810eecf6c9d4bce83e6d637",
+      "context": "web/index.html / html"
+    },
+    "index.html.291": {
+      "source": "远端笔记",
+      "hash": "b60b859f2cea6c15c4386fd8ad82da624017c3026cf3432dbe69c9ebb9e9cab1",
+      "context": "web/index.html / html"
+    },
+    "index.html.292": {
+      "source": "笔记同步冲突",
+      "hash": "9763cffbc7a510807a7635fb676a05b232538e586e5947535fd7f1e4d5c4f912",
+      "context": "web/index.html / html"
+    },
+    "index.html.293": {
+      "source": "解决同步冲突",
+      "hash": "22a3f7f5a1528d9fd475c8c8f0e18ea8ff7f91a6884afe0fb882b07dd278cffb",
+      "context": "web/index.html / html"
+    },
+    "index.html.294": {
+      "source": "冲突列表",
+      "hash": "7a1f0149e52dc9dc569e0f287cfd4a466be057b5bddcbcf6835054eac03d0bc5",
+      "context": "web/index.html / html"
+    },
+    "index.html.295": {
+      "source": "上一项",
+      "hash": "b88f02974ea01f4a6f9e23173d497ba4667ae316980487cf6e387182b89780ce",
+      "context": "web/index.html / html"
+    },
+    "index.html.296": {
+      "source": "下一项",
+      "hash": "f8baad25a05174807b7290a0c483e54faeb042198a2f6406ccea33fda1fd0f89",
+      "context": "web/index.html / html"
+    },
+    "index.html.297": {
+      "source": "完成合并",
+      "hash": "36b46857d0546a521a14df514cd78a08d9f8c2d52970f312d2bd062198d99d6d",
+      "context": "web/index.html / html"
+    },
+    "index.html.298": {
+      "source": "同步变更",
+      "hash": "52d8912eb5654c2403c69f8f93a3c8e3a7d1fe532590d5353e3f7b99020746be",
+      "context": "web/index.html / html"
+    },
     "native-startup.html.1": {
       "source": "正在启动 PDF Noter…",
       "hash": "3dac0c75760d6780e13bc7bafb1232cbf71be931ddaa329619b0208097589815",
       "context": "web/native-startup.html / html"
     },
-    "agent_setup.prompt.1": {
-      "source": "请为当前用户的这个 Agent 配置页笺 PDF。注册名 pdf_noter，stdio 命令用绝对路径 {0}，无参数。合并设置并保留其他 MCP、Skill 和规则。使用当前客户端支持的用户级 MCP 配置，重新加载连接。从刚注册的 pdf_noter 调用 get_setup_guide，按返回的安装说明把 Skill 安装到本客户端。全局规则只添加返回的一行，重复执行只更新同一入口。批注风格由我指定。完成配置后通过该客户端的新连接调用 complete_setup，参数 {\"challenge\":\"{1}\"}。请以工具回执确认完成。",
-      "hash": "3c694d5a956aeea625b39800f99aa49df4aadfe09cf283213ba6ba87a0a473f1",
+    "agent_setup.prompt.2": {
+      "source": "/usr/bin/flatpak，参数为 run --command=PDFNoterMCP io.github.Sayuqwq.PDFNoter",
+      "hash": "149dc70df147d9048fd35891ca085fc83043c94cd1963fb2b17e62d772867239",
+      "context": "agent_setup.py / prompt"
+    },
+    "agent_setup.prompt.3": {
+      "source": "，无参数",
+      "hash": "c312694bb1b8509a0b3f51bade5c04a671f5f14659d71790a4c9468d5d0cc304",
+      "context": "agent_setup.py / prompt"
+    },
+    "agent_setup.prompt.4": {
+      "source": "请为当前用户的这个 Agent 配置页笺 PDF。注册名 pdf_noter，stdio 命令用绝对路径 {0}。合并设置并保留其他 MCP、Skill 和规则。使用当前客户端支持的用户级 MCP 配置，重新加载连接。从刚注册的 pdf_noter 调用 get_setup_guide，按返回的安装说明把 Skill 安装到本客户端。全局规则只添加返回的一行，重复执行只更新同一入口。批注风格由我指定。完成配置后通过该客户端的新连接调用 complete_setup，参数 {\"challenge\":\"{1}\"}。请以工具回执确认完成。",
+      "hash": "4a8a230341ad6ec08908740cdf1b0d8e5782614d3a089edc006b88c1fe756704",
       "context": "agent_setup.py / prompt"
     },
     "agent_setup.guide.1": {
@@ -8027,13 +9812,13 @@
       "context": "document_files.py / destination"
     },
     "document_files.recover_one.1": {
-      "source": "恢复时发现另一个同名文件，请保留两份文件并核对：",
-      "hash": "e0a7f12d01b1f8ab1172d54905e969079c4dfe07cefa2bd1db6cd8e7edb716d2",
+      "source": "恢复时发现另一个同名文件，请保留两份文件并核对：{0}",
+      "hash": "07a77b32edf2582a109d1109888cbdcc756d203a963290b154e84c31b023694a",
       "context": "document_files.py / recover_one"
     },
     "document_files.change.1": {
-      "source": "文件操作失败，请检查目标位置、文件占用和磁盘空间：",
-      "hash": "1b7651f744ac9c33873c8e2b4a1a4cb7ba244da976a3be2a42ef6424d7821e7b",
+      "source": "文件操作失败，请检查目标位置、文件占用和磁盘空间：{0}",
+      "hash": "3f6fd3283545e055408b2287862ee44e99b2db95c052e29a6d2748687604f3e2",
       "context": "document_files.py / change"
     },
     "document_files._change.1": {
@@ -8091,9 +9876,14 @@
       "hash": "6b6ae2119d8bc95036cfafd8452e5e46abcfccb206e9e3aa2a035fe0a3ea9a61",
       "context": "external_links.py / open_browser_url"
     },
-    "external_links.open_browser_url.2": {
-      "source": "请在 Windows 版页笺中打开外部链接。",
-      "hash": "f2009a5e453e64a2cebe5fc04fcdb6fc2203795cb096675119ffca8fa27bceab",
+    "external_links.open_browser_url.3": {
+      "source": "未找到 {0}",
+      "hash": "e762da1e7a630e4e2fb5861a6cc89071fc6d2ff7b6457fb678fe9a14ee4678b0",
+      "context": "external_links.py / open_browser_url"
+    },
+    "external_links.open_browser_url.4": {
+      "source": "不支持的本地链接类型。",
+      "hash": "c4e4fe85eded52fb9a1f6ad03f8bb571d64eae20237e1d759394b865fce5ed81",
       "context": "external_links.py / open_browser_url"
     },
     "file_dialog.select_path.1": {
@@ -8142,8 +9932,8 @@
       "context": "launcher.py / grant_browser_acl"
     },
     "launcher.grant_browser_acl.2": {
-      "source": "无法设置随附浏览器的访问权限：",
-      "hash": "2c778e19eb17e85567fc887ef4561ae55663097f5827056ba658ab5f23f85942",
+      "source": "无法设置随附浏览器的访问权限：{0}",
+      "hash": "12fb25152965ff0f5effdcdd7b8e42c203f36ecc518b96cf7d73c1f7be551e01",
       "context": "launcher.py / grant_browser_acl"
     },
     "launcher.browser_cache_directory.1": {
@@ -8152,8 +9942,8 @@
       "context": "launcher.py / browser_cache_directory"
     },
     "launcher.browser_cache_directory.2": {
-      "source": "Chromium 的沙箱需要可写且支持 Windows 访问控制的缓存目录。请将当前用户的 TEMP 指向可写的 NTFS 目录后重试。已检查",
-      "hash": "f69cdb54daa702e26962acd0421b534909b086c6accfabec980b93a19aaa74aa",
+      "source": "Chromium 的沙箱需要可写且支持 Windows 访问控制的缓存目录。请将当前用户的 TEMP 指向可写的 NTFS 目录后重试。已检查 {0}",
+      "hash": "9a739153d2276cc14d7ccb4ae9c166bb46ed8a3298f0b10c89e6f313dfb008f5",
       "context": "launcher.py / browser_cache_directory"
     },
     "launcher.staged_browser.1": {
@@ -8241,10 +10031,680 @@
       "hash": "41b49211bf1c86d208fa3ee61f612f1a7a7ad455c8d7ba44555965fa5d103c3d",
       "context": "native_windows.py / open_default_pdf_settings"
     },
-    "native_windows.reveal_file.1": {
-      "source": "在文件夹中显示 PDF 需要 Windows 资源管理器。",
-      "hash": "2e058b3d3f3cb860e7d6ef6f7836dcf8353598b4419ba930b43519c2e7c7d4f5",
-      "context": "native_windows.py / reveal_file"
+    "note_sync_apply._hash.1": {
+      "source": "同步目标不可为符号链接",
+      "hash": "14a3c0c33cbf3b9803ca4942894cf82ecf88c41affefe55eba065cacec5760bd",
+      "context": "note_sync_apply.py / _hash"
+    },
+    "note_sync_apply._install.1": {
+      "source": "应用同步期间本地文件已更改，已保留双方内容",
+      "hash": "26c0a96dc9ec8d7fd17e622cd83a52f3eb325e48da6ca1f31c441046426912a8",
+      "context": "note_sync_apply.py / _install"
+    },
+    "note_sync_apply._install.2": {
+      "source": "替换前文件已发生变化",
+      "hash": "2f3771461f115584b19a31394a2e543ace994e27ee6ba7b51f83f816ecf0aea0",
+      "context": "note_sync_apply.py / _install"
+    },
+    "note_sync_apply._complete.1": {
+      "source": "同步事务的原文已被更换，请保留并检查现有文件",
+      "hash": "34fc50791d43edd497fe53abd7bdf8df117c5c3fecaa349438de3edf235dc171",
+      "context": "note_sync_apply.py / _complete"
+    },
+    "note_sync_apply._complete.2": {
+      "source": "笔记在恢复同步时发生了变化",
+      "hash": "a2ed7e8c323d103bdabcc7e71690d352e1bc8dba7eed41f8ff59d1072776c7c8",
+      "context": "note_sync_apply.py / _complete"
+    },
+    "note_sync_apply._complete.3": {
+      "source": "已发布译本在同步期间发生变化",
+      "hash": "54af67e9fafb92d5d98a1276440b8e6ebae171ba344335fdd2b19198d88d67a1",
+      "context": "note_sync_apply.py / _complete"
+    },
+    "note_sync_apply._complete.4": {
+      "source": "换版备份路径无效",
+      "hash": "5ffad3b02bd28acd9068570de33fc696e5b7edeff882c81de650180264d3e7f8",
+      "context": "note_sync_apply.py / _complete"
+    },
+    "note_sync_apply.recover_apply.1": {
+      "source": "无效的本地同步事务",
+      "hash": "2ac3d18c41c06be7b01388f66ed3d9de0c168146dcec53226a60907d3c841480",
+      "context": "note_sync_apply.py / recover_apply"
+    },
+    "note_sync_apply.apply_tree.1": {
+      "source": "目标 PDF 路径无效",
+      "hash": "88116bd939124c81dcfe3a438af5dfdead934e332df69df3266d2565155e44d2",
+      "context": "note_sync_apply.py / apply_tree"
+    },
+    "note_sync_apply.apply_tree.2": {
+      "source": "另一同步事务正在应用",
+      "hash": "64552af8d9fd23072017b98225c5d39cd8c99103525ad29ef99650e7e2598b4a",
+      "context": "note_sync_apply.py / apply_tree"
+    },
+    "note_sync_apply.apply_tree.3": {
+      "source": "目标原文刚刚更改",
+      "hash": "9d68a8a48b904965d7484294aa4408f56c1f90be8701b633e19718d2261716b8",
+      "context": "note_sync_apply.py / apply_tree"
+    },
+    "note_sync_apply.apply_tree.4": {
+      "source": "本地笔记在合并后发生了变化，请重新取回",
+      "hash": "626110a17ab8f7b9b115a6a85548b896f9011061e8e9f38a31c0de7a502baa58",
+      "context": "note_sync_apply.py / apply_tree"
+    },
+    "note_sync_apply.apply_tree.5": {
+      "source": "覆盖已有笔记须确认当前快照",
+      "hash": "29dbb35dba9056899272fbb4749a05594f96c03fbd1cca871d186da92a73ed86",
+      "context": "note_sync_apply.py / apply_tree"
+    },
+    "note_sync_apply.apply_tree.6": {
+      "source": "拒绝覆盖不属于本次 OCR 换版的 PDF",
+      "hash": "6503918638ec391e00fdb04d5ba63d6929232e736486776e441cc88a32c528d3",
+      "context": "note_sync_apply.py / apply_tree"
+    },
+    "note_sync_apply.apply_tree.7": {
+      "source": "目标缺少原文或已有附属数据，无法安全导入",
+      "hash": "c61b682b673dc09d0da832b463bb4b8ed6b9290221f50d6af0b21a5f23a86352",
+      "context": "note_sync_apply.py / apply_tree"
+    },
+    "note_sync_apply.apply_tree.8": {
+      "source": "待应用文件校验失败",
+      "hash": "c793787c6ec1c761f7ab90cc2e356b4fab45c97eeed8215ee7aa1f0c98d27c87",
+      "context": "note_sync_apply.py / apply_tree"
+    },
+    "note_sync_client.settings.1": {
+      "source": "设置值应为开关。",
+      "hash": "01c54bd7d46af89e865cd3c5b2c218e17476ae0cd7a1e275c5037820142fc26c",
+      "context": "note_sync_client.py / settings"
+    },
+    "note_sync_client.settings.2": {
+      "source": "设备名称无效。",
+      "hash": "dbec0e1c05d843794a20fba023d38fd32dd9282a2a3e34333a53102a3c781857",
+      "context": "note_sync_client.py / settings"
+    },
+    "note_sync_client.settings.3": {
+      "source": "请先填写服务地址。",
+      "hash": "60c7e18f81f2c7fb87fbe31642c08fd45910bdd3e69c0d6965c09a86cfb19e0f",
+      "context": "note_sync_client.py / settings"
+    },
+    "note_sync_client._rebind.1": {
+      "source": "请先解决此笔记的同步冲突，再更改远端。",
+      "hash": "b642549bb242af4eaaf697ccf42e260014a11e58f2c0142fbaebe277d96251f2",
+      "context": "note_sync_client.py / _rebind"
+    },
+    "note_sync_client.binding.1": {
+      "source": "远端连接应为开关。",
+      "hash": "59ccca3b7b37931189b3106c21d5f2ed508beb589d24c5f8795fe81bb9f949ab",
+      "context": "note_sync_client.py / binding"
+    },
+    "note_sync_client.job.1": {
+      "source": "没有此同步任务。",
+      "hash": "d53304d2c10518ce8f4a12b4dacfb80a4e7453d3b2c78462b9ceefb189e2bd43",
+      "context": "note_sync_client.py / job"
+    },
+    "note_sync_client.action.1": {
+      "source": "未知同步命令。",
+      "hash": "ba4ec7d72b67d1244a4a6172086da181c2f1af35900db51dd105b91e17cd781d",
+      "context": "note_sync_client.py / action"
+    },
+    "note_sync_client.action.2": {
+      "source": "请启用实验性互联并配置有效远端。",
+      "hash": "a1891bb89f9cbaa9a0a7d7cf43d3216caa68279a2e658ce9ad32e3b3f3122ae6",
+      "context": "note_sync_client.py / action"
+    },
+    "note_sync_client.action.3": {
+      "source": "请先完成此笔记的冲突处理。",
+      "hash": "d0505874907f1a1d27681b932c92c2e0b61319bd87adb9e14d15161d585538d3",
+      "context": "note_sync_client.py / action"
+    },
+    "note_sync_client.action.4": {
+      "source": "请先保存本机修改，再推送。",
+      "hash": "d75ae9a9cb39cfbef88a1b625160f57d3eaa9d7cd324342f30000b4d6cd4195d",
+      "context": "note_sync_client.py / action"
+    },
+    "note_sync_client.remote_tree.1": {
+      "source": "请先启用实验性互联。",
+      "hash": "7d3a4d74b4627c71417c4f7e2b9e4ee69bceddf41ca8a9ea0aa5b1e092d9f063",
+      "context": "note_sync_client.py / remote_tree"
+    },
+    "note_sync_client.download.1": {
+      "source": "请先启用实验性互联并配置令牌。",
+      "hash": "6061e800f9dbef41f90d899f38d84b91adec23c802289c861a277e2091b2ac99",
+      "context": "note_sync_client.py / download"
+    },
+    "note_sync_client.download.2": {
+      "source": "请选择有效的 PDF 文件路径。",
+      "hash": "b3ccbdb5c42d0eafe26f53b5ccac224bf8e57d8877aa4af190cf340a097dd523",
+      "context": "note_sync_client.py / download"
+    },
+    "note_sync_client.adopt_download.1": {
+      "source": "下载意图与当前笔记不一致。",
+      "hash": "3f87afcd482f65841f83b9f4bae75d5b3ff03df8c6be1f9a7867a257a1a7273d",
+      "context": "note_sync_client.py / adopt_download"
+    },
+    "note_sync_client.adopt_download.2": {
+      "source": "当前笔记已有其他远端或冲突。",
+      "hash": "60f582629a30d920b7ed073ac341863602e24ef4337ec3b78d652e81792997f7",
+      "context": "note_sync_client.py / adopt_download"
+    },
+    "note_sync_client.adopt_download.3": {
+      "source": "下载意图已由其他笔记使用。",
+      "hash": "6a88e17778371e5db26b6bd9ea3f6408e97663c83a88ab09a34ec75d64beee96",
+      "context": "note_sync_client.py / adopt_download"
+    },
+    "note_sync_client.decide.1": {
+      "source": "没有待处理冲突。",
+      "hash": "b631283b603c93e2c5deb439ebb2da1d4bd4e79a8aaa7fce35b32b738542f12f",
+      "context": "note_sync_client.py / decide"
+    },
+    "note_sync_client.decide.2": {
+      "source": "冲突会话已变化。",
+      "hash": "ede6e0d1e97f90c9e1fdf2cb8a31207853a8a73b7155312166c503132eb7050e",
+      "context": "note_sync_client.py / decide"
+    },
+    "note_sync_client.decide.3": {
+      "source": "此冲突不支持该决定。",
+      "hash": "b79a887abe8273ec898ee7253849149d50e4347ae8ac4b1afa4b1060e35ac346",
+      "context": "note_sync_client.py / decide"
+    },
+    "note_sync_client.decide.4": {
+      "source": "手动处理内容无效。",
+      "hash": "bd8c704a23f7e0f3be53efcfde8689879b372dbd7bae78f0c88d3a19a54d2322",
+      "context": "note_sync_client.py / decide"
+    },
+    "note_sync_client._apply.1": {
+      "source": "远端绑定已更改。",
+      "hash": "a4f8f78703cef6392c029fa8bed8bf4ee1ae232805187ec914a60c2a82a4be4f",
+      "context": "note_sync_client.py / _apply"
+    },
+    "note_sync_client._apply.2": {
+      "source": "处理期间版本已变化，已保留仍适用的决定，请复核后完成。",
+      "hash": "97caf3e4ebe10d19090f26072d13a962b64cac8d71cf826ec77304c320a90d22",
+      "context": "note_sync_client.py / _apply"
+    },
+    "note_sync_client._apply.3": {
+      "source": "文档身份无效。",
+      "hash": "ddf97bb1effd92b0a63c4b24e2a14d2be2e5bdc4df0b586e9d32720c7c3fd77d",
+      "context": "note_sync_client.py / _apply"
+    },
+    "note_sync_client._apply.4": {
+      "source": "远端笔记已合并。",
+      "hash": "c4f428ed9beb5ba4cdf182f28c04803b1df4c71c68f39de32bf24c40c4a36554",
+      "context": "note_sync_client.py / _apply"
+    },
+    "note_sync_client._pin_conflict.1": {
+      "source": "保留冲突发生前的本机笔记",
+      "hash": "e527d5cd93461dfb77d4eaa8fc8091b6987614aceef9d944bb240055311b448f",
+      "context": "note_sync_client.py / _pin_conflict"
+    },
+    "note_sync_client.check_related.1": {
+      "source": "原 PDF 哈希或页面几何不匹配。",
+      "hash": "406a2267fd45a771455f243efaa95384b4ca8395677547b423f78cf3555a4181",
+      "context": "note_sync_client.py / check_related"
+    },
+    "note_sync_client.check_related.2": {
+      "source": "原 PDF 哈希不匹配，且没有共同 OCR 血缘。",
+      "hash": "b62a1a8ac51841b3ff6258d25ad697f2c4c2cf42d3c35237b70b9005cb986252",
+      "context": "note_sync_client.py / check_related"
+    },
+    "note_sync_editions.capture_editions.1": {
+      "source": "译本缺少分块",
+      "hash": "629001f7f285e49429fad3235c8a55aaeb7758acfe86326de04bbddf21df4143",
+      "context": "note_sync_editions.py / capture_editions"
+    },
+    "note_sync_editions.capture_editions.2": {
+      "source": "正式译本内容校验失败",
+      "hash": "d9e63ad013d4c8d0ed4f5325c466ebf321e2fdd8d2f8d532f4b7869108972d4b",
+      "context": "note_sync_editions.py / capture_editions"
+    },
+    "note_sync_editions.validate_meta.1": {
+      "source": "无效的已发布译本",
+      "hash": "d01968c60b324e540760d01e2ea7413766e90a025d9a46bf881f14b87182e476",
+      "context": "note_sync_editions.py / validate_meta"
+    },
+    "note_sync_editions.validate_meta.2": {
+      "source": "无效的译本处理记录",
+      "hash": "3ee73980405db38694cfaca580eae2d58d8eedf702d964aacc31707d1e8dd8ce",
+      "context": "note_sync_editions.py / validate_meta"
+    },
+    "note_sync_editions.validate_meta.3": {
+      "source": "无效的译本来源",
+      "hash": "bcabf73824a7d2024bcb6753fd4282da20db39790bb5e65d78938dba80d57442",
+      "context": "note_sync_editions.py / validate_meta"
+    },
+    "note_sync_editions.apply_editions.1": {
+      "source": "此语言方向有未完成的翻译任务，请先完成或取消",
+      "hash": "870ce09409d39ff59cbcad24be5e17164ea6504294984f4ab55b2880f907fe55",
+      "context": "note_sync_editions.py / apply_editions"
+    },
+    "note_sync_git.base_url.1": {
+      "source": "请输入有效的 HTTP(S) 服务地址。",
+      "hash": "d0aa6afc19948ae988a0e85a947bb0f1b411c94f5cbd23f85cfa46b2b9003349",
+      "context": "note_sync_git.py / base_url"
+    },
+    "note_sync_git.origin.1": {
+      "source": "服务端口无效。",
+      "hash": "8f8e1a7f4cf6c6248ac84d25b628a8e49ff07d3b466baf34204f6993f14d5665",
+      "context": "note_sync_git.py / origin"
+    },
+    "note_sync_git.note_path.1": {
+      "source": "笔记路径应以 / 开头。",
+      "hash": "f9da7ca956dedc4d08a8450cb119851c721381894e5e9af87622dfdf24396e4c",
+      "context": "note_sync_git.py / note_path"
+    },
+    "note_sync_git.note_path.2": {
+      "source": "笔记路径含有无效目录。",
+      "hash": "d9f307739d60c5167fa66223b451a3c528be71c9113a85d0374280a372cf558c",
+      "context": "note_sync_git.py / note_path"
+    },
+    "note_sync_git.resource_url.1": {
+      "source": "服务器返回了意外的 Git 地址。",
+      "hash": "b8db282ad63da64ea3fa56c8cbca0e34c7f0b204027a1cece03106dd3f74967c",
+      "context": "note_sync_git.py / resource_url"
+    },
+    "note_sync_git.__init__.1": {
+      "source": "请先为此服务地址配置访问令牌。",
+      "hash": "52ed9d89ab2eca89c9e7a80048a22b195cb3274d69cb2de440fe67176b3531b3",
+      "context": "note_sync_git.py / __init__"
+    },
+    "note_sync_git.request.1": {
+      "source": "服务目录过大。",
+      "hash": "54d7ebfe33abe0513e1c0d4bc52bd8d7107440c4fb8c78e07da99b79b58402bf",
+      "context": "note_sync_git.py / request"
+    },
+    "note_sync_git.request.2": {
+      "source": "同步认证失败，请检查该地址的令牌。",
+      "hash": "a1ebd48ee384ca6ae1f063bba7f68c0390fec0969453c34990b2bdb5bd4cca1a",
+      "context": "note_sync_git.py / request"
+    },
+    "note_sync_git.request.3": {
+      "source": "服务拒绝访问。",
+      "hash": "8f51a75ab6eab4b775aaec1739d5389443fe670d5925a8c8dfaa468eb8199028",
+      "context": "note_sync_git.py / request"
+    },
+    "note_sync_git.request.4": {
+      "source": "远端没有该笔记路径。",
+      "hash": "c4d2e7ff531969cd7cb88d3e52c6b151f0e19a411374b594c79f09a906886781",
+      "context": "note_sync_git.py / request"
+    },
+    "note_sync_git.request.5": {
+      "source": "远端此路径已绑定其他 PDF。",
+      "hash": "ff6e9962ba2232942a05a93e2ec599596bfedbeca2201f7f9c4ded698c8e0558",
+      "context": "note_sync_git.py / request"
+    },
+    "note_sync_git.request.6": {
+      "source": "笔记服务请求失败。",
+      "hash": "eed2207e1c143ebf4de8e94aecbc049b5da154db4ccd126d64e1af4cc011f176",
+      "context": "note_sync_git.py / request"
+    },
+    "note_sync_git.request.7": {
+      "source": "连接笔记服务失败。",
+      "hash": "6eb1b74b38360eb3f7baf77372f012dc99a1865d80f6abd85f693620dc33c978",
+      "context": "note_sync_git.py / request"
+    },
+    "note_sync_git.executable.1": {
+      "source": "找不到随包 Git。",
+      "hash": "8f852c2a157a76271cfaf80ac04f70da88512cb2745bb678fcc48f43525dc4f8",
+      "context": "note_sync_git.py / executable"
+    },
+    "note_sync_git.oid.1": {
+      "source": "Git 提交标识无效。",
+      "hash": "14b973efd3dc612ac12a5d35f38e119d653812541a6d675c74910007a4d8b886",
+      "context": "note_sync_git.py / oid"
+    },
+    "note_sync_git.run.1": {
+      "source": "Git 操作超时或未能启动。",
+      "hash": "f060430a10374c65636a6c3944123fc50a23ca66d9d0ae46bc4659f4962ae481",
+      "context": "note_sync_git.py / run"
+    },
+    "note_sync_git.run.2": {
+      "source": "另一台设备先推送了新提交，请重新获取。",
+      "hash": "13e700aaf1d1e140de6560beea249517dd40519f948289af9f22ded5abce4b6d",
+      "context": "note_sync_git.py / run"
+    },
+    "note_sync_git.run.3": {
+      "source": "Git 认证失败。",
+      "hash": "78d6ce030b86153e74ddaf7dd7249446dbe2229394fd3b49c0ed545e3d17f1e8",
+      "context": "note_sync_git.py / run"
+    },
+    "note_sync_git.run.4": {
+      "source": "服务器拒绝了这次提交，请核对 PDF 身份和分支。",
+      "hash": "05c9f5dce6398fade3906f572fd63566cd326e7a83e4f80f8d1a870fb3c27eb9",
+      "context": "note_sync_git.py / run"
+    },
+    "note_sync_git.run.5": {
+      "source": "Git 操作失败：{0}",
+      "hash": "f4a14f7705268c3e66c7256536cd8346c795f88ad7f2190e4164d1fdf6228a3e",
+      "context": "note_sync_git.py / run"
+    },
+    "note_sync_git.materialize.1": {
+      "source": "Git 快照目录不为空。",
+      "hash": "05bb1f0aa5b709e2ac212a7bc0ba806462844cc7cc96cf74fe69bcfbff5b0425",
+      "context": "note_sync_git.py / materialize"
+    },
+    "note_sync_git.materialize.2": {
+      "source": "远端笔记包含无效的 Git 文件。",
+      "hash": "28f9c69a34fcc0eaf3fa50ad217345cfe994735772ab0eaa4526722f56858edb",
+      "context": "note_sync_git.py / materialize"
+    },
+    "note_sync_git.materialize.3": {
+      "source": "远端笔记超过容量限制。",
+      "hash": "26209bb70d2de65ef4f4894e702a6e586e015bb8ada819bc066aae4786280207",
+      "context": "note_sync_git.py / materialize"
+    },
+    "note_sync_git.materialize.4": {
+      "source": "本地磁盘空间不足。",
+      "hash": "fa142e3f0dfa6839f6406d3072816b019ca06dc2c25c00e219d8514e97e9be41",
+      "context": "note_sync_git.py / materialize"
+    },
+    "note_sync_git.materialize.5": {
+      "source": "远端快照目录与 Git 树不一致。",
+      "hash": "60ebe3c79f8f0529ecb31f45386aa6e40d6fc2719597891577ed3413c1b273e0",
+      "context": "note_sync_git.py / materialize"
+    },
+    "note_sync_git.materialize.6": {
+      "source": "远端快照文件缺失。",
+      "hash": "77656073b9a565310168b01ca6c3d37c82c44547d9bfd8b035d9d3c730a203a2",
+      "context": "note_sync_git.py / materialize"
+    },
+    "note_sync_merge._manual.1": {
+      "source": "只能编辑获准的冲突字段",
+      "hash": "d931090abc0245c0f138ba9d274efc35617e8302ae34ca4deda149182a80e086",
+      "context": "note_sync_merge.py / _manual"
+    },
+    "note_sync_merge._manual.2": {
+      "source": "手工正文必须是文字",
+      "hash": "2e44187c9eb25c582ca5f2bf25fe1c2cfff34dad05060ed8043ba99d8740efbb",
+      "context": "note_sync_merge.py / _manual"
+    },
+    "note_sync_merge.choose.1": {
+      "source": "此冲突不支持指定操作",
+      "hash": "8c39009ce25d2aac785cc4818c2f507df79e38c963db020c294d540d77b58232",
+      "context": "note_sync_merge.py / choose"
+    },
+    "note_sync_merge.choose.2": {
+      "source": "请指定手工修改的起始版本",
+      "hash": "ebb85316a3d03f2b0c2574bb62e1d5965ad8f8b528ffb905739de81d3a916ec8",
+      "context": "note_sync_merge.py / choose"
+    },
+    "note_sync_merge._merge.1": {
+      "source": "相同原文的页面几何不一致",
+      "hash": "413c029fc5cdb42ac7b6b5cf6d8c8ffc44bff3475f1229277ac6b991660f313d",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.2": {
+      "source": "原文的 OCR 换版来源不一致",
+      "hash": "4c5f60919c4da567faf423225f3ace0bffa8d2d0f37982c56a5b2da27b90235c",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.3": {
+      "source": "不同原文或 OCR 页面几何不兼容，保留现有文件",
+      "hash": "ee664f6c021222701c174585c5e398c5ae4dd04e1d449cb249777f8b436655d8",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.4": {
+      "source": "两台设备分别完成了 OCR",
+      "hash": "570b2499fc748dca27dc3acabe8b9432f7fd9a7f156ac6973e58b5d9b2e64249",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.5": {
+      "source": "远端路径绑定的是不同的原 PDF",
+      "hash": "e0e53172cfb535727df221c5eccd7f16924edc5d032d1fbd17288c900e5a90be",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.6": {
+      "source": "AI 批次与关联对象",
+      "hash": "dd35a7d1875546480be6e6f4f7a087570216f9f1e2cf65ac04c20fafcee3cfac",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.7": {
+      "source": "绑定控件",
+      "hash": "280de4be9ccefc9acc953b1c1cb076d2034690f9bb4b2befb968c637f34a05e2",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.8": {
+      "source": "复制的关联对象标识重复",
+      "hash": "396b929c11d197f7732c8b8ab058dc018dfb636b15341c3efa9bdf9c8da16f2c",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.9": {
+      "source": "控件图层顺序",
+      "hash": "1d971991a01c73fd8ad44b4db8df9e79da52a5996f5a19930d66a082f77b60cf",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge._merge.10": {
+      "source": "译本 {0}",
+      "hash": "ed5a385d3af6d549f760dbce1b5f139f28453b2737006ded095912d18ba04ec7",
+      "context": "note_sync_merge.py / _merge"
+    },
+    "note_sync_merge.resolve_merge.1": {
+      "source": "仍有待处理冲突",
+      "hash": "15d804118ff30994f2a46464d0e78fcfaa7a252b664b6ae2eacde7c0aafc7dca",
+      "context": "note_sync_merge.py / resolve_merge"
+    },
+    "note_sync_routes.route.1": {
+      "source": "请在页笺桌面窗口中配置同步。",
+      "hash": "2700a4bb104dadba50e6e5c519951ac4736099e6cd6bb0a9d34a735d89a5c44c",
+      "context": "note_sync_routes.py / route"
+    },
+    "note_sync_routes.route.2": {
+      "source": "同步请求格式无效。",
+      "hash": "d32268f838bf8681ac0d902d502f90d622f9208acdf9c48f9ec342ca847c40ac",
+      "context": "note_sync_routes.py / route"
+    },
+    "note_sync_routes.route.3": {
+      "source": "同步操作不存在。",
+      "hash": "54b301bbf08354a62363916eb8f9e601a0810cd500ad31e2577053baf78f94ca",
+      "context": "note_sync_routes.py / route"
+    },
+    "note_sync_routes.route.4": {
+      "source": "不支持此同步请求。",
+      "hash": "29435d74eede649ce30b70a14cbf199716f4d99d72aebccc460c34a6cee0b9aa",
+      "context": "note_sync_routes.py / route"
+    },
+    "note_sync_routes._locate.1": {
+      "source": "请检查原文签名和实验性同步设置。",
+      "hash": "ec564f4a4ff1c7ff16dd4d12cd8851eb19abaa84340de7ddcc7eb52a12670669",
+      "context": "note_sync_routes.py / _locate"
+    },
+    "note_sync_snapshot._geometry.1": {
+      "source": "需要有效且未加密的原 PDF",
+      "hash": "a40cca6788d6fdad2e44931cc96811670d2bda3d1448bed9619eacdc54f0e38c",
+      "context": "note_sync_snapshot.py / _geometry"
+    },
+    "note_sync_snapshot.validate.1": {
+      "source": "未知的笔记同步格式或原文标识",
+      "hash": "a485ce4dbc47c392988f46586d39b1c7ea3a6d1adfea04c0daed1c47fc8d2324",
+      "context": "note_sync_snapshot.py / validate"
+    },
+    "note_sync_snapshot.validate.2": {
+      "source": "无效的 OCR 换版记录",
+      "hash": "bee8cfac1c9c823c0d73479870fe9769618a1678300b73255fc356d3c9e4f236",
+      "context": "note_sync_snapshot.py / validate"
+    },
+    "note_sync_snapshot.validate.3": {
+      "source": "OCR 换版记录不连续",
+      "hash": "c70a137acecd44b22ddc7061bd1fabc60aaab2fc20136fc15eafda94cc6e3a7c",
+      "context": "note_sync_snapshot.py / validate"
+    },
+    "note_sync_snapshot.validate.4": {
+      "source": "OCR 换版记录与原文不符",
+      "hash": "6c4b4662ad73d5c9adb78b31c8fed930d0229c3f4bad6edb5afe17b291cd7df9",
+      "context": "note_sync_snapshot.py / validate"
+    },
+    "note_sync_snapshot.validate.5": {
+      "source": "笔记和图片引用清单不匹配",
+      "hash": "3c8a9cecefd8a3d51386729f235b52a72b368eef580700fc998da4bc96d2fd4e",
+      "context": "note_sync_snapshot.py / validate"
+    },
+    "note_sync_snapshot.validate.6": {
+      "source": "笔记超过本地存储上限",
+      "hash": "9dc48a2c48dabe90b693a91d1166387e975334e3bfb300b70e7e1f41739535eb",
+      "context": "note_sync_snapshot.py / validate"
+    },
+    "note_sync_snapshot._empty_tree.1": {
+      "source": "同步需要独占空暂存目录",
+      "hash": "6e94a0853b8ef09822c82973555fae5694f9c7afc72d1b3ffb5a2a250e3417e9",
+      "context": "note_sync_snapshot.py / _empty_tree"
+    },
+    "note_sync_snapshot._read.1": {
+      "source": "同步快照缺少有效的 {0}",
+      "hash": "adf6147ea7e768406e2cc9decacfd93d4180fbe37da4c1762059ade321b2abf9",
+      "context": "note_sync_snapshot.py / _read"
+    },
+    "note_sync_snapshot._check_asset.1": {
+      "source": "同步 SVG 与已校验的静态内容不符",
+      "hash": "2fb657f2e51ec7219863a2261114c61fd50667c0fcddc17882d2293a5dd78304",
+      "context": "note_sync_snapshot.py / _check_asset"
+    },
+    "note_sync_snapshot.load_tree.1": {
+      "source": "无效的同步树",
+      "hash": "52699aa818c473e40d39c08f8ff134c20dc08dd3738cdf20560967650de02c10",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.2": {
+      "source": "同步树包含链接目录",
+      "hash": "4f6f27de6a6569affdf434a70c44af7aeb878cc4b1fa0d6b01f76a1591b81e26",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.3": {
+      "source": "批注顺序或标识无效",
+      "hash": "2903a40e7268f6cfc9ac9989e46b51c9ed8ee2fc9a684f851a92e179bce4660c",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.4": {
+      "source": "批注标识与清单不符",
+      "hash": "27c2d92c5e9a8d5df0864f315348097b9231a49e58e1ed9c5a8e4f4bf1b6cfe7",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.5": {
+      "source": "批注图片数量超过本地限制",
+      "hash": "d676b0dd03a41fd27f6e21d354be88f563516a403e89a2a9fea72267d58d56ba",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.6": {
+      "source": "同步文件缺失或校验失败：{0}",
+      "hash": "aba26c850c41ffd2578efafcc3ddf8db67d3ab3e1b57d42d1bc471b3ded89b7a",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.7": {
+      "source": "批注图片与记录累计超过本地 1 GiB 上限",
+      "hash": "53acd4b84f10486a6114135350d39b16fe895074e72fbefda442c33a16f6228d",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.8": {
+      "source": "译本长度错误",
+      "hash": "45ddc062e3c2c4e6eb313869580eeb76f062d298567e55ef8c847ba6f61f88d4",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.9": {
+      "source": "原 PDF 页数或几何不符",
+      "hash": "f5a995ce50347ce34cae5f8d79cef118b3559974c2fe5a690de77da1bebaad11",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.10": {
+      "source": "译本页面几何与原 PDF 不符",
+      "hash": "ce6624f096c70e4d7effe5e3f3e3bf98e825dfdffe5e75831144401e988e90f0",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.11": {
+      "source": "同步树包含未声明目录",
+      "hash": "c9079c4e555fcfbe5d4b29210713a3e0db619fc21855b2e75581914e8670b0b7",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.load_tree.12": {
+      "source": "同步树包含未声明文件",
+      "hash": "84bd619dd4420b5e531eae47d3acd8942678fae9490c47415b7a4c30cc31cee7",
+      "context": "note_sync_snapshot.py / load_tree"
+    },
+    "note_sync_snapshot.write_tree.1": {
+      "source": "无法取得合并所需的内容：{0}",
+      "hash": "41dc048f1f0ffb2e9b1f70d46b829d93f17096c816028721fe03759100b7dba8",
+      "context": "note_sync_snapshot.py / write_tree"
+    },
+    "note_sync_snapshot.remember_lineage.1": {
+      "source": "无效的 OCR 换版指纹",
+      "hash": "e58ea1723eb4f83818c0fb0d0e097c3d3f65f40aa59b816aab442b5b5043514e",
+      "context": "note_sync_snapshot.py / remember_lineage"
+    },
+    "note_sync_snapshot.capture.1": {
+      "source": "原文刚刚变化，请重新取快照",
+      "hash": "fabc6c6e4bbcd4437a46d836c19a2132e792d6e2764fe4febb3b5374d11683d2",
+      "context": "note_sync_snapshot.py / capture"
+    },
+    "note_sync_snapshot._capture_locked.1": {
+      "source": "本地 PDF SHA-256 已变化",
+      "hash": "9f326b6eb5c9537a5c3be9d2f4123e706fb6c3682d6f20d2b5ef3507e2515f1b",
+      "context": "note_sync_snapshot.py / _capture_locked"
+    },
+    "note_sync_snapshot._capture_locked.2": {
+      "source": "批注图片校验失败",
+      "hash": "fb10e4b0e9c17bd54b89f396ec1c60674230595e707177db2579609910338725",
+      "context": "note_sync_snapshot.py / _capture_locked"
+    },
+    "note_sync_snapshot._capture_locked.3": {
+      "source": "制作快照时原文发生了变化",
+      "hash": "22d783f5d5331e9af6143a6e8a83d6b60610e32da5f915dc7fb332612f16cd87",
+      "context": "note_sync_snapshot.py / _capture_locked"
+    },
+    "note_sync_snapshot.refresh.1": {
+      "source": "文档关联已更改，无法刷新该标签",
+      "hash": "83f29e71bc8d9e3faf601d1ce6a2332bd07b4ad45f68c10cfa374b65a843f76b",
+      "context": "note_sync_snapshot.py / refresh"
+    },
+    "note_sync_store.put_token.1": {
+      "source": "令牌含有无效字符。",
+      "hash": "da90d0dfc4a90922cb1702ed6f9cbb1a09884ad587d91aea429a1d85d8ad6150",
+      "context": "note_sync_store.py / put_token"
+    },
+    "note_sync_store._protect.1": {
+      "source": "Windows 无法访问本用户的同步凭据。",
+      "hash": "ace4cf66011b8eca979d71f050bd4981d86215ca4df3d90cdc7e0abd157493a2",
+      "context": "note_sync_store.py / _protect"
+    },
+    "note_sync_worker.ensure_worker.1": {
+      "source": "无法启动后台同步进程。",
+      "hash": "b93c15ea3184130f7dc8cd403bd93021aedff297e6f6163a1dfab737a8ba1bb9",
+      "context": "note_sync_worker.py / ensure_worker"
+    },
+    "note_sync_worker._lookup.1": {
+      "source": "服务端返回的笔记路径不一致。",
+      "hash": "fb0eb36b22add4aab84019bbba739c793fe341fc9fa0d580684a7f502e0b3e01",
+      "context": "note_sync_worker.py / _lookup"
+    },
+    "note_sync_worker.run.1": {
+      "source": "原 PDF 哈希不匹配，拉取已停止。",
+      "hash": "187fa2563811e5c774b06bb465ea48d7830de686517278afc663fde7ebe7e79e",
+      "context": "note_sync_worker.py / run"
+    },
+    "note_sync_worker.run.2": {
+      "source": "远端路径的原 PDF 身份不一致。",
+      "hash": "144d76f8b5ed79cfe079d395bb878709524505435fba2385d9ffbc8c9f29f74b",
+      "context": "note_sync_worker.py / run"
+    },
+    "note_sync_worker.run.3": {
+      "source": "保存笔记 {0}",
+      "hash": "0af2e3e4d951811c471aafbefde222d2f4edaa9eefb65db1cfe90f78d998a0e5",
+      "context": "note_sync_worker.py / run"
+    },
+    "note_sync_worker.run.4": {
+      "source": "合并设备提交 {0}",
+      "hash": "9d0399b4d93b12b4fa0bff7cbc770e162dc8450a24c412c1801b48b79d7d757a",
+      "context": "note_sync_worker.py / run"
+    },
+    "note_sync_worker.run.5": {
+      "source": "合并笔记 {0}",
+      "hash": "8809a9b2a578b232ebba3955b1b2f7905551e51c4e97f7005b41fe5c5436a15c",
+      "context": "note_sync_worker.py / run"
+    },
+    "note_sync_worker._download.1": {
+      "source": "远端还没有已发布的笔记。",
+      "hash": "0652787a42bd82fd597e1ac06ab157b79ac1d89ec277ae149d38650e20dd2464",
+      "context": "note_sync_worker.py / _download"
+    },
+    "note_sync_worker._download.2": {
+      "source": "本地 PDF 与远端原文哈希不匹配。",
+      "hash": "d9c0271becbbe7e9eaa062d8620f75c5740594b5fc86f1a9d394c9c34ffb7902",
+      "context": "note_sync_worker.py / _download"
     },
     "ocr_component._manifest.1": {
       "source": "组件与此版 PDF Noter 不匹配，请选择配套的 OCR ZIP。",
@@ -8282,8 +10742,8 @@
       "context": "ocr_component.py / install"
     },
     "ocr_component.install.4": {
-      "source": "OCR 组件文件损坏：",
-      "hash": "e51a867545e1c3e7ab1017915740507d4cea88301f73990932e8b0429b8bb605",
+      "source": "OCR 组件文件损坏：{0}",
+      "hash": "1b19a3d49cc2ecd5fac13cfab123ae54a0631f8dd87beaa7178782b1d00d6abc",
       "context": "ocr_component.py / install"
     },
     "ocr_jobs.fetch.1": {
@@ -8352,8 +10812,8 @@
       "context": "ocr_jobs.py / run"
     },
     "ocr_jobs.worker.1": {
-      "source": "OCR 进程未完成，请查看",
-      "hash": "4ee97a0e4d548cc02d5387905f8f569a94e4d53048fe04366c141feb91a124ce",
+      "source": "OCR 进程未完成，请查看 {0}",
+      "hash": "05fb425264de1093cf609d80b8b9a4d22ceaaf90232eb2058bd30511a9087ad7",
       "context": "ocr_jobs.py / worker"
     },
     "ocr_jobs._command.1": {
@@ -8427,8 +10887,8 @@
       "context": "ocr_publish.py / publish"
     },
     "ocr_publish.publish.3": {
-      "source": "换版时无法访问文件：",
-      "hash": "d579c7df51e623df539b7cb471ac8ff65994a755ddd0777303cc927113fbb669",
+      "source": "换版时无法访问文件：{0}",
+      "hash": "a3529553b8367331af1a132791d319567352641d482980914e86d12928ba0882",
       "context": "ocr_publish.py / publish"
     },
     "ocr_publish._publish.1": {
@@ -8521,6 +10981,11 @@
       "hash": "8d5233f52ec603abf55359526ddf8430f17ace6cbee1feeef05cd6b9420fabf3",
       "context": "pdf_backend.py / _open_document"
     },
+    "pdf_backend._open_document.8": {
+      "source": "加载期间 PDF 已变更，请重新打开。",
+      "hash": "8513c7989fd6c83dfa92c4db4c6abb7c27ffc3ff1ee32464d637f2f0050792e4",
+      "context": "pdf_backend.py / _open_document"
+    },
     "pdf_backend._save_annotations.1": {
       "source": "请先为旧笔记选择原 PDF，之后按 Ctrl+S 将批注保存到 PDF 旁。",
       "hash": "b98c587963209a777ecd6107fbb6b32a71e67deea845c926ad56539fe5cf6fca",
@@ -8531,14 +10996,19 @@
       "hash": "20776064fe0ebb81c93bd4160ee3fbdcb885e33a504aae7714778ea7b409ed74",
       "context": "pdf_backend.py / _restore_asset"
     },
+    "pdf_backend._restore_asset.2": {
+      "source": "无效的 PNG 图片资源。",
+      "hash": "6f6a70dc57b439a0e881d616d3a81e4b1002a3d5a113cd8b1b23979d60577ccb",
+      "context": "pdf_backend.py / _restore_asset"
+    },
     "pdf_backend._add_vector.1": {
       "source": "SVG 尺寸无效。",
       "hash": "73982b57f27ec5c92079938dbe648a6f6f6fd169abb87abb834185788c4ad198",
       "context": "pdf_backend.py / _add_vector"
     },
     "pdf_backend._add_vector.2": {
-      "source": "无法导入 SVG：",
-      "hash": "3de105718962d52b09c816d695712d54839b951094dfb9f31bdf5d83650443ff",
+      "source": "无法导入 SVG：{0}",
+      "hash": "7ee2fca7e22f1c793cbfbb0912e3ac864eb3e7dea1272dc118e74cafceb8dafb",
       "context": "pdf_backend.py / _add_vector"
     },
     "pdf_backend.original_file_path.1": {
@@ -8570,6 +11040,21 @@
       "source": "恢复位置已有 PDF 或批注，未覆盖原文件。",
       "hash": "0f42df0574370cf03860d35acf62b80622e840392b20dc2c0ed524e24faf9382",
       "context": "pdf_backend.py / _import_backup"
+    },
+    "pdf_open.run.1": {
+      "source": "加载任务已存在。",
+      "hash": "340d889443636179dd30383ee087a048153b87060220d149c3be7ab44d95cb87",
+      "context": "pdf_open.py / run"
+    },
+    "app.resolvePdfPath.4": {
+      "source": "已取消打开。",
+      "hash": "48ff167a0181669f22c07bc0f20f22b79933cb0fc66b0814892d2cf21e47cdc6",
+      "context": "pdf_open.py / check"
+    },
+    "pdf_open._read.1": {
+      "source": "PDF 加载进程异常退出，请重试。",
+      "hash": "591bbb2985813fabeedfdcf19f131a665fb2ecaa6024fcada1e5ea0e7e6b08c4",
+      "context": "pdf_open.py / _read"
     },
     "release_channel.unpack_channel.1": {
       "source": "版本签名格式无效。",
@@ -8751,95 +11236,115 @@
       "hash": "00c9ba1f71e053f6bf7d2616f377a94759919645c68706448bc2ce48760fd47e",
       "context": "server.py / _check_local"
     },
+    "server._route.24": {
+      "source": "此笔记有同步冲突，请先完成合并。",
+      "hash": "8ac2b7a2b238755cffca7802fe7cc4584b9b7ef26f478195fdd64004a2b9da3c",
+      "context": "server.py / _route"
+    },
+    "server._reader_route.1": {
+      "source": "Linux 版暂不提供此功能。",
+      "hash": "951c83f9700d2d8cd736fe2852aec4fbd8f5588a3db5bbf060eca2ee860729de",
+      "context": "server.py / _reader_route"
+    },
     "server._route.1": {
       "source": "需要指定译本。",
       "hash": "367a8f8e6df3ba4bfc7d5341e7664b62ee826bea41f19bb16c48c0917a30175d",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.19": {
       "source": "没有就绪的桌面更新。",
       "hash": "a4e062984992b4a437aadf3cac30a515e0d41ae12e2579af8570c2b3c84e10b3",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.20": {
       "source": "无法请求正常关闭窗口。",
       "hash": "8c7f5d0a5abddbd4726b407b1e3b179d2cc0ffb21ee5a3b2e137143907ee3f29",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.2": {
       "source": "无效的诊断事件",
       "hash": "9032d7dd15f3a04f3cb07307b0d622d78df52bba65830caac3f860b4a0f8067c",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
+    },
+    "server._reader_route.2": {
+      "source": "无效的拉伸方向",
+      "hash": "495134c1bde03acc992b38f467a6fc2d64f141bae581612ab836d298d488a5e4",
+      "context": "server.py / _reader_route"
     },
     "server._route.21": {
       "source": "请在页笺桌面主窗口设置默认 PDF 阅读器。",
       "hash": "deec75d36b2b284e5d0bca170d175baebcd135e46ad26effe0c265cac1b4b80b",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.22": {
       "source": "请先确认是否打开 Windows 默认应用设置。",
       "hash": "37f611c6f04ece4d346f20d1dd462ee1d30805e4a4d258435ab40eb0902e48ee",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
-    "server._route.23": {
-      "source": "无法打开 Windows 默认应用设置。",
-      "hash": "f07fce65f1513f03f55b1d5232c47dc9408d011c5129e50c67308026fc76e757",
-      "context": "server.py / _route"
+    "server._reader_route.3": {
+      "source": "无法打开 Windows 默认应用设置。{0}",
+      "hash": "44fa77b0ec222125c9d121b84054642f6572a38ad1630e7eead531b1e02f9288",
+      "context": "server.py / _reader_route"
     },
     "server._route.15": {
       "source": "请在页笺桌面主窗口打开外部链接。",
       "hash": "1c559c956043408a0b9b181e9e8878b6065ba526bd8a6a0eb972ea6619cdad2b",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.16": {
       "source": "打开外部链接需要一个网址。",
       "hash": "9888b6e1083bb1477ebfe998c76c8302a0e74fa4718271f5bd31142eef0fc5e7",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.17": {
       "source": "已关闭外部链接。",
       "hash": "f21c4b89119538ec34d56996962e000f74cac3bbc0f621e38f8861a27cae33ee",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
-    "server._route.18": {
-      "source": "无法打开外部链接。",
-      "hash": "09d882117e88232f4a684efb38d5d03970ec8648ddbe589ee840bb11efc9c10d",
-      "context": "server.py / _route"
+    "server._reader_route.4": {
+      "source": "无法打开外部链接。{0}",
+      "hash": "230a320b6be5c4f5478394e78828543e843e8ab9b995277970406c72dc1f295f",
+      "context": "server.py / _reader_route"
+    },
+    "server._reader_route.5": {
+      "source": "无效的剪贴板路径。",
+      "hash": "2df22edcb125fe445cda27b45613b14d92a88b70f1b7df1c80720b076faa75dd",
+      "context": "server.py / _reader_route"
     },
     "server._route.3": {
       "source": "请选择离线 OCR 组件 ZIP。",
       "hash": "c250e039728cc0ef5c6e02f26aa34f69da6f734365468f0160c1326484e7929c",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
-    "server._route.4": {
-      "source": "无法安装 OCR 组件：",
-      "hash": "199335612466ebbdb2983a02dc64df114bfad0a9cd391137cdd120bc0581fdea",
-      "context": "server.py / _route"
+    "server._reader_route.6": {
+      "source": "无法安装 OCR 组件：{0}",
+      "hash": "86a53c347c357da06ff55f5b279e9b059f8c78d01f0999c5cd06340f3b40978e",
+      "context": "server.py / _reader_route"
     },
     "server._route.5": {
       "source": "无效的译本导入参数。",
       "hash": "b18c837391f3b881eef0231de1999ba1648f9ebf8890748dc32744430d3b53af",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.6": {
       "source": "定位 PDF 仅接受文档 ID 和空请求对象。",
       "hash": "bf55aff467905ab5f6fdef90c20d3c8a3b59a039fb00b5e13e7c9ae55d1250c7",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.7": {
       "source": "无法在资源管理器中选中这份 PDF，请确认文件仍在原处后重试。",
       "hash": "f389a05909dfd25a3410d58debb48b190179c3f16c71daa909913e846a416f20",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.8": {
       "source": "请在页笺桌面主窗口取色。",
       "hash": "3a9dbee0e19635afa762b73096051f110d85aa330c0bdaa51ad7af691bbcab54",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.9": {
       "source": "文件选择器已打开。",
       "hash": "9d352435dd00765bccb9354068ec50bfb7799ded851c48c871d6699af257edf0",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server.cancelled.1": {
       "source": "本地服务正在关闭，文件选择已取消。",
@@ -8849,27 +11354,27 @@
     "server._route.10": {
       "source": "文件选择超时，请重新打开选择器。",
       "hash": "0000b5e53b48d7e7636190c29969ed2093714ca9e06552f133075642d2510a80",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.11": {
       "source": "浏览器窗口已关闭或身份失效，文件选择已取消。",
       "hash": "6d2d1d16d4a0ca0e4dbb615df8d1d13b63ef51f721b6dd28275229aacb226e5b",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.12": {
       "source": "无法启动本机文件选择器，请使用输入本地路径。",
       "hash": "2b49fc91a906cd81120de08a7b124cecd14426b7b930b5c987d5abcce8f6b50b",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.13": {
       "source": "缺少文件操作编号。",
       "hash": "07270d15905de3a5bc4ffc40224d4f3c86fc454a37a828309baed0fd62fbf88a",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "server._route.14": {
       "source": "请先结束或暂停这份 PDF 的 OCR 或翻译任务。",
       "hash": "fca73f129f1fe977726718cca3a08e5bfbc52855dd4a361b793034ed4f15c14f",
-      "context": "server.py / _route"
+      "context": "server.py / _reader_route"
     },
     "shell_open.publish.1": {
       "source": "一次最多可打开 {0} 份 PDF。",
@@ -9024,7 +11529,12 @@
     "translation_export.build_export.1": {
       "source": "译本页数与原文不符。",
       "hash": "3c85679bf9a72c617f434fa5e2ae6386ffaa9106c3b46f1dfb1d848b45ea6047",
-      "context": "translation_export.py / build_export"
+      "context": "translation_export.py / _prepare_body"
+    },
+    "translation_export._store_smaller_body.1": {
+      "source": "压缩期间译本发生变化，请重新选择译本。",
+      "hash": "7b1d90d158776eccd4a9ae08f7b1a6c1c9b3ec2bf2c3ef6328d500f3b9ae7fe2",
+      "context": "translation_export.py / _store_smaller_body"
     },
     "translation_export.start.1": {
       "source": "阅读器正在关闭。",
@@ -9050,6 +11560,11 @@
       "source": "导出已过期，请再次导出。",
       "hash": "d2bbb180af64a1968c447b26e7aca6f0a2d1c68b5fe296ab62052a5076a03afc",
       "context": "translation_export.py / _get"
+    },
+    "translation_export.download.2": {
+      "source": "此任务没有下载文件。",
+      "hash": "6ad55671ce8a0d46db07d3ac490fe9c84b460d1788ce4d8290ed6890344319f3",
+      "context": "translation_export.py / download"
     },
     "translation_export.download.1": {
       "source": "译本还未准备好。",
@@ -9257,8 +11772,8 @@
       "context": "translation_store.py / database"
     },
     "translation_store.database.3": {
-      "source": "无法访问 PDF 旁的译本库：",
-      "hash": "e922b8ca5eebdbd72b44347765666f5c8e9cf7bf83e20093fde53e6a6fadf734",
+      "source": "无法访问 PDF 旁的译本库：{0}",
+      "hash": "09b814ec6709c5aabee21f9c1c6a0a4fd5af459e97f4bf248cae75ff13943141",
       "context": "translation_store.py / database"
     },
     "translation_store.job_row.1": {
@@ -9327,8 +11842,8 @@
       "context": "translation_store.py / submit_batch"
     },
     "translation_store.submit_batch.9": {
-      "source": "译文缺少受保护的文字或标识符：",
-      "hash": "6dc20b7a9b22c6f3904f02da9389d5211cb9e20ce08c21e32d43e59d123b50ff",
+      "source": "译文缺少受保护的文字或标识符：{0}",
+      "hash": "1067b1997e9da00068c8c0927970d79639c4b60ba50532d3397c47cac3cf99ec",
       "context": "translation_store.py / submit_batch"
     },
     "translation_store._submit_reviewed.1": {
@@ -9347,8 +11862,8 @@
       "context": "translation_store.py / _submit_reviewed"
     },
     "translation_store._submit_reviewed.4": {
-      "source": "已接受的段落与重试内容不同：",
-      "hash": "22b0b2a201043e7879f5a95761b83c3eaa47e248226cc6b0bc69319a34155d73",
+      "source": "已接受的段落与重试内容不同：{0}",
+      "hash": "0ebfecbbd4cc05981c5651daa0b5fc338d97f5b639071689ea6f1b22bb055f77",
       "context": "translation_store.py / _submit_reviewed"
     },
     "translation_store.page_results.1": {

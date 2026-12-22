@@ -1,8 +1,84 @@
 {
   "locale": "ko",
-  "revision": 140,
-  "version": "0.9.9",
+  "revision": 206,
+  "version": "1.1.22",
   "entries": {
+    "help.shortcuts.title": {
+      "hash": "174d4edafb65edce8109a2e41ee94c875a7ad92f106628700817752a01dfda8c",
+      "text": "읽기 및 주석 단축키"
+    },
+    "help.shortcuts.side": {
+      "hash": "8d4aad02643048fa7b4e610ed548c48f53f9f63a28467c195631fffe72a97f8e",
+      "text": "마우스 4 / 5"
+    },
+    "help.shortcuts.drag": {
+      "hash": "415e900dedb0f33d222ba4d3105d0e597ca9ceaceb9183bdf9d4c5552a5dccbf",
+      "text": "왼쪽 드래그"
+    },
+    "help.shortcuts.edge": {
+      "hash": "f099cd40775df8259fc652dce8bd778cd60bd83ccf5c2eb8f4dad311a3acede2",
+      "text": "컨트롤 테두리"
+    },
+    "help.shortcuts.tab": {
+      "hash": "87659d2415075a556c149646eadf2a5d33f68b6bf480306df3c4a87d12c7e439",
+      "text": "PDF 탭"
+    },
+    "help.shortcuts.history": {
+      "hash": "cc6e6333a4241ae4bbe024d7b583c35850265d2ade9b0a9ad91570c8bc983609",
+      "text": "마우스 4로 뒤로, 마우스 5로 앞으로 갑니다. 이동 중 다시 누르면 이전 목적지에서 다음 이동을 시작합니다."
+    },
+    "help.shortcuts.repeat": {
+      "hash": "60a601f41c30edf8c93a317dae837c2262a940ba7ab88f99a8bf23120c6fe957",
+      "text": "측면 버튼을 누르고 있으면 뒤로 또는 앞으로 계속 이동합니다. 한 번 이동하는 데 0.3초가 걸리고, 도착한 뒤 0.5초 동안 멈췄다가 다시 이동합니다."
+    },
+    "help.shortcuts.highlightOrder": {
+      "hash": "a15364689ae333c41fae67efce9f88f5dc6cac0432c32d96515bba436bb9cb6e",
+      "text": "본문 하이라이트를 선택한 상태에서 문서 순서대로 이전 또는 다음 하이라이트를 선택합니다."
+    },
+    "help.shortcuts.controlOrder": {
+      "hash": "2a1d641cd9778259c5871dbac16885d701f1e9ec0d6af76ffb5b5fb58bf63111",
+      "text": "하이라이트에 연결된 컨트롤을 선택한 상태에서는 이전 또는 다음 하이라이트의 컨트롤로 이동합니다. 연결된 컨트롤이 없는 하이라이트는 건너뜁니다."
+    },
+    "help.shortcuts.connection": {
+      "hash": "fc0108d756c9c567ee49855d692413275691873ac1e12ef20861699785e0aa7d",
+      "text": "C를 두 번 눌러 연결된 표시와 컨트롤 사이를 이동하고 반대쪽을 선택합니다. 하이라이트, 영역, 그림, 이미지에서 사용할 수 있습니다."
+    },
+    "help.shortcuts.marquee": {
+      "hash": "19878efb4f07ad9447d9c6131e455c8f20cbf94a9f49a81463038e8b863e1797",
+      "text": "주석 페이지의 빈 곳에서 아래로 드래그하면 사각형에 완전히 들어온 컨트롤을, 위로 드래그하면 사각형에 닿은 컨트롤도 선택합니다."
+    },
+    "help.shortcuts.add": {
+      "hash": "ab6e70508f809ece3fd23b0a40ce2b18be3cc239d55f7b97990beb8691031c1c",
+      "text": "Shift를 누른 채 컨트롤을 클릭하면 선택을 추가하거나 해제합니다. 새 사각형을 드래그하면 선택에 추가합니다."
+    },
+    "help.shortcuts.subtract": {
+      "hash": "ca718a935dffcf5d421352749d3be4db8a1e909c6ce4159c3fe28b243fdfb53e",
+      "text": "먼저 Shift를 누르고 Alt도 누른 채 사각형을 드래그하면 해당 컨트롤을 현재 선택에서 뺍니다."
+    },
+    "help.shortcuts.axis": {
+      "hash": "04472e315fc18243e963ca9c7a7f0e06be27014cee9a422e92b9f878c25d8730",
+      "text": "컨트롤이나 선택 그룹을 이동할 때 Shift를 누르면 가로 또는 세로로만 이동합니다. 놓으면 자유롭게 움직입니다."
+    },
+    "help.shortcuts.nudge": {
+      "hash": "7b7be51f8c9ea0c950a630e39cd6afd1fa6a4a4a6c0ff1e1e0c46b05cddb0161",
+      "text": "방향키를 한 번 누르면 1픽셀씩 미세 이동하고, 길게 누르면 계속 이동합니다. 여러 개를 선택하면 그룹 전체가 이동하며 Del로 함께 삭제합니다."
+    },
+    "help.shortcuts.translation": {
+      "hash": "50046e9270af21bddd15582959449069b1fe56d696d83cc7fc2edf79af1423d9",
+      "text": "번역 덮어쓰기 모드에서는 양쪽 Alt 키 중 하나를 눌러 원문을 봅니다. ‘Alt를 눌러 번역 보기’ 모드에서는 번역을 보며, 키를 놓으면 원래 보기로 돌아갑니다."
+    },
+    "help.shortcuts.fit": {
+      "hash": "9987f651497d6e1966f339eaa58747e12a150688632069e6f5619d5fb156b6d9",
+      "text": "주석 상자나 링크의 옆 테두리를 두 번 클릭하면 너비를, 위아래 테두리는 높이를, 오른쪽 아래 모서리는 둘 다 내용에 맞춥니다."
+    },
+    "help.shortcuts.saveTab": {
+      "hash": "a3ee5f4197f359365ec4fae16cf1d85321648fa81af0637e9443d4516d6d6005",
+      "text": "PDF 탭을 두 번 클릭하면 해당 문서를 저장합니다."
+    },
+    "help.shortcuts.cursor": {
+      "hash": "897f545eff5a92d9ddfad2a2e92b64ed95c78a404cddb5bc2b8e5f46be9cf51b",
+      "text": "도구 모음의 포인터 메뉴에서 텍스트를 선택할 때와 기존 하이라이트를 선택할 때의 팝업을 각각 설정할 수 있습니다."
+    },
     "ai-annotation-ops.ui.1": {
       "hash": "9cebfb4699b6e7a977e067c1f6dd0dd53ddf0a94900e072c5fd5a00f01e864b4",
       "text": "PDF 페이지 번호가 잘못되었습니다."
@@ -136,8 +212,8 @@
       "text": "사용자의 원문 표시가 이 컨트롤과 연결되어 있어 기존 링크를 유지했습니다."
     },
     "ai-annotation-ops.stageAnnotationOps.7": {
-      "hash": "de436e7a05c483d6e4720f739d1f61afc67df2b618d8ac52c98adc7f06181ec0",
-      "text": "텍스트 하이라이트, 영역 또는 연결 가능한 펜 획을 원문으로 선택하세요."
+      "hash": "e3bc9b5a2a55725408bb91c1adc46e02f920d9671389b6229cdc80f1237a1b3f",
+      "text": "원문으로 사용할 텍스트 하이라이트, 영역, 이미지 또는 연결 가능한 펜 획을 선택하세요."
     },
     "ai-annotation-ops.stageAnnotationOps.8": {
       "hash": "049c96315459a326073d7cfd736c1e3d390543252a7e1420f96c2af153627354",
@@ -1088,8 +1164,8 @@
       "text": "페이지에 사각형을 그려 해당 영역에 주석을 추가하세요"
     },
     "app.setTool.3": {
-      "hash": "ab845c7456e11d33b7bfe147bb165e72fb22fb01bd8b258b710a4cdc0905eec9",
-      "text": "자유 그리기 · Shift를 누른 채 클릭하여 꺾은선을 그리고 놓아서 완료 · 가로/세로 스냅 · Esc 취소"
+      "hash": "d1546206cce332e1a4a00d8bf0839cb8786b97481100ba927b3179f521a5d19a",
+      "text": "자유 그리기 (B) · Shift를 누른 채 클릭하여 꺾은선을 그리고 놓아서 완료 · 가로/세로 스냅 · Esc 취소"
     },
     "app.setTool.4": {
       "hash": "e1402fdb27aa1410bee7cc24e97e37819b237b78777482d5d5cf526799a8e261",
@@ -1359,10 +1435,6 @@
       "hash": "7345ed45ce936fffac229d92ac568e989ea7714493c7668549b49fda288e23a4",
       "text": "종료"
     },
-    "app.ui.41": {
-      "hash": "6bf254e73bded4edf7bf26f31c9b5996fa9be3c45230344e6c98c38dd5a00881",
-      "text": "문서를 열거나 창을 전환하는 중입니다. 잠시 후 종료하세요."
-    },
     "app.ui.42": {
       "hash": "5ebafc630f3b9e940f1a3f5162783e7bb00d0262516e6863be31c22a31ad6cb3",
       "text": "노트 가져오기가 끝나지 않았습니다. 작업을 완료하거나 취소한 후 종료하세요."
@@ -1398,14 +1470,6 @@
     "app.ui.50": {
       "hash": "822dfb2576834ca71431f45cbee2ceeb2489a58ab1b65a8b8d5166a419753219",
       "text": "창을 열어 두고 내용을 보존했습니다. 종료를 다시 시도하세요."
-    },
-    "app.openExplorerFile.2": {
-      "hash": "fdedb3b6cf00e3cc881698732b9f672d6b288eb5b6e2aaca24d9c781f039a6a7",
-      "text": "{0} 여는 중"
-    },
-    "app.resolveExplorerFile.1": {
-      "hash": "d6210c25b8d7aeda81126c4a65b5d5c3db7e36e0ab88c74113bc9491d00210f7",
-      "text": "현재 주석 편집을 완료한 후 이 PDF를 여세요."
     },
     "app.startExplorerReceiver.1": {
       "hash": "b471015da903809c0e72793d62e995d535a1c784c9b0b34fc6c4117c04e00c69",
@@ -2095,6 +2159,10 @@
       "hash": "eba44824420038799571535f06bc7ec876a2c00c41368c9001359584d97ca70d",
       "text": "점선 밑줄"
     },
+    "leaf-highlight.ui.12": {
+      "hash": "3978a356f89e996e3cae2849e6b2be472bca879b8e702c678bdee3f7181ed082",
+      "text": "파선"
+    },
     "leaf-highlight.ui.6": {
       "hash": "b51f54be7e9f2805d17fca972774adc40c1c27b5dc81a956c5ba800d2d37aa0e",
       "text": "물결 밑줄"
@@ -2242,10 +2310,6 @@
     "ocr-panel.sync.43": {
       "hash": "8a215ce4ea631f7a3932ef32a6bbc4b7c9e0926063b7c1b8438864a6d92b7cc2",
       "text": "텍스트를 찾지 못한 페이지: {0}"
-    },
-    "ocr-panel.refresh.2": {
-      "hash": "2b6a054db0931d3b9f59f6dc07e04252c5848968c64bcbb170be881ae86d685b",
-      "text": "『{0}』의 OCR이 완료되어 검색 가능한 버전으로 전환했습니다."
     },
     "ocr-panel.createOcrPanel.1": {
       "hash": "b1d84462d9e31d2ed4940cd49c21c97e0460072c489d480e7324b5feab1b2d38",
@@ -4768,8 +4832,8 @@
       "text": "펜"
     },
     "index.html.44": {
-      "hash": "9debf0fbd1aebe9e0835265a89de88c91e92d0df06f10fb59f57d192031d7a1b",
-      "text": "펜 (P) · Shift를 누른 채 연속 클릭해 꺾은선 그리기, 놓으면 완료 · 가로/세로 스냅"
+      "hash": "ea498b8fb7c213c708ed69eac3dbc0dbf234e74c674938e7b68d9bb914b74f43",
+      "text": "펜 (B) · Shift를 누른 채 연속 클릭해 꺾은선 그리기, 놓으면 완료 · 가로/세로 스냅"
     },
     "index.html.45": {
       "hash": "2045869cfd4b89ce7c2d85929cdd7612f20a753c7cdbbbd4b5abad3d003b28f5",
@@ -5412,8 +5476,8 @@
       "text": "읽기 위치"
     },
     "index.html.201": {
-      "hash": "c50686752f0250d9057f7890c384be21b0727de28fbf5c5281278820ffb6d4a0",
-      "text": "가로·세로 휠, 오른쪽 드래그 또는 확대/축소를 멈춘 뒤 약 1.5초 후 위치를 기록하며 연속 조작은 묶습니다. 마우스 4/5 버튼으로 캔버스 및 UI 배율과 가로세로 위치를 함께 복원합니다. 스크롤 막대 드래그와 페이지 이동도 기록하며 카드·표 내부 스크롤은 제외합니다. 상단 페이지 번호 입력 후 Enter로 0.5초간 이동하며 그동안 스크롤을 잠급니다. 읽기 기록은 주석 실행 취소와 별도입니다."
+      "hash": "2a26f757a57f7bf9eb9d77cda58a4b970e606b951ca34c8f766c227dd7d5349f",
+      "text": "가로·세로 휠, 오른쪽 드래그 또는 확대/축소를 멈춘 뒤 약 1.5초 후 위치를 기록하며 연속 조작은 묶습니다. 마우스 4/5 버튼으로 캔버스 및 UI 배율과 가로세로 위치를 함께 복원합니다. 스크롤 막대 드래그와 페이지 이동도 기록하며 카드·표 내부 스크롤은 제외합니다. 상단 페이지 번호 입력 후 Enter로 0.3초간 이동하며 그동안 스크롤을 잠급니다. 읽기 기록은 주석 실행 취소와 별도입니다."
     },
     "index.html.202": {
       "hash": "3b20e67ab6691da14e1acd15d5a52dab5d7a18fbe94074a1faa45a3463e56194",
@@ -5900,12 +5964,12 @@
       "text": "파일명에 Windows가 지원하지 않는 문자 또는 예약 이름이 있습니다."
     },
     "document_files.recover_one.1": {
-      "hash": "e0a7f12d01b1f8ab1172d54905e969079c4dfe07cefa2bd1db6cd8e7edb716d2",
-      "text": "복구 중 같은 이름의 다른 파일을 찾았습니다. 두 파일을 보존하고 확인하세요:"
+      "hash": "07a77b32edf2582a109d1109888cbdcc756d203a963290b154e84c31b023694a",
+      "text": "복구 중에 이름이 같은 다른 파일을 찾았습니다. 두 파일을 모두 보관하고 확인하세요: {0}"
     },
     "document_files.change.1": {
-      "hash": "1b7651f744ac9c33873c8e2b4a1a4cb7ba244da976a3be2a42ef6424d7821e7b",
-      "text": "파일 작업에 실패했습니다. 대상 위치, 파일 사용 여부 및 디스크 공간을 확인하세요:"
+      "hash": "3f6fd3283545e055408b2287862ee44e99b2db95c052e29a6d2748687604f3e2",
+      "text": "파일 작업에 실패했습니다. 대상 위치, 파일 사용 여부, 디스크 공간을 확인하세요: {0}"
     },
     "document_files._change.1": {
       "hash": "5d7e6effad28c63564bfaf92383de31801d76a4e4cfef544974afa46223bd6f5",
@@ -5972,8 +6036,8 @@
       "text": "번들 브라우저의 접근 권한을 설정할 수 없습니다."
     },
     "launcher.grant_browser_acl.2": {
-      "hash": "2c778e19eb17e85567fc887ef4561ae55663097f5827056ba658ab5f23f85942",
-      "text": "번들 브라우저의 접근 권한을 설정할 수 없습니다:"
+      "hash": "12fb25152965ff0f5effdcdd7b8e42c203f36ecc518b96cf7d73c1f7be551e01",
+      "text": "번들 브라우저의 접근 권한을 설정할 수 없습니다: {0}"
     },
     "launcher.staged_browser.1": {
       "hash": "c08f84fcb80802208a4fea27da71a4b6a428b7309ae34fdc5ec93d5f4567dd7a",
@@ -6027,10 +6091,6 @@
       "hash": "65f87bd86f9e426d678b542a698412d604d62790a831217067cdc1c64df094d8",
       "text": "창을 닫을 때 열려 있던 탭을 기록하지 못했습니다: {0}"
     },
-    "native_windows.reveal_file.1": {
-      "hash": "2e058b3d3f3cb860e7d6ef6f7836dcf8353598b4419ba930b43519c2e7c7d4f5",
-      "text": "폴더에서 PDF를 표시하려면 Windows 파일 탐색기가 필요합니다."
-    },
     "ocr_component._manifest.1": {
       "hash": "cb2ea143638f5a1410dc56e427b3b134d1e45ce617e78e4dfd5fa007887303e5",
       "text": "구성 요소가 이 PDF Noter 버전과 맞지 않습니다. 해당 OCR ZIP을 선택하세요."
@@ -6060,8 +6120,8 @@
       "text": "OCR 구성 요소가 크기 제한을 초과합니다."
     },
     "ocr_component.install.4": {
-      "hash": "e51a867545e1c3e7ab1017915740507d4cea88301f73990932e8b0429b8bb605",
-      "text": "OCR 구성 요소 파일이 손상되었습니다:"
+      "hash": "1b19a3d49cc2ecd5fac13cfab123ae54a0631f8dd87beaa7178782b1d00d6abc",
+      "text": "OCR 구성 요소 파일이 손상되었습니다: {0}"
     },
     "ocr_jobs.fetch.1": {
       "hash": "0b9e29e41fd2ae8bafc806bf5c6fa40cdbf72e785e7c33b147ad407df207ed24",
@@ -6116,8 +6176,8 @@
       "text": "원본이 변경되어 버전 교체를 중단했습니다."
     },
     "ocr_jobs.worker.1": {
-      "hash": "4ee97a0e4d548cc02d5387905f8f569a94e4d53048fe04366c141feb91a124ce",
-      "text": "OCR 프로세스가 완료되지 않았습니다. 다음을 확인하세요:"
+      "hash": "05fb425264de1093cf609d80b8b9a4d22ceaaf90232eb2058bd30511a9087ad7",
+      "text": "OCR 프로세스가 완료되지 않았습니다. {0}을 확인하세요"
     },
     "ocr_jobs._command.1": {
       "hash": "3e7e4b5ad42fc3af845782ddb03b2abda32de5d083e323c9facdcc318c319e46",
@@ -6176,8 +6236,8 @@
       "text": "PDF 또는 주석을 사용하는 다른 프로그램을 닫으세요."
     },
     "ocr_publish.publish.3": {
-      "hash": "d579c7df51e623df539b7cb471ac8ff65994a755ddd0777303cc927113fbb669",
-      "text": "버전 교체 중 파일에 접근할 수 없습니다:"
+      "hash": "a3529553b8367331af1a132791d319567352641d482980914e86d12928ba0882",
+      "text": "버전을 교체하는 동안 파일에 접근할 수 없습니다: {0}"
     },
     "ocr_publish._publish.1": {
       "hash": "98bef46e144221654bd70cd43ecd9b3e1978886b63b781cfa437d684c403b32f",
@@ -6264,8 +6324,8 @@
       "text": "SVG 크기가 잘못되었습니다."
     },
     "pdf_backend._add_vector.2": {
-      "hash": "3de105718962d52b09c816d695712d54839b951094dfb9f31bdf5d83650443ff",
-      "text": "SVG를 가져올 수 없습니다:"
+      "hash": "7ee2fca7e22f1c793cbfbb0912e3ac864eb3e7dea1272dc118e74cafceb8dafb",
+      "text": "SVG를 가져올 수 없습니다: {0}"
     },
     "pdf_backend.original_file_path.1": {
       "hash": "2b6866ebb7fadff99fd71f2de3d2f4fc78ba05736598b58acb2cb96d9051fb78",
@@ -6322,10 +6382,6 @@
     "server._route.3": {
       "hash": "c250e039728cc0ef5c6e02f26aa34f69da6f734365468f0160c1326484e7929c",
       "text": "오프라인 OCR 구성 요소 ZIP을 선택하세요."
-    },
-    "server._route.4": {
-      "hash": "199335612466ebbdb2983a02dc64df114bfad0a9cd391137cdd120bc0581fdea",
-      "text": "OCR 구성 요소를 설치할 수 없습니다:"
     },
     "server._route.5": {
       "hash": "b18c837391f3b881eef0231de1999ba1648f9ebf8890748dc32744430d3b53af",
@@ -6680,8 +6736,8 @@
       "text": "번역본 라이브러리가 현재 PDF의 내용과 일치하지 않습니다."
     },
     "translation_store.database.3": {
-      "hash": "e922b8ca5eebdbd72b44347765666f5c8e9cf7bf83e20093fde53e6a6fadf734",
-      "text": "PDF 옆의 번역본 라이브러리에 접근할 수 없습니다:"
+      "hash": "09b814ec6709c5aabee21f9c1c6a0a4fd5af459e97f4bf248cae75ff13943141",
+      "text": "PDF 옆의 번역본 데이터베이스에 접근할 수 없습니다: {0}"
     },
     "translation_store.job_row.1": {
       "hash": "3e3fac49a4e44a9c4491145197e57852e81e07ca0456b5f709b4c4da07684b1b",
@@ -6736,8 +6792,8 @@
       "text": "배치와 동일한 모든 단락 번호를 한 번에 제출하세요."
     },
     "translation_store.submit_batch.9": {
-      "hash": "6dc20b7a9b22c6f3904f02da9389d5211cb9e20ce08c21e32d43e59d123b50ff",
-      "text": "번역문에 보호된 텍스트 또는 식별자가 빠졌습니다:"
+      "hash": "1067b1997e9da00068c8c0927970d79639c4b60ba50532d3397c47cac3cf99ec",
+      "text": "번역문에서 보호된 텍스트 또는 식별자가 누락되었습니다: {0}"
     },
     "translation_store._submit_reviewed.1": {
       "hash": "ced437f1dba94b46ef75a414f3436bad86aec21b2938183d885c3d8584a5328b",
@@ -6752,8 +6808,8 @@
       "text": "next로 이 배치를 읽고 처리할 모든 단락 번호를 제출하세요."
     },
     "translation_store._submit_reviewed.4": {
-      "hash": "22b0b2a201043e7879f5a95761b83c3eaa47e248226cc6b0bc69319a34155d73",
-      "text": "이미 수락한 단락이 재시도 내용과 다릅니다:"
+      "hash": "0ebfecbbd4cc05981c5651daa0b5fc338d97f5b639071689ea6f1b22bb055f77",
+      "text": "이미 승인된 단락이 재시도한 내용과 다릅니다: {0}"
     },
     "translation_store.page_results.1": {
       "hash": "eb2da1de3e0332a8a7d894d2c0e88e0e668b127f98ef3172d4b4cf4f72025d5e",
@@ -7343,10 +7399,6 @@
       "hash": "1309a3dd5486e4ff9ee2103ef38014119780af34536652fde4ad9487578dfc01",
       "text": "버전 분류별 탐색"
     },
-    "agent_setup.prompt.1": {
-      "hash": "3c694d5a956aeea625b39800f99aa49df4aadfe09cf283213ba6ba87a0a473f1",
-      "text": "현재 사용자의 이 Agent에서 PDF Noter를 사용할 수 있게 설정해 주세요. 등록 이름은 pdf_noter로 하고, stdio 명령에는 인수 없이 절대 경로 {0}을 사용하세요. 다른 MCP, Skill, 규칙은 유지한 채 설정을 병합하세요. 현재 클라이언트가 지원하는 사용자 수준 MCP 설정을 사용하고 연결을 다시 불러오세요. 방금 등록한 pdf_noter에서 get_setup_guide를 호출하고 반환된 설치 지침에 따라 이 클라이언트에 Skill을 설치하세요. 전역 규칙에는 반환된 한 줄만 추가하고, 다시 실행할 때는 같은 항목만 업데이트하세요. 주석 스타일은 제가 지정합니다. 설정을 마치면 이 클라이언트에서 새로 연결한 뒤 {\"challenge\":\"{1}\"}을 인수로 complete_setup을 호출하세요. 도구 응답을 확인해 완료 여부를 알려 주세요."
-    },
     "agent_setup.guide.1": {
       "hash": "ccaac5afefd4187b23888d660905b218c71deeb39f657b693a1b854fcb7c8a79",
       "text": "PDF Noter를 조작할 때는 pdf-noter Skill과 pdf_noter MCP를 사용하세요."
@@ -7387,17 +7439,13 @@
       "hash": "6b6ae2119d8bc95036cfafd8452e5e46abcfccb206e9e3aa2a035fe0a3ea9a61",
       "text": "유효하지 않은 외부 웹 링크입니다."
     },
-    "external_links.open_browser_url.2": {
-      "hash": "f2009a5e453e64a2cebe5fc04fcdb6fc2203795cb096675119ffca8fa27bceab",
-      "text": "Windows용 PDF Noter에서 외부 링크를 여세요."
-    },
     "launcher.browser_cache_directory.1": {
       "hash": "5fd2237255d80cf1cd13a8c7661f2418887fde11de2dac7855878665887112ed",
       "text": "(ACL 미지원)"
     },
     "launcher.browser_cache_directory.2": {
-      "hash": "f69cdb54daa702e26962acd0421b534909b086c6accfabec980b93a19aaa74aa",
-      "text": "Chromium 샌드박스에는 쓰기 가능하고 Windows 액세스 제어를 지원하는 캐시 디렉터리가 필요합니다. 현재 사용자의 TEMP를 쓰기 가능한 NTFS 디렉터리로 설정한 뒤 다시 시도하세요. 확인한 위치:"
+      "hash": "9a739153d2276cc14d7ccb4ae9c166bb46ed8a3298f0b10c89e6f313dfb008f5",
+      "text": "Chromium 샌드박스에는 쓰기 가능하고 Windows 액세스 제어를 지원하는 캐시 디렉터리가 필요합니다. 현재 사용자의 TEMP를 쓰기 가능한 NTFS 디렉터리로 설정한 뒤 다시 시도하세요. 확인한 위치: {0}"
     },
     "native_windows._register_pdf_reader.1": {
       "hash": "52ab6bf686443aebba2d69e6c381629911f92bbc86a27716da8474a43435ad88",
@@ -7555,10 +7603,6 @@
       "hash": "37f611c6f04ece4d346f20d1dd462ee1d30805e4a4d258435ab40eb0902e48ee",
       "text": "먼저 Windows 기본 앱 설정을 열지 확인해 주세요."
     },
-    "server._route.23": {
-      "hash": "f07fce65f1513f03f55b1d5232c47dc9408d011c5129e50c67308026fc76e757",
-      "text": "Windows 기본 앱 설정을 열 수 없습니다."
-    },
     "server._route.15": {
       "hash": "1c559c956043408a0b9b181e9e8878b6065ba526bd8a6a0eb972ea6619cdad2b",
       "text": "PDF Noter 데스크톱 기본 창에서 외부 링크를 여세요."
@@ -7571,9 +7615,1977 @@
       "hash": "f21c4b89119538ec34d56996962e000f74cac3bbc0f621e38f8861a27cae33ee",
       "text": "외부 링크 열기가 꺼져 있습니다."
     },
-    "server._route.18": {
-      "hash": "09d882117e88232f4a684efb38d5d03970ec8648ddbe589ee840bb11efc9c10d",
-      "text": "외부 링크를 열 수 없습니다."
+    "cursor.options": {
+      "hash": "88609a8ec7dcd3a003fa171a8dad475da8cc2397873489fc600dce187231521b",
+      "text": "포인터 옵션"
+    },
+    "cursor.hideMarkPopup": {
+      "hash": "7907d00edce720ef5754c902822c9c9a39470813514d816f5605a41db91a4e72",
+      "text": "기존 표시를 선택할 때 주석 도구 모음 숨기기"
+    },
+    "cursor.unboundControl": {
+      "hash": "422a230309c67303a31b79d77e4c67721b38d4054569332bbf1fc771611e5a24",
+      "text": "이 개체는 텍스트 하이라이트에 연결되어 있지 않습니다."
+    },
+    "search.replace.toggle": {
+      "hash": "f1db89d3cbb8557a6597912eaa963935c5a9919823de808df59149b5b12d86f8",
+      "text": "바꾸기…"
+    },
+    "search.replace.placeholder": {
+      "hash": "9ee7de64d14e245fb86cdec4242016034bb9595d642622f8a57fa36bde494be2",
+      "text": "바꿀 내용…"
+    },
+    "search.replace.value": {
+      "hash": "7d37f059645bf210d081ffac012bd8d7c9a42b27ad323d7ec3c6e10183887e35",
+      "text": "바꿀 내용"
+    },
+    "search.replace.next": {
+      "hash": "d5a64934ff1bba862a2fec3b27f884e7beda424f77493b6d9eb257637e83dab8",
+      "text": "다음 찾기"
+    },
+    "search.replace.one": {
+      "hash": "131b13aa265996df5823e98d08c6e48659c1ff809eb97baefa528ce8e3b48021",
+      "text": "바꾸기"
+    },
+    "search.replace.all": {
+      "hash": "2357445f30da54fb82a693283834ff9ffe2a80255c52774a4f66cc827968f234",
+      "text": "모두 바꾸기"
+    },
+    "search.replace.requireObjects": {
+      "hash": "fd092107dfb933300f817d97dbe90882091a021733d1efc97cf305d70b58f7a1",
+      "text": "바꾸려면 PDF 본문을 선택 해제하고 주석 또는 링크를 선택하세요."
+    },
+    "search.replace.locate": {
+      "hash": "53faf312a8c204e7f0cf2a2cbd200995360ad89de2cde25532071f5749f5dfe3",
+      "text": "바꿀 텍스트를 다시 찾아 주세요."
+    },
+    "search.replace.stale": {
+      "hash": "da5b3f5c09d43ceb81f610302f040e29dc7046edf17a0e6cea2da5910091774c",
+      "text": "텍스트가 변경되었습니다. 갱신된 검색 결과를 확인하세요."
+    },
+    "search.replace.count": {
+      "hash": "eb2b67a8d3e84bd05240ad35355e06762d2ca2b0984f4e1e3342fca102952761",
+      "text": "{0}곳을 바꿨습니다"
+    },
+    "search.replace.skipped": {
+      "hash": "2b3ff70d2cd8f6bcc965d05b8531380758fee831045696e9bd015096c819ca6a",
+      "text": "단락이나 셀에 걸쳐 있거나 정확히 대응할 수 없는 일치 항목 {0}개를 건너뛰었습니다"
+    },
+    "help.shortcuts.replace": {
+      "hash": "12c0544331ff3e9f2b5b65ded768c8ff8ff25192a8e1aff4aeb2bb629a4b6095",
+      "text": "PDF 본문을 선택 해제하고 주석이나 링크를 선택하면 주석 본문과 링크 설명을 바꿀 수 있습니다. 하나씩 또는 모두 바꿀 수 있으며, 모두 바꾸기는 한 번에 실행 취소할 수 있습니다."
+    },
+    "help.shortcuts.multiCaret": {
+      "hash": "a9d03e34c1252619ad2640c290c63210224ab51bfc9b3ab8ed5ae254c9d84ffd",
+      "text": "주석 본문을 두 번 클릭하면 그 위치에서 편집합니다. Alt를 누르고 클릭해 커서를 추가하거나 해제합니다. Esc를 누르면 커서가 하나로 돌아오고 다시 누르면 닫힙니다. 붙여넣을 줄 수가 커서 수와 같으면 문서 순서대로 한 줄씩 배분합니다."
+    },
+    "help.shortcuts.selectCells": {
+      "hash": "4432caaf582ed5736fe4adceb5e1216c15083dddf689868f0becf64ea150d40e",
+      "text": "표에서는 커서가 있는 각 셀의 내용만 선택합니다."
+    },
+    "help.shortcuts.emptyIndent": {
+      "hash": "93a57c505c2a39b42a59de7007ea3dcdc87c3f464e386c6d678453e0ec7fa3f8",
+      "text": "빈 줄에서는 목록 기호를 지우고 들여쓰기를 한 단계씩 줄인 뒤 윗줄과 합칩니다."
+    },
+    "help.shortcuts.fieldCorner": {
+      "hash": "bcf87225127fbfa32d1d56b6ef4541dc6a5578a7e967c64492d1ab8057cf7979",
+      "text": "편집 영역 오른쪽 아래"
+    },
+    "help.shortcuts.enlargeField": {
+      "hash": "8399cddf5e9f2cf36774ba5fca6b4d592d4e52d43896b1c4939a911a236de886",
+      "text": "편집 영역 오른쪽 아래 모서리를 두 번 클릭하면 일시적으로 확장됩니다. 여유 공간에 따라 너비와 높이를 각각 800 × 480 화면 픽셀까지 늘립니다. 이미 더 큰 치수는 유지합니다. 다시 열면 주석 상자 크기로 돌아갑니다."
+    },
+    "ai-batches.dispatch.29": {
+      "hash": "0692320852b91327395704c9625adb369fb58faccd114a34033dc99190f2cb62",
+      "text": "이 탭에서 진행 중인 배치를 찾을 수 없습니다."
+    },
+    "ai-batches.dispatch.30": {
+      "hash": "5450819f91fbe55ab1ba5682faf138feba635bbfa34ed50529c11fd8eaf9a47b",
+      "text": "주석 열의 배치를 보려면 페이지 번호를 지정하세요."
+    },
+    "annotation-editor.createAnnotationEditor.70": {
+      "hash": "53b82eb13ce497489f409577d1e325b5d90c66de6a19e2e96dd192047bc1bca5",
+      "text": "주석 상자 배율"
+    },
+    "annotation-editor.createAnnotationEditor.71": {
+      "hash": "b762aec769a35fff251ab2891c32a7bc01fa6204cf09c38be2b15dafb55e7702",
+      "text": "배율"
+    },
+    "annotation-editor.createAnnotationEditor.72": {
+      "hash": "253c8936aa89ac92369aadeafd2865432eb740884d517cb9536f56b19e1d4909",
+      "text": "주석 상자 배율 {0}단계 · {1}%"
+    },
+    "annotation-editor.createAnnotationEditor.73": {
+      "hash": "1d5dcbdd9f2ce56880c416045ee6b3724a29c9d1350d576723b129c47feac8a6",
+      "text": "탭 문자 삽입"
+    },
+    "annotation-editor.createAnnotationEditor.74": {
+      "hash": "3fd0195859cd44f3e4c72253ea491813cff00783066ad6b3a154c077fd3a0236",
+      "text": "이미지 위치로 이동"
+    },
+    "app.installAiChanges.1": {
+      "hash": "1643fbc5261d280e1b1a082e389aa8c682af7feb0bf5a9f9e3ec0575aca98ba9",
+      "text": "먼저 노트 동기화 충돌을 해결하세요."
+    },
+    "app.addTabCommands.6": {
+      "hash": "db8916f891f37a46a6314b638ced3ccd602165ae7649e22e3f43084225a744e4",
+      "text": "노트 동기화 설정"
+    },
+    "app.saveNow.4": {
+      "hash": "416effe67ad54e6789d31a1acbb333bd42a73d8aa687f13e813f5295b8c967ae",
+      "text": "이 노트의 동기화 충돌을 처리 중입니다. ‘병합 완료’를 사용하세요."
+    },
+    "app.syncReadingModeControls.2": {
+      "hash": "dce8e4ac1d65ab2c0d174e09c5df396f65e3a0886e01fc546be529f9d3bca040",
+      "text": "집중 읽기, 한 줄에 {0}페이지"
+    },
+    "app.closeTab.1": {
+      "hash": "13df1c1bf35c3a053d172b2a8acd92b0bc92580ce28094f34da132631d0308a9",
+      "text": "동기화 내용을 적용 중입니다. 잠시 후에 탭을 닫으세요."
+    },
+    "app.align.1": {
+      "hash": "945f09db9885712ced3f42152062fc82b300ef3fef451946b1a564979ac002e4",
+      "text": "주석 열에 공간이 부족해 선택한 방식으로 배치할 수 없습니다."
+    },
+    "app.ui.2": {
+      "hash": "7f1d0cd98b6e1b59939c22827cb54744c3c0ec92349f4e9c85fdfc6851e29799",
+      "text": "동기화 내용을 적용 중입니다. 잠시 후에 종료하세요."
+    },
+    "app.ui.3": {
+      "hash": "46bbef59f30106f3b381d228267c4d82ffcb1189396e31d472daa1ccf8dc1d40",
+      "text": "창을 전환하거나 파일을 처리 중입니다. 잠시 후에 종료하세요."
+    },
+    "context-menu.addContentCommands.18": {
+      "hash": "3bf80228de8cb64171a5a76ec78fed695ce0dd2402d034b7b08b752f2297f91c",
+      "text": "원본 이미지 보기"
+    },
+    "editor-images.embeddedFile.1": {
+      "hash": "c9660c8767621933d66aeefa63e527f13ca43d33c061a0b5ac88fc18c8c62f59",
+      "text": "클립보드 이미지가 너무 큽니다."
+    },
+    "editor-images.insert.1": {
+      "hash": "8e0bdcff0b6a166e2bd11fbc890a370adda39c2a832be0d84d82367014f17a40",
+      "text": "편집 위치가 바뀌었습니다. 이미지를 다시 삽입하세요."
+    },
+    "editor-images.insert.2": {
+      "hash": "49d50ad052605928f568a526283714898989a126c36511998c7a6cc9e3dd08ee",
+      "text": "먼저 주석에서 이미지를 삽입할 위치를 선택하세요."
+    },
+    "image-clipboard.cleanCaption.6": {
+      "hash": "6b523bddce7c92a7044cee40bf92a35c436a867e2c2b0be3ba29db00c05aecfe",
+      "text": "클립보드에 있는 주석 상자의 배율 단계가 올바르지 않습니다."
+    },
+    "note-sync-views.drawCommits.1": {
+      "hash": "bd3e9a242ecfa81c2c9643cf25887928f41ee898811d1d6dcade5cf14b58254c",
+      "text": "아직 로컬 커밋 기록이 없습니다."
+    },
+    "note-sync-views.describe.1": {
+      "hash": "077a6d37719a0e21e68abe1bf3ec7b83cd05069cec86570c16de88640ffc519f",
+      "text": "삭제됨"
+    },
+    "note-sync-views.manualFields.1": {
+      "hash": "014a11b33b8e27484b0b4b89761eff091b939d5802ce27e1abd1529509dc09b7",
+      "text": "기준으로 삼을 버전"
+    },
+    "note-sync-views.manualFields.2": {
+      "hash": "4fb8d27ef4c8a70c7e217c091d7a3f547fe77f8019b55fff582ec7dc0ae8bd6d",
+      "text": "로컬 버전 기준"
+    },
+    "note-sync-views.manualFields.3": {
+      "hash": "df0edf53193249c492987be7fc3afb88b11cecc3438b3381f3311eeb535317ef",
+      "text": "원격 버전 기준"
+    },
+    "note-sync-views.refresh.1": {
+      "hash": "5484805add5582525620268f16a2350dae4360cacc75a3ba98dd370dbeeb46fd",
+      "text": "가로 위치"
+    },
+    "note-sync-views.refresh.2": {
+      "hash": "985aade0a01364fde717c98e4da1c08fbd139782ab6c3da1bca517ea17b94200",
+      "text": "세로 위치"
+    },
+    "note-sync-views.refresh.3": {
+      "hash": "2ddef0ebded3937a784a38d762728d5664c18d7d690326f2c3b0b80cbc300d3b",
+      "text": "주석 본문"
+    },
+    "note-sync-views.manualFields.4": {
+      "hash": "3108e77b47d4d8b2ccc49b94b255a7c1dc552b3e71afaf237e5c291af0276309",
+      "text": "편집 결과 적용"
+    },
+    "note-sync-views.go.1": {
+      "hash": "8a94c4a1cdbd821ebbd32eff1549e6ae9ebcbc540dcd39c933d1ea2177d1ce5f",
+      "text": "로컬"
+    },
+    "note-sync-views.go.2": {
+      "hash": "edca84b97c5d90b84b313c9ad357e4adc1c07b6b4a953d49c24982534a5ad3b0",
+      "text": "원격"
+    },
+    "note-sync-views.go.3": {
+      "hash": "1b5d13007a179d7ad73ecfcc94d44f271afae390f512d453b127d2077f0fc456",
+      "text": "로컬 버전 사용"
+    },
+    "note-sync-views.go.4": {
+      "hash": "2c840370279057074958f6896e722f16f47a9709fb1654d5d9a47032a5711616",
+      "text": "원격 버전 사용"
+    },
+    "note-sync-views.go.5": {
+      "hash": "b2a4e4dce0b746fcf708fe88495226f318ecba4e10ba22a01688fb6a660dea0e",
+      "text": "두 버전 모두 유지"
+    },
+    "note-sync-views.go.6": {
+      "hash": "9d89b87efd04e1739582f320055428d92aac6bc25c5346abd6abec2170bc1968",
+      "text": "수동 병합"
+    },
+    "note-sync-views.changeText.1": {
+      "hash": "82bcebf456a0f522d9ace58a89812f5bdd71d7b67e0f50ee6e1767799094c108",
+      "text": "주석 추가"
+    },
+    "note-sync-views.changeText.2": {
+      "hash": "5e807b376ee84424eb4287c9836803b1b5a1f47c8c6fb45d8a48e6ea567ad482",
+      "text": "주석 수정"
+    },
+    "note-sync-views.changeText.3": {
+      "hash": "1e242ad3c4a5cc394e2c42aa573841a1c1fd1aac555cdb21c7a06dbca0f38bbc",
+      "text": "번역본 변경"
+    },
+    "note-sync-views.changeText.4": {
+      "hash": "06764fac60112eb744a3e3d510e38d191eba228fb673dd83fa671f01f7bf8cb1",
+      "text": "원문 변경"
+    },
+    "note-sync-views.changeText.5": {
+      "hash": "3808162610c9c7732d08ccddbc1067cffbaf28bd7386a38ba1337ca9f8c3216d",
+      "text": "AI 기록 변경"
+    },
+    "note-sync-views.changeText.6": {
+      "hash": "e9ea7fa4bccff298b7e8afb130ebf382e028f483cf3d8e95ee975d89393c3f3b",
+      "text": "AI 배치"
+    },
+    "note-sync-views.changeText.7": {
+      "hash": "c7225dbf105eeed5ba8d667dd1d85f7bbbc4c6befe31fb95ec976779c0c9b22e",
+      "text": "첨부 파일"
+    },
+    "note-sync-views.changeText.8": {
+      "hash": "0c0c4dcb33a36a3a7eed377e97f095e89271ed66c35c9ebaf28299fca018d590",
+      "text": "페이지 번호"
+    },
+    "note-sync.ui.1": {
+      "hash": "1df98353fd7d031f73ebe2383271a2e8b6d704be2ce849e802b74757d3564ba4",
+      "text": "실험적 동기화 꺼짐"
+    },
+    "note-sync.ui.2": {
+      "hash": "ab8e47e84200bb3537d0b4bfd867ca41d8c2c8d5a006a4172fdd3710089c7697",
+      "text": "원격 저장소에 연결되지 않음"
+    },
+    "note-sync.ui.3": {
+      "hash": "b073db9c0bd6f2edb13632e70fd7709039504a4eafca09b18aaa576c97b89a37",
+      "text": "준비됨"
+    },
+    "note-sync.ui.4": {
+      "hash": "0e78362fde9af574b74579f1b05f72b8b077f2ab634a6f99a0ff169c96447f6a",
+      "text": "원격 업데이트를 받았습니다. 적용 대기 중"
+    },
+    "note-sync.ui.5": {
+      "hash": "4347a40804412c7bff877de843b3787edf26e48e95f0cee0dc6ffd3b3052c571",
+      "text": "충돌 해결 필요"
+    },
+    "note-sync.ui.6": {
+      "hash": "336e8460fd284629b0712892b701d89a4293d9bad24c38ba51c55c74028413ef",
+      "text": "동기화 실패"
+    },
+    "note-sync.ui.7": {
+      "hash": "1349183e28225a06750e310733f33382893662ac6916eb87bafc98837c65fab0",
+      "text": "백그라운드 작업이 대기열에 추가됨"
+    },
+    "note-sync.showSettings.1": {
+      "hash": "c2d73615e3cbbbac3f80e15579b51cf7a96fd74d9ba4d05996cf7ced667f6902",
+      "text": "저장됨. 비워 두면 기존 토큰 사용"
+    },
+    "note-sync.showSettings.2": {
+      "hash": "861c5f8968c8c052287598d6085019094150467529fcb0c910219f02b6ab1570",
+      "text": "서버에서 발급한 토큰 붙여넣기"
+    },
+    "note-sync.draw.1": {
+      "hash": "50f8ac633e0ceaec7f471ebb8fbe60ae137e11d07766d22aa7d9dfcb9baa4394",
+      "text": "이 알림 닫기"
+    },
+    "note-sync.draw.2": {
+      "hash": "6e7dc6967048ac3f175d10ddc0ebb2c9d80fb1deeaade2ca4572d00bee70b171",
+      "text": "{0}에서 받은 동기화 업데이트"
+    },
+    "note-sync.draw.3": {
+      "hash": "159cd00026c62ad70d0c7242184c827c565cf6d89f102adf9a7e6487deebba29",
+      "text": "노트 동기화"
+    },
+    "note-sync.saveSettings.1": {
+      "hash": "1bd91a7d0c53c93693523300ece2f5ee35f4643df383495723e944d6f056a720",
+      "text": "저장했습니다"
+    },
+    "note-sync.editBinding.1": {
+      "hash": "804b3b7568eea20465f040547beba07e32bd11a920903b88caf749f41555f4db",
+      "text": "전역 원격 저장소를 사용하려면 비워 두세요"
+    },
+    "note-sync.createNoteSync.1": {
+      "hash": "cc696851b408cd799d4c428e7148cb59a483edfd1450d3ab1f90b929bdc7f6d6",
+      "text": "진행 중인 편집을 마친 뒤 푸시하세요."
+    },
+    "note-sync.createNoteSync.2": {
+      "hash": "28e7266b39a279b6f2d03f6d1f98785d2ea731ebea01f69e2786d34dfb3ebe2d",
+      "text": "원격 디렉터리를 읽는 중…"
+    },
+    "note-sync.createNoteSync.3": {
+      "hash": "574f38abc83cece2f5771f05f548b9f1abfd62417842759ba4b167bc3bb6fc85",
+      "text": "원격 저장소에 아직 노트가 없습니다."
+    },
+    "note-sync.download.1": {
+      "hash": "b778e307964fb978f7deb01a76dcfb63f3c97b8ee695d9804e278dfc1dd4f016",
+      "text": "노트"
+    },
+    "note-sync.download.2": {
+      "hash": "d9e9330bab4f7a5a6c2f08ae064e6a1b2b370c0f4cacc57bca10eed392e05642",
+      "text": "{0} 다운로드 중"
+    },
+    "note-sync.download.3": {
+      "hash": "81d8d7130d0277300f62cae986b9ba3e8423ee0855a1720c6d6eeb92d7323fb0",
+      "text": "다운로드 작업을 백그라운드 대기열에 유지했습니다."
+    },
+    "ocr-panel.createOcrPanel.5": {
+      "hash": "978e275133d14c1c4f0dc2f157804b8b8cf9e65973d2e859778b896c1a963080",
+      "text": "검사"
+    },
+    "ocr-panel.createOcrPanel.6": {
+      "hash": "d11889af0ebe220bc40b5e07d05ea5adab9828108bea0072a54a5ef01a2af13c",
+      "text": "인식"
+    },
+    "ocr-panel.createOcrPanel.7": {
+      "hash": "41b0af8c5c9fbd4067ca2883c8e9b70ed7919910fa20f7ec015f68c1d22c3196",
+      "text": "검증"
+    },
+    "ocr-panel.describe.1": {
+      "hash": "8296078cbf7fde2c4fb136cf82f3958ef9e380acef1add717376abd37995631d",
+      "text": "OCR로 추가된 텍스트가 없습니다"
+    },
+    "ocr-panel.describe.2": {
+      "hash": "01535a63a304ebbf2dfd69f6a8c4dddd4a998d934b16fa8a27b89647f95b4273",
+      "text": "· {0}페이지를 처리하지 못해 원래 페이지를 유지했습니다"
+    },
+    "ocr-panel.sync.2": {
+      "hash": "dd59c7b600af55df56b78c98e9cfeb8b9d880442d79cb51218d28786bf38dba7",
+      "text": "검사하지 못한 페이지: {0}."
+    },
+    "ocr-panel.sync.3": {
+      "hash": "0081c3d9980f6405b2118b518d054e0e80c4110d47fafaabe465b1c01ee6c984",
+      "text": "{0}페이지 · {1} 실패, 원래 페이지 유지 · {2}"
+    },
+    "ocr-panel.sync.5": {
+      "hash": "e99a6717b6917534c1c18542e6402fcdc19a69d5c2922b017dba4a9cc9968d98",
+      "text": "처리"
+    },
+    "ocr-panel.refresh.1": {
+      "hash": "93f824e53c56661765abf0eee3d0fb343da09f67f60edcb76e64499acc7ac15c",
+      "text": "‘{0}’ {1}. 검색 가능한 버전을 활성화했습니다. {2}"
+    },
+    "ocr-panel.refresh.3": {
+      "hash": "c6064fc07ae2eea5f6db9426314a8ee939461484907fab9cdb574f9d851e30cf",
+      "text": "OCR 창에서 페이지별 보고서를 확인할 수 있습니다."
+    },
+    "original-image-viewer.open.1": {
+      "hash": "982c592255a69101f3182f2d692f42a292f7541d9a2d4e4f7503e01224b6b483",
+      "text": "원본 이미지를 열 수 없습니다."
+    },
+    "pdf-open.ui.1": {
+      "hash": "e1cfcbb06d7cdf756454b67129f6fb4902858768d4dfbad807823adefa1d4e1e",
+      "text": "불러오기 대기 중"
+    },
+    "pdf-open.ui.2": {
+      "hash": "bf22b6a052308578b97170695471c084411eac82c22667afb3d793b7a433428c",
+      "text": "불러오기 프로세스 시작 중"
+    },
+    "pdf-open.ui.3": {
+      "hash": "21f6ee5e82dcb2783939fb3b9cbe68c75891ca9b2dc09fac0edafe58003335b1",
+      "text": "PDF 읽는 중"
+    },
+    "pdf-open.ui.4": {
+      "hash": "b72e9fb4da0ba509cb42350f61d730f45f084fb84b436cc94deff9ec6b202335",
+      "text": "파일 검증 중"
+    },
+    "pdf-open.ui.5": {
+      "hash": "6421291e629f69762b4b4f90737ca86966f616ed1aec2f629b8753e467993a00",
+      "text": "PDF 분석 중"
+    },
+    "pdf-open.ui.6": {
+      "hash": "0e625b1be6b3b6e7224f8fa1d7d98e447e15cef344c5fa7edd5376136a05d66e",
+      "text": "페이지 읽는 중"
+    },
+    "pdf-open.ui.7": {
+      "hash": "28a3519d9e7390cc14c372a2794802e335ab2ae09f38b4c19121e09ca12db1a7",
+      "text": "주석 읽는 중"
+    },
+    "pdf-open.ui.8": {
+      "hash": "04520ce7563c5a770945c9a9eec33579f8bf10a1880eb32d4b71a4f9da7bc227",
+      "text": "목차 읽는 중"
+    },
+    "pdf-open.ui.9": {
+      "hash": "48bb796777f58c6bf881357e1228ba25b41299aaf752cb854d38d6edb5332c91",
+      "text": "초안 확인 중"
+    },
+    "pdf-open.ui.10": {
+      "hash": "b2761c73715ba71025167433c34e53ccd7c89ac27d57693bde2e1a86d3c4d888",
+      "text": "문서 받는 중"
+    },
+    "pdf-open.ui.11": {
+      "hash": "a92271e30c983961907ca01cac69043a28b0d03b3b535232e975b2af795c619d",
+      "text": "탭 준비 중"
+    },
+    "search-replace.rewrite.1": {
+      "hash": "6de69613c8c5c38c9de1505327a9e69f59f37875a757b751a20c63dda349f819",
+      "text": "주석 Markdown 소스는 200000자를 초과할 수 없습니다."
+    },
+    "search-replace.rewrite.2": {
+      "hash": "5c0ee542edba28a525dd848157beefea83ea8b5440dfaa8be24e48d02dd30cac",
+      "text": "링크 설명은 2000자를 초과할 수 없습니다."
+    },
+    "translation-panel.sync.6": {
+      "hash": "47e4877088cd1106945e6835d817412e74d6dbb5fcfc291e63644dc6650c573c",
+      "text": "압축 중…"
+    },
+    "translation-panel.sync.7": {
+      "hash": "6e85db7d53fa6388874dd596bba35ea9d58b7c0504b53b729d6c9703b593b663",
+      "text": "이 번역본 압축"
+    },
+    "translation-panel.transfer.1": {
+      "hash": "5d284e686dbde3a81e75bebface6d53ff616c14e7a75656660b594e3d1ea401f",
+      "text": "번역본 크기: {0} → {1} MiB"
+    },
+    "translation-panel.transfer.2": {
+      "hash": "93360e1d9b6fce8623066ab09e6c9401a9e8c5997de2276439a3e93aea14cf34",
+      "text": ". 데이터베이스 공간이 아직 회수되지 않았습니다. 나중에 다시 압축할 수 있습니다."
+    },
+    "release.1.1.22.title": {
+      "hash": "1217ba7fc705d6c04096a42302568f219f343dde623a1f356900d510a03fca5f",
+      "text": "PDF 드래그 선택, 복사 및 하이라이트를 문자 경계에 맞춤"
+    },
+    "release.1.1.22.change.0": {
+      "hash": "2190f81529af0dde78689f8b784e8efb6677773779fd9afdc40e9f4aa8b520f2",
+      "text": "PDF 문자의 너비를 기준으로 드래그 선택의 시작점과 끝점을 정합니다. 줄 끝의 마침표를 지나갈 때 선택 영역이 뒤로 튀거나 복사한 텍스트에 불필요한 공백이 생기던 문제를 수정했습니다. 여러 단어를 선택하면 원래 단어 사이의 공백이 유지됩니다."
+    },
+    "release.1.1.22.change.1": {
+      "hash": "e703f8141975c86ed9ac9270cdfdbf2ea4eddd6de8c189812d8c8f3d96dd951b",
+      "text": "단어를 두 번 클릭한 뒤 계속 드래그하면 단어 단위로 선택 범위를 늘릴 수 있습니다. 시작점을 클릭한 뒤 Shift를 누른 채 끝점을 클릭해도 두 지점 사이의 텍스트가 선택됩니다."
+    },
+    "release.1.1.22.change.2": {
+      "hash": "8dfba4314a6381eefb0fa20111de197db8f1f59ef6f9a45c6f151d8cfe2f1f90",
+      "text": "선택 영역, 주석 인용문, 하이라이트 양쪽 핸들이 같은 문자 경계를 사용합니다. 역방향 드래그, 줄 간격이 좁은 텍스트, 회전된 페이지 및 번역문에서 문자 선택이 개선되었습니다."
+    },
+    "release.1.1.22.change.3": {
+      "hash": "4deff552f4b14c72a1dfad4f03f2f437a1debf109183418834d77385c200da88",
+      "text": "PDF의 한 단락을 드래그해 선택할 때 중간에 끼어 있는 별도의 여백 주석은 제외합니다. 여러 페이지에 걸쳐 복사하면 페이지 사이의 구분을 유지합니다."
+    },
+    "release.1.1.21.title": {
+      "hash": "b25c5319c36f69db37e52c233d1f5df7127e65848f9a8f25c467e9a82913b531",
+      "text": "낮은 배율에서 펜 획을 매끄럽게 하고 지우개를 놓을 때 재배치 줄임"
+    },
+    "release.1.1.21.change.0": {
+      "hash": "e9d9e2fcfa33988a51751e173b72e50189e5ba01e1d46fc3caf99d6e2b8a8b27",
+      "text": "펜 단축키가 B로 바뀌었습니다. 낮은 배율에서 자유곡선을 그리면 마우스 궤적의 계단 현상을 먼저 완화한 뒤 베지어 곡선을 맞춥니다. 시작점, 끝점, 꺾이는 지점을 유지하며 이미 저장된 펜 획과 Shift 꺾은선의 모양도 보존합니다."
+    },
+    "release.1.1.21.change.1": {
+      "hash": "219c013e7d13b4aeeeb6fe6edf2329bc23e1a09efb251e0b079a2d1199ea9d9b",
+      "text": "지우개를 놓으면 지운 펜 획과 연결된 주석 상자만 갱신합니다. 실행 취소 기록과 초안의 중복 처리를 줄였으며, 획 전체의 실행 취소와 부분 지우기를 계속 지원합니다."
+    },
+    "release.1.1.20.title": {
+      "hash": "30d47431a6e65651ad287b7730725829f68404663e26f7ac551eefbe1dfc1ecb",
+      "text": "탭 전환 시 PDF를 먼저 표시하고 보이는 주석부터 나누어 불러오기"
+    },
+    "release.1.1.20.change.0": {
+      "hash": "f52305442f010ac1ef66dfe353f93a7f8a96fb2956aaee13e63753f5dff2d869",
+      "text": "주석이 많은 PDF로 돌아오면 마지막으로 읽은 페이지를 먼저 표시하고 화면 안의 하이라이트, 주석 상자, 이미지, 링크를 불러옵니다. 최근에 본 주석 상자의 내용이 같으면 재사용하고 화면에서 먼 컨트롤은 유휴 시간에 나누어 불러옵니다."
+    },
+    "release.1.1.20.change.1": {
+      "hash": "99ec68fa212fbb4a3aa57ffcbf639e0fac3797171acb3c9f56ab93c5fdbfeeb9",
+      "text": "탭을 연달아 전환하면 이전 페이지에서 대기 중인 불러오기 작업을 취소합니다. 주석 목록, 검색 결과 또는 개체 링크에서 이동하면 대상부터 표시합니다. 불러오는 중에도 드래그 선택, 편집, 저장이 가능합니다."
+    },
+    "release.1.1.19.title": {
+      "hash": "024f1e9551a313f76f5e0b5d072473e1f4bb66363b15acc1f2a103a118e04de1",
+      "text": "주석 상자마다 5단계 배율 설정"
+    },
+    "release.1.1.19.change.0": {
+      "hash": "5592569c4637503d486fdb0ecd13212c4070f1416bcd4667a0d9393e5a146112",
+      "text": "주석 상자를 두 번 클릭하고 편집기에서 1–5단계 배율을 선택하세요. 각 단계는 60%, 80%, 100%, 120%, 140%이며 3단계는 원래 크기입니다. 본문, 이미지, 표, 페이지 번호, 날짜, 인용문, 편집 중인 텍스트 상자의 크기가 함께 바뀝니다."
+    },
+    "release.1.1.19.change.1": {
+      "hash": "35bc66e9268bdb232a500ecc295fef0f83b7cc5cc1d3a139c9c0331844950258",
+      "text": "너비가 주석 페이지의 가용 폭을 넘으면 너비를 제한하고 자동으로 줄을 바꿉니다. 원래 배율로 돌아가면 기존 너비가 복원됩니다. 저장한 뒤 다시 열어도 상자별 배율이 유지됩니다."
+    },
+    "release.1.1.19.change.2": {
+      "hash": "bf367b36219f6226fad81041758aa205b63395e7fef1efb6b36aca7521d3fd1e",
+      "text": "높은 배율에서 편집기 도구 모음이 화면 밖에 있어도 오른쪽 아래 모서리를 두 번 클릭하면 텍스트 상자를 임시로 확장할 수 있습니다."
+    },
+    "release.1.1.18.title": {
+      "hash": "644963e8851cbcb885927f66fb03b9eedadaa63961926a96870c48a0d43cb89b",
+      "text": "AI 주석의 빈 공간 확인 및 위치와 크기 정밀 조정"
+    },
+    "release.1.1.18.change.0": {
+      "hash": "c4ee8f5d43d62639f610a7770280959427c5ea208a196f25e91c974fd3004464",
+      "text": "AI가 배치할 페이지의 주석 상자, 링크, 이미지를 확인할 수 있습니다. 다른 페이지에서 옮겨 왔거나 걸쳐 있는 항목도 포함됩니다. 제출 전에는 이번 배치에서 겹치는 부분을 미리 보고 위치와 크기를 조정할 수 있습니다."
+    },
+    "release.1.1.18.change.1": {
+      "hash": "f9c88d7813da9311d83353e1a613599a3e5ec40445147aec5c973d846a78c072",
+      "text": "새 주석 상자의 위치에 임의의 오프셋을 더하던 방식을 없앴습니다. 지정한 좌표에 배치하며 위치를 지정하지 않으면 원문의 기준점에 놓습니다. 기존 노트는 원래 위치를 유지합니다."
+    },
+    "release.1.1.17.title": {
+      "hash": "0703fc153d5dcc3587d94f54f3b3d58e1cf8a9603f3f288a6b6c273d4d7286fe",
+      "text": "주석 본문에 탭 문자 삽입 및 코드 붙여넣기 시 서식 유지"
+    },
+    "release.1.1.17.change.0": {
+      "hash": "81124250faca7717cd68aeb92bfb2030431d2e4f436acd1aec287081d4a5c7e6",
+      "text": "주석 편집기 아래의 ‘Tab’을 클릭하면 커서 위치에 탭 문자를 삽입합니다. 다중 커서와 실행 취소를 지원합니다. 키보드의 Tab은 계속 들여쓰기와 표 셀 이동에 사용합니다."
+    },
+    "release.1.1.17.change.1": {
+      "hash": "4bd9b6bcd4dc82c7313727201ea827de2b9f120821f16f085efd89faeb4a9cf3",
+      "text": "일반 텍스트를 붙여넣을 때 세로줄과 구분 행이 있는 Markdown 표만 표로 변환합니다. 코드의 연속된 탭 문자와 /* … */ 주석 기호를 유지하며 웹 표도 그대로 붙여넣을 수 있습니다."
+    },
+    "release.1.1.16.title": {
+      "hash": "7022714004df53e6860e6a72787b7570c74d1f523819d84e287d867e9594aabc",
+      "text": "그래픽 카드 조회로 인한 긴 멈춤 수정 및 최근 문서로 돌아가기 개선"
+    },
+    "release.1.1.16.change.0": {
+      "hash": "2ef32f61e61469f437fc7912caa835535cb759a9329b395b1b6f176690d0879f",
+      "text": "Windows 버전에서는 내장 브라우저의 WebGPU 지원 통계 수집을 껐습니다. 그래픽 카드 조회 중 화면이 10초 이상 멈추던 문제를 방지하며 하드웨어 합성은 유지합니다."
+    },
+    "release.1.1.16.change.1": {
+      "hash": "3e0c85cc6459098ab6ce9ab2422dfa1a2065f5a64fbacead51cd83c08a5f5cea",
+      "text": "‘PDF Noter’ 또는 ‘최근 문서’를 클릭하면 기존 목록 행과 표지를 재사용합니다. 보기를 전환할 때 백그라운드 탭의 저장되지 않은 변경 알림을 유지하고 주석 중복 검사를 줄였습니다."
+    },
+    "release.1.1.16.change.2": {
+      "hash": "95c9c3dbf9cf238ddc00d2890851fe7b9889de8672e30ee65fa2f70aca68597e",
+      "text": "긴 문서에서는 읽는 위치 근처의 페이지에만 하이라이트, 영역, 손그림 레이어를 만듭니다. PDF로 돌아가면 저장된 너비로 주석 상자를 배치합니다."
+    },
+    "release.1.1.16.change.3": {
+      "hash": "7b487e8ad798d92cfec7a838320eeac335a4f675a58c686e4484001ef59ed4b3",
+      "text": "시작 직후나 다시 연결하자마자 PDF를 열면 탭이 생겨도 홈 화면에 머물던 문제를 수정했습니다."
+    },
+    "release.1.1.16.change.4": {
+      "hash": "0f181c17de6d25b6b914f06dc44aa198d079596942578ab2a1ce98047ff3283a",
+      "text": "멈춤 로그에 화면 그리기, 그래픽 카드 정보 조회, 제출 대기, 실제 스레드 처리 시간을 구분해 기록하며 시스템의 사용 가능한 메모리도 함께 기록합니다."
+    },
+    "release.1.1.15.title": {
+      "hash": "ad33cafd97461a301df5ee0165c1f01c42a4ef75262cfd3cf8b1bdf97ac09c37",
+      "text": "백그라운드에서 PDF 열기 및 파일별 진행 상황 표시와 취소"
+    },
+    "release.1.1.15.change.0": {
+      "hash": "aeaa5a23e8ecc991e5152418944651542f25cdbc96ab3f2c5c8833055729dd8d",
+      "text": "파일 탐색기에서 두 번 클릭하거나 최근 문서, 탭 복원, 파일 열기로 PDF를 열면 오른쪽 아래에 각 파일의 진행 상황이 표시됩니다. 취소를 클릭하면 해당 파일만 중지됩니다."
+    },
+    "release.1.1.15.change.1": {
+      "hash": "ed456510ef2bfb08e78666368ac25444a6a142f01c81ede9c91564dabaf6c5b2",
+      "text": "PDF는 동시에 최대 2개까지 불러옵니다. 기다리는 동안 다른 탭을 읽거나 편집할 수 있으며, 느린 파일이 다 열린 뒤에도 나중에 선택한 탭이 그대로 유지됩니다."
+    },
+    "release.1.1.14.title": {
+      "hash": "87ca52783421044caba8864913cf2e448466860598965595d6b4e2ba3182ea09",
+      "text": "파일을 읽기 창 밖으로 끌면 안내 즉시 닫기"
+    },
+    "release.1.1.14.change.0": {
+      "hash": "2a11a1638eb9d1cf0ea2d5a0e5cd4f3d1d3608b66c84712d67dd7cbcc8c96838",
+      "text": "파일 탐색기에서 이미지나 PDF를 창 위로 끌어오면 파일 추가 안내가 표시됩니다. 파일을 창 밖으로 끌거나 드래그를 취소하거나 파일을 놓으면 안내가 바로 닫힙니다."
+    },
+    "release.1.1.13.title": {
+      "hash": "5999508a1f62405780660dedbf93487d92be917e2564039c01fe2e5c227063d1",
+      "text": "주석 본문의 커서 위치에 이미지 붙여넣기"
+    },
+    "release.1.1.13.change.0": {
+      "hash": "f5896b618f0255717c5b528174594834cbec806d3db57f0d4c8e7d78b0c5bdf1",
+      "text": "편집 상자에서 Ctrl+V를 누르거나 오른쪽 클릭 메뉴의 붙여넣기를 사용하거나 ‘이미지’로 파일을 선택하면 텍스트 사이에 이미지가 삽입됩니다. 이미지는 주석과 함께 저장되며 실행 취소와 다시 실행을 지원합니다."
+    },
+    "release.1.1.12.title": {
+      "hash": "aa8c0d3f3aac327284cc7b7974b5f43b57c0077fd777568185a0459e44acd011",
+      "text": "Windows 읽기 창의 멈춤 현상을 미리 기록"
+    },
+    "release.1.1.12.change.0": {
+      "hash": "b2683ce583b330cdc8762a200404d5ade6cf2a2961fe030d554efcbcf620a7fe",
+      "text": "리더를 시작하면 최근 동작을 순환 기록합니다. 포그라운드 입력이 지연되면 입력 전후의 렌더링, 합성, 그래픽 카드 제출 시간과 브라우저가 보고한 실제 그래픽 어댑터를 로컬 로그에 저장합니다."
+    },
+    "release.1.1.11.title": {
+      "hash": "d5156bd17832f44ca210034f0073f852c0544f90899bd7bc5c7194b1d9567b46",
+      "text": "주석 편집 상자를 열 때 마지막 줄이 가려지던 문제 수정"
+    },
+    "release.1.1.11.change.0": {
+      "hash": "78e172ad6367b5e90c6373027df54ea27921f79ae031b6e47c356896e01024ed",
+      "text": "본문이나 목록 항목을 두 번 클릭해 편집하면 커서 위치를 기준으로 초기 높이를 정합니다. 인라인 코드나 굵게 표시하는 기호가 펼쳐져 한 줄이 추가되면 창의 가용 높이 안에서 편집 상자를 늘립니다."
+    },
+    "release.1.1.10.title": {
+      "hash": "4e2ef3f6455b9143011b6eed30c5bae10f61e813f68800fd8b65d9c3d1be8ec8",
+      "text": "겹친 영역, 하이라이트, 손그림 주석 선택"
+    },
+    "release.1.1.10.change.0": {
+      "hash": "e4c8858fd5f5b58c49702d811d42af730a5369ab14fe95071fc4eec0dac08516",
+      "text": "여러 주석이 겹친 위치를 클릭하면 목록에서 원하는 항목을 선택할 수 있습니다. 영역 상자 아래의 하이라이트 텍스트와 텍스트를 가로지르는 펜 획도 선택할 수 있습니다."
+    },
+    "release.1.1.9.title": {
+      "hash": "3b0d4101f7f64807fb5251e6d91b7a100c2e1b826f5c9b9a5d59095a1a18d40c",
+      "text": "그래픽 카드가 두 개인 PC에서 절전 GPU로 읽기 화면 합성"
+    },
+    "release.1.1.9.change.0": {
+      "hash": "05322a3d7ec4713a9ed4dab315741679f7ae26b7ee5bae201a2199746b9ed4e7",
+      "text": "Windows 그래픽 호환성 설정에서 PDF Noter에 절전 GPU를 별도로 지정할 수 있습니다. 그래픽 카드가 두 개이며 한동안 사용하지 않다가 처음 조작할 때 멈추는 PC를 위한 설정입니다. 브라우저 캐시 폴더가 바뀌어도 선택이 유지됩니다."
+    },
+    "release.1.1.8.title": {
+      "hash": "7365664e4b58d971edee0d3d2942843098b4c6df00307ee5cb2e22fd3b170930",
+      "text": "읽기 창으로 돌아올 때의 지연 감소"
+    },
+    "release.1.1.8.change.0": {
+      "hash": "b5aac57d5199c3e4b193513ecbf0b99ae8823c59bca75cca0e8cdb20c31fbf5d",
+      "text": "도구 모음은 브라우저가 이미 계산한 컨트롤 너비를 재사용합니다. 포커스가 바뀔 때는 다시 측정하지 않고 창 너비, 인터페이스 배율 또는 버튼 크기가 바뀔 때 도구 모음을 조정합니다."
+    },
+    "release.1.1.7.title": {
+      "hash": "5fd3c56924f084dff914ee9be669cf3ca76282b7e977b8e48c545ebe6ebd2fcf",
+      "text": "검색할 때 앞뒤 공백 유지"
+    },
+    "release.1.1.7.change.0": {
+      "hash": "be1654993daf76e896e79161ab1943384e6b044602ee6743575d2e609ff0e27c",
+      "text": "PDF 본문, 주석 상자, 링크 설명을 검색할 때 입력한 앞뒤 공백의 개수까지 일치해야 합니다. 하이라이트와 바꾸기에도 이 공백이 포함되며 여러 줄에 걸친 구문도 찾을 수 있습니다."
+    },
+    "release.1.1.6.title": {
+      "hash": "cd151d72f9d29dec5933d9b6567bd4622ddc89d5f7e9a77da7e6df10ef5e20ac",
+      "text": "PDF 전환 및 일부 페이지의 OCR 실패 처리 수정"
+    },
+    "release.1.1.6.change.0": {
+      "hash": "7c15b26310723bf7c64031193641c486eedbce6255628b1585533ef1a12df9be",
+      "text": "긴 문서를 스크롤한 뒤 탭을 바꾸거나 다른 PDF를 열면 이미 해제된 페이지의 링크 호버 상태를 즉시 지웁니다."
+    },
+    "release.1.1.6.change.1": {
+      "hash": "19fac80433c6411b42bb03da207427379cc1715603f309e4a62f0d710fe2f128",
+      "text": "인접한 반복 텍스트를 OCR 검증 오류로 잘못 보고하던 문제를 수정했습니다. 한 페이지를 처리하지 못해도 원래 페이지를 유지하고 나머지 페이지를 계속 처리합니다. 페이지별 보고서에 실패한 페이지 번호, 단계, 원인을 표시합니다."
+    },
+    "release.1.1.5.title": {
+      "hash": "86fe930c583dbdb5ef9745533f739c0b74e2a32060fdfa28476035abf3b72400",
+      "text": "PDF Noter 브라우저에 고성능 GPU 기본 설정 유지"
+    },
+    "release.1.1.5.change.0": {
+      "hash": "0202053cca4efdc4e5ce3989ef96094130e9874435608a0019d72929d50bf0c9",
+      "text": "Windows 버전은 시작할 때마다 번들 브라우저의 실제 경로에 고성능 GPU 기본 설정을 적용합니다. 캐시 폴더가 바뀌어도 외장 그래픽 카드를 우선 사용합니다."
+    },
+    "release.1.1.4.title": {
+      "hash": "e3e0bbd603990063b701134edc000e0b7937223621542209d03f6cc34293ef46",
+      "text": "PDF Noter 실행 약 2분 후 화면이 멈추던 문제 수정"
+    },
+    "release.1.1.4.change.0": {
+      "hash": "c96aefe0506cf96e91dcbeb790ee648cd7f49b5dd7ac54017147ec93afd0dbaf",
+      "text": "Windows 버전은 창에서 필요할 때 그래픽 프로세스를 시작합니다. 브라우저 실행 약 2분 후 그래픽 주 스레드를 점유하던 그래픽 카드 통계 조회를 피합니다."
+    },
+    "release.1.1.3.title": {
+      "hash": "789df867ecd9af0188c352c1755d6e27a5f390a35c796acceb6dae447a300492",
+      "text": "확대·축소 시 페이지 전체의 스타일 재계산 감소"
+    },
+    "release.1.1.3.change.0": {
+      "hash": "9ad7a2db56a8290affc9b9c36877fd820856ee1f5cdbeef0d865c7b9f5834d01",
+      "text": "확대·축소가 시작되고 끝날 때는 빈 페이지의 페이지 번호, 상태, 오버레이만 갱신합니다. 화면에 있는 수천 개의 관련 없는 요소까지 스타일을 다시 계산하는 일을 줄였습니다."
+    },
+    "release.1.1.3.change.1": {
+      "hash": "ce8f375909b90a5370c5fa6b9455741e79eeddcbb8c3362d026003e6218e91d2",
+      "text": "Windows에서 포그라운드 입력 후 화면 갱신이 계속 지연되면 Chromium의 단계별 프레임 출력 상태를 잠시 기록해 수 초간 멈추는 원인을 추적합니다."
+    },
+    "release.1.1.2.title": {
+      "hash": "03c6920b4fb564d268b5a6af04f806a0a57593cb848ce6084f03faafd9fd2566",
+      "text": "주석이 있는 문서를 처음 확대·축소할 때의 지연 감소"
+    },
+    "release.1.1.2.change.0": {
+      "hash": "c67bf9c6d48cfa4108ef5510d0568e8b3a0f35c377985c1d79426b92a86f35c1",
+      "text": "확대·축소 중 가로 스크롤 막대가 나타나거나 사라져도 같은 확대·축소 동작을 이어갑니다. 배율 계산을 반복해서 마무리하거나 주석과 페이지를 다시 배치하던 일을 줄였습니다."
+    },
+    "release.1.1.2.change.1": {
+      "hash": "f2d8357df9e5bfdc6c09abf4257320aed3e374946b30c378fc98dc61510915b7",
+      "text": "Windows 화면 표시 호환 모드에서는 작업 스레드가 타일을 래스터화하고 GPU가 계속 합성을 담당합니다. 주석이 있는 문서를 처음 확대·축소할 때 프레임 지연을 줄였습니다."
+    },
+    "release.1.1.1.title": {
+      "hash": "0ae198d3e0d3497512b0f63db123ff7dac271d8e42f47943c29f9666b3cb9019",
+      "text": "긴 문서 확대·축소 및 주석 카드 크기 자동 맞춤"
+    },
+    "release.1.1.1.change.0": {
+      "hash": "49137180fec23c5911c0f0a69f2df0918e445e698420ae0793260282c6b4e578",
+      "text": "긴 문서는 화면에 보이는 행부터 페이지 표시 레이어를 불러와 연속 확대·축소 시 스타일 계산 및 배치 비용을 줄입니다. 페이지 내 위치, 선택 영역, 이미 디코딩한 화면은 유지합니다."
+    },
+    "release.1.1.1.change.1": {
+      "hash": "50c657a4f5182d28b78e7168db36afc2914e812e01014606bf94da1e04ba11a4",
+      "text": "긴 문서 뒷부분에서 배율이 정수가 아닐 때 주석 상자 테두리나 모서리를 두 번 클릭하면 자동 크기 측정에 실패할 수 있던 문제를 수정했습니다."
+    },
+    "release.1.1.0.title": {
+      "hash": "c1c5d78a9c7c4aeff98d74ef2edbb38f570efffe7747dc2504c83d77130ffc98",
+      "text": "기기 연결 · 실험적 개인 노트 동기화"
+    },
+    "release.1.1.0.change.0": {
+      "hash": "680925c94eb1b98b5d56e32b5d22df4a126412217c2855c6defcbdfe66d5de3a",
+      "text": "설정의 ‘실험적 기능’에서 개인 Raspberry Pi에 연결할 수 있습니다. PDF 탭을 오른쪽 클릭해 원격 노트 경로를 설정하고 도구 모음에서 Git 커밋 트리를 확인하거나 직접 페치, 풀, 푸시할 수 있습니다."
+    },
+    "release.1.1.0.change.1": {
+      "hash": "0a7ca8334a5b36b1e8c068b8df0ce5249303a2fc59f1d1a2fd125a7298f93216",
+      "text": "노트를 열 때 자동으로 풀하고 닫을 때 백그라운드에서 푸시할 수 있습니다. 변경 사항을 받으면 보낸 기기와 변경 요약이 표시됩니다. 주석, 이미지, AI 버전, 완료한 번역본이 노트와 함께 동기화됩니다."
+    },
+    "release.1.1.0.change.2": {
+      "hash": "8831d8bbe2db225d8ac046109b25d1c0e0dfcf43fff7c41a84ff7c8ffee705bb",
+      "text": "같은 내용에서 충돌이 발생하면 오른쪽 위에서 항목별로 비교하고 해당 위치로 이동해 유지할 버전을 선택할 수 있습니다. 처리 진행 상황은 노트에 보존되며 다른 탭은 계속 편집할 수 있습니다."
+    },
+    "release.1.1.0.change.3": {
+      "hash": "82e0c9ddcbc25f4c0789ba092098439c696a09ac6ec68b0c344b8d2edab23edd",
+      "text": "주석 상자의 크기를 조절할 수 있는 위치를 다시 다섯 곳으로 정했습니다. 왼쪽 테두리와 왼쪽 위·아래 모서리는 크기 조절에서 제외하고, 왼쪽 드래그 막대로 상자를 이동합니다."
+    },
+    "release.1.0.0.title": {
+      "hash": "22488db4583e537aaf07755b6ae54c6e3d81540d46af1fd4b9800f6afb92e647",
+      "text": "기기 연결 · Linux x86-64 데스크톱 버전"
+    },
+    "release.1.0.0.change.0": {
+      "hash": "b53554432eaa940a9ee496b08b77f97f8e2f90d57640959adf5c35e92cae3310",
+      "text": "Linux 포터블 패키지에는 브라우저와 PDF 엔진이 포함되어 로컬 읽기, 주석, Agent 연결을 지원합니다. Linux 버전에는 아직 OCR이 포함되지 않습니다."
+    },
+    "release.0.10.14.title": {
+      "hash": "af5d403ebcfdcb1e3915e6efbbfec93af9b9c59b74ced40a00649295b4be095b",
+      "text": "확대·축소할 때 영역 주석의 조절 핸들 크기 고정"
+    },
+    "release.0.10.14.change.0": {
+      "hash": "63d09821b318d1b86d8e18310a384802150cb5cdf89d3f5342be96620c0e88d3",
+      "text": "영역 주석을 선택하면 휠로 확대·축소하거나 보기를 이동하는 애니메이션 중에도 8개 조절 핸들이 12픽셀 크기를 유지합니다. 드래그할 수 있는 범위도 화면에 맞춰 이동합니다."
+    },
+    "release.0.10.13.title": {
+      "hash": "4ccc441a032cd1a9b0e640e5ea2d5f95d30fc512f42623e843e86d4083e69ceb",
+      "text": "Ctrl 확대·축소와 일반 휠 스크롤 간 전환 시 페이지가 튀던 문제 수정"
+    },
+    "release.0.10.13.change.0": {
+      "hash": "89aa5b460713d3e2953c94b9f4813f6ac6ec3d44e7d3a394d04889d48629c920",
+      "text": "긴 문서에서 Ctrl을 누르고 휠로 확대·축소하면 스크롤 막대가 매 프레임 포인터 아래의 페이지를 따라갑니다. Ctrl을 놓고 바로 스크롤하거나 오른쪽 드래그 중 확대·축소해도 현재 화면에서 이어집니다."
+    },
+    "release.0.10.12.title": {
+      "hash": "e40f1863a3edb94b8ba6689fa3f4bab84ae6ed2c84f60ea5fe30614990818bfa",
+      "text": "줄 끝에서 나뉜 단어의 검색 결과 수 수정"
+    },
+    "release.0.10.12.change.0": {
+      "hash": "6d2b3fc3b2127d29c20e856045da1b6d2685d60566c1ec690317a04ecd7fdaf3",
+      "text": "PDF 원문 검색 시 한 문장이 여러 줄에 걸치거나 줄 끝에서 단어가 나뉘어도 하나의 결과로 집계하며 선택하면 해당 줄들을 함께 강조합니다. 같은 문장이 다른 위치에 있으면 별도 결과로 표시합니다."
+    },
+    "release.0.10.11.title": {
+      "hash": "18d76d3ada0d694bba5d45ce1bae20d3a9b95f6ebe3cfef9563e8e069dca4454",
+      "text": "여러 페이지 집중 읽기에서 페이지 모서리 번호 통일"
+    },
+    "release.0.10.11.change.0": {
+      "hash": "bb8ea65546cfa847e707fe9b2598a25eea79f087fe5121303ec6afae37ccbff7",
+      "text": "페이지 위에 포인터를 올리면 오른쪽 위 페이지 번호를 일정한 글자 크기와 여백으로 표시합니다. 3열에서는 약간 크게 표시하고, 16열에서 확대해 읽어도 같은 크기를 유지합니다."
+    },
+    "release.0.10.10.title": {
+      "hash": "2b30383a3bf8f72d47cbd83a4a1a9c5e1fcfe304f8929950ca8feb70d6422a6b",
+      "text": "회전 다이얼의 글자도 보기와 함께 회전"
+    },
+    "release.0.10.10.change.0": {
+      "hash": "43ce4a5ad46ea3991970b6998dc44e91a63d7db56ad3f31566246659ef0e6a07",
+      "text": "다이얼을 끌거나 방향을 선택하면 가운데의 ‘回転’도 보기와 함께 회전합니다. 초기화를 클릭하면 글자도 바로 선 방향으로 돌아옵니다."
+    },
+    "release.0.10.9.title": {
+      "hash": "71332aa38cbb3301134646ac4201ab3eb2b5727e473105cec3036ba4b7972736",
+      "text": "Windows 화면 표시 호환 모드"
+    },
+    "release.0.10.9.change.0": {
+      "hash": "6aa9e12a287d2f55b3c8bcd6bc289010e2d58731eac359590de5ed995d2dfe1b",
+      "text": "DirectComposition을 꺼도 가끔 몇 초간 화면이 멈추는 컴퓨터에서는 Chromium 소프트웨어 합성을 켤 수 있습니다. 시작 로그에 실제로 선택된 화면 표시 모드가 기록됩니다."
+    },
+    "release.0.10.8.title": {
+      "hash": "bfe1fc9fb8728ba72c3b134e053aaa9ee5412f9bcd0e1a9e0df3ae33352afa48",
+      "text": "상자 밖까지 텍스트 선택, 맞춤 스냅 전환 및 여러 페이지 확대·축소"
+    },
+    "release.0.10.8.change.0": {
+      "hash": "3320d4e251a072108d354fdd30192a2d53924877708d7c3d23b5e35e3651e478",
+      "text": "팝업 안에서 바깥으로 드래그한 뒤 놓아도 팝업이 유지됩니다. 주석 편집 상자 밖에서 텍스트 선택을 끝낼 수 있으며 서식 버튼은 선택 영역 전체에 적용됩니다."
+    },
+    "release.0.10.8.change.1": {
+      "hash": "559469197159fc71ed45b48ea6515120989fb114ca3899363bdadd141d91426d",
+      "text": "도구 모음의 자석을 클릭하거나 A를 연속 두 번 눌러 맞춤 스냅을 켜고 끌 수 있습니다. 앱을 다시 시작해도 설정을 기억합니다."
+    },
+    "release.0.10.8.change.2": {
+      "hash": "ce6629a61d423268f5df3510c06529e0d556e73e90311c3d9682562049e9f3a9",
+      "text": "여러 페이지 집중 읽기에서는 한 줄의 페이지 수에 따라 배율 범위를 조정합니다. 문서별로 페이지를 간격 없이 표시할 수 있습니다. PDF 텍스트를 선택하는 동안에는 하이라이트 범위 조절 핸들을 잠시 숨깁니다."
+    },
+    "release.0.10.7.title": {
+      "hash": "c068d29735c47336b215138fe2cd94aa1d2334944d9a6a0048eb63536cee5dc4",
+      "text": "읽기 보기 회전"
+    },
+    "release.0.10.7.change.0": {
+      "hash": "6703b822fff67433514ecf9281a8adb725563fa5f83fed189b26aebfedc9d4cf",
+      "text": "보기 메뉴에서 ‘回転’ 다이얼을 드래그하거나 방향을 클릭해 캔버스 전체를 90도 간격의 네 방향으로 회전할 수 있습니다. 오른쪽 아래에서 초기화할 수 있습니다."
+    },
+    "release.0.10.7.change.1": {
+      "hash": "15434850f7cf46863bf9d8a6be2b85ffd57cc0a19abc4ffe337c2d2a46d2e62f",
+      "text": "열린 탭마다 방향을 따로 유지합니다. 원문, 번역문, 주석은 함께 회전하고 목차와 미니맵은 똑바로 유지됩니다. 마우스 측면 버튼으로 이전 읽기 방향으로 돌아갈 수 있습니다."
+    },
+    "release.0.10.6.title": {
+      "hash": "1bce198b6027aeb3acc337bca0456091754e4cdc497271f7f398c98b1b6d7bdd",
+      "text": "주석 편집 영역의 두 번 클릭 확장 수정"
+    },
+    "release.0.10.6.change.0": {
+      "hash": "3250b1bb7be691de6c6db17163c02c8a3b6847382d7a2aeb8b4fd6cbfaf7447d",
+      "text": "텍스트 상자의 오른쪽 아래 모서리를 두 번 클릭할 때 마우스가 조금 움직여도 확장됩니다. 너비와 높이를 화면 픽셀 기준 800 × 480까지 각각 늘리고, 이미 더 큰 치수는 유지합니다."
+    },
+    "release.0.10.6.change.1": {
+      "hash": "bd3936810c4056ac60275cf5ef25449c70290a32c9b29f2ca69d73449ccdecbd",
+      "text": "주석의 순서도에서 편집을 시작하면 텍스트 상자에 소스 코드 시작 부분의 입력 커서가 표시됩니다."
+    },
+    "release.0.10.5.title": {
+      "hash": "fcec06fdc687f6cf1fa3de996be8a4a0a336172bef2f2d16871fc0b62913b5d6",
+      "text": "마우스 측면 버튼으로 연속 이동할 때 대기 시간 단축"
+    },
+    "release.0.10.5.change.0": {
+      "hash": "74473e9ddf4b33bf1172bfa5de930df84eba59e7f7c3953a0a37cb1752bb8779",
+      "text": "마우스 버튼 4 또는 5를 누르고 있으면 뒤로 또는 앞으로 한 번 이동하는 애니메이션은 0.3초 동안 진행되고, 도착 후 0.5초 뒤에 다음 이동이 시작됩니다."
+    },
+    "release.0.10.4.title": {
+      "hash": "5c8f658de66751f111e3c295234e572b0b0aa28c0a99031656314a32ea4692ff",
+      "text": "주석 다중 커서 편집 및 크기 조절 시 스냅"
+    },
+    "release.0.10.4.change.0": {
+      "hash": "0150db2eed7a900a175c1b3b40f251988793a03b5e16e3235ebd868a1ac678e6",
+      "text": "주석 본문이나 표를 두 번 클릭하면 클릭한 위치에서 편집할 수 있습니다. 순서도를 두 번 클릭하면 소스 코드 처음으로 이동하며 편집 영역 오른쪽 아래를 두 번 클릭하면 화면 픽셀 기준 800 × 480까지 임시 확장합니다."
+    },
+    "release.0.10.4.change.1": {
+      "hash": "8e3aabca8ba08f936bdcfa6cd5a2bc3bdc43ebfe4b52275a33da98ee89aab51d",
+      "text": "편집 중 Alt를 누르고 클릭해 커서를 추가하거나 제거할 수 있습니다. 중국어 입력, 줄별 붙여넣기, 한 번에 실행 취소를 지원합니다. 표 안에서 Ctrl+A를 누르면 각 커서가 있는 셀의 내용을 선택합니다."
+    },
+    "release.0.10.4.change.2": {
+      "hash": "6da6bbe6c3388512389250cb4fa078543eec6959c096885776d41bf8a33b226f",
+      "text": "빈 줄에서 백스페이스를 누르면 목록 기호가 먼저 제거되고, 이후 들여쓰기가 한 단계씩 줄어든 뒤 마지막에 윗줄과 합쳐집니다."
+    },
+    "release.0.10.4.change.3": {
+      "hash": "44fc6353f0167e07c0f6aaac01eab14893504692d5d0b628c4c50983d63d35a6",
+      "text": "주석 상자, 링크, 이미지, 영역의 크기를 조절할 때 A를 누르고 있으면 가까운 테두리에 맞추거나 1픽셀 간격을 둘 수 있습니다. 이미지 모서리에서는 비율이 유지되며 A를 놓으면 다시 자유롭게 크기를 조절할 수 있습니다."
+    },
+    "release.0.10.3.title": {
+      "hash": "db52eb969e6471b96c546166a6042ee251c8af63b4fe18ce2aeca910da1b4ac0",
+      "text": "원본 이미지 보기에서 뒤쪽 읽기 페이지 표시"
+    },
+    "release.0.10.3.change.0": {
+      "hash": "386f4f97ed854f7588b5820fe934caad31733af4cb517e5f0ac1dab383e23c4c",
+      "text": "원본 이미지를 볼 때 이미지 바깥에 불투명도 30%의 흰색 마스크를 씌워 뒤쪽 페이지를 알아볼 수 있습니다. 이미지 자체의 투명한 부분은 흰색 배경으로 표시됩니다."
+    },
+    "release.0.10.2.title": {
+      "hash": "5e2a63042ac0593cbaf9adfa16a148f3a412585b6f5a9a947d673c1b08d11bba",
+      "text": "주석 편집 상자의 서식 버튼 순서 변경"
+    },
+    "release.0.10.2.change.0": {
+      "hash": "a0261ba11ed5213a2cf4e634ae02c9eae9612408d8aa6c1bb4429a610b0c42b0",
+      "text": "주석 편집 상자의 단락 서식 버튼은 왼쪽부터 H2, H3, 본문 순으로 표시됩니다."
+    },
+    "release.0.10.1.title": {
+      "hash": "49e85ceb0acccc2447deaf50d0c647f1d66e58f3e33ff01864a70faf6839c94c",
+      "text": "주석 본문 및 링크 설명 찾기 및 바꾸기"
+    },
+    "release.0.10.1.change.0": {
+      "hash": "f6e1747915c19451f8d18f0e95752b38bbf27973f9f3fd12555114808aa40a4b",
+      "text": "Ctrl+H로 바꾸기를 엽니다. ‘PDF 원문’을 해제하고 주석 상자나 링크를 선택하면 다음 찾기, 하나씩 바꾸기, 모두 바꾸기를 사용할 수 있습니다. 링크에서는 직접 작성한 설명만 검색합니다."
+    },
+    "release.0.10.1.change.1": {
+      "hash": "89bf68e76afccdd5910c0e59140d04fadf85d4e961dfa4591a8fba89fa78d0c2",
+      "text": "바꾸기는 현재 지정한 페이지 범위, 대소문자 구분, 단어 단위 조건을 따릅니다. 바꿀 내용을 비워 두면 일치한 텍스트를 삭제합니다. 모두 바꾸기는 조건에 맞는 모든 주석을 검사하며 한 번의 실행 취소로 전체 텍스트와 AI 소유 정보를 복원합니다. 단락이나 셀을 가로지르는 일치는 건너뛴 개수를 표시합니다."
+    },
+    "release.0.10.1.change.2": {
+      "hash": "9869cfd72c8fcfcf4f6468808ee80a476cfa436ec627888334105a989e839520",
+      "text": "Windows 포터블 버전에서는 F3와 Shift+F3로 다음 또는 이전 검색 결과로 이동할 수 있습니다."
+    },
+    "release.0.10.0.title": {
+      "hash": "da2fbb29e411e08fca5d38c508fff6738791dbd381a1f89a279b6fa9d5b240ff",
+      "text": "주석의 양 끝 전환 및 읽기 단축키"
+    },
+    "release.0.10.0.change.0": {
+      "hash": "834571dc04a2a688196dfb7fb29d24d46c4b510389078d90865b061edb35eb2a",
+      "text": "페이지 이동, 목차, 검색, 마우스 측면 버튼으로 돌아갈 때의 보기 이동 애니메이션을 0.3초로 줄였습니다. 마우스 도구의 드롭다운 메뉴에서 텍스트 선택 시 팝업 자동 표시와 기존 표시 선택 시 팝업 숨기기를 각각 설정할 수 있습니다."
+    },
+    "release.0.10.0.change.1": {
+      "hash": "d0971220e0d409c5fbc632e5692dc4561b6ed7fe6b99c5a655331b23e6572c14",
+      "text": "주석 상자나 링크를 선택하면 맨 위에 표시되는 연결선을 따라 연결된 원문을 확인할 수 있습니다. C를 연속 두 번 누르면 연결된 양 끝 사이를 이동하고, Ctrl과 위·아래 방향키를 누르면 본문 순서대로 텍스트 하이라이트나 해당 컨트롤을 탐색합니다."
+    },
+    "release.0.10.0.change.2": {
+      "hash": "5d065bf96f4c9aa94ef053f6da8c210ef2552d3d0ca1ffa3e12d5aba79eb3555",
+      "text": "도구 모음 ‘…’의 도움말에 다중 선택, 스냅, 자동 크기 맞춤, 임시 번역 보기, 마우스 측면 버튼 등의 조작을 추가했습니다. 키 모양의 배지로 연속 누르기와 길게 누르기를 구분합니다."
+    },
+    "release.0.9.36.title": {
+      "hash": "f38551b2e7e18261f22c8620bfc1ff5979253fef2a39840338432f8095971dd9",
+      "text": "집중 읽기에서 한 줄에 1~16페이지 배치"
+    },
+    "release.0.9.36.change.0": {
+      "hash": "4453a7bf8b68090f6989ca7505d4914732db0d57633357e0dc4c75d19c661df3",
+      "text": "표시 옵션에서 집중 읽기를 켜면 PDF마다 한 줄에 1~16페이지를 선택할 수 있습니다. 한 줄 전체가 너비에 맞춰지며 미니맵도 열 수를 따릅니다. 확대·축소와 페이지 이동도 계속 사용할 수 있습니다."
+    },
+    "release.0.9.36.change.1": {
+      "hash": "d5227fa33dabba019d3d1f25c5e5add62070dd18228352884e1ad84ebdd0704f",
+      "text": "집중 읽기를 끝내면 주석 보기의 배치와 배율을 복원하며 해당 PDF를 다시 열어도 선택한 열 수를 기억합니다."
+    },
+    "release.0.9.35.title": {
+      "hash": "46e1395b6cc2652ff952d6df9ebbd529943a47b2dd510d6ba83c1dd88a6b9736",
+      "text": "다중 선택 정렬, 세로 분배 및 드래그 스냅"
+    },
+    "release.0.9.35.change.0": {
+      "hash": "36cd2ec44e7f22753f59073fe9cbbbcd0d5affabcdecfacd5eec3e2d01df0106",
+      "text": "주석 영역에서 여러 컨트롤을 선택한 뒤 읽기 창 오른쪽 위의 작은 도구 모음으로 가장자리를 맞추거나 가로 가운데 정렬할 수 있습니다. 세로로는 항목 사이의 여백을 1픽셀로 맞추거나 위쪽 가장자리를 같은 간격으로 배치할 수 있습니다. 각 배치 작업은 한 번에 실행 취소할 수 있습니다."
+    },
+    "release.0.9.35.change.1": {
+      "hash": "b6aa1acd18991cf37fef025606429b39a732eed36aec48e28e63cdcc6dcf3f2f",
+      "text": "컨트롤 하나 또는 다중 선택 상자를 드래그할 때 A를 누르고 있으면 가까운 컨트롤의 테두리에 맞추거나 1픽셀 간격을 둘 수 있습니다. 안내선이 스냅 위치를 표시하며 A를 놓으면 자유롭게 드래그할 수 있습니다."
+    },
+    "release.0.9.34.title": {
+      "hash": "275357f7898cfcd5afa3829a6d5bf420d703bc3cb867606ca7c0af6a4c8d70af",
+      "text": "다중 선택 항목이 화면 밖에 있어도 방향키로 이동"
+    },
+    "release.0.9.34.change.0": {
+      "hash": "0589b978f92b9a1fc7a8e361f650473d3bba5be700d2deb0b8baf49266fad4dc",
+      "text": "선택한 컨트롤 일부가 창의 상하좌우 경계를 벗어나도 같은 방향으로 그룹 전체를 미세 조정하거나 반대로 이동시킬 수 있습니다. 방향키를 길게 누르면 주석 열의 경계에 닿을 때까지 컨트롤 간격을 유지한 채 이동합니다."
+    },
+    "release.0.9.34.change.1": {
+      "hash": "0649d07347834c271e417e4e70ccb7e28b1ff4ff05c45611bd9bce4acfb62313",
+      "text": "선택한 이미지가 페이지를 넘어간 뒤 다른 방향으로 미세 조정하면 새 페이지를 기준으로 움직이며 그룹 안의 상대적 위치를 유지합니다."
+    },
+    "release.0.9.33.title": {
+      "hash": "93213b17dd660a8b35e11e9fe722a7a747a61324a9ba92458a89f484979b65f7",
+      "text": "링크와 주석 상자에 동일한 드래그 경계 적용"
+    },
+    "release.0.9.33.change.0": {
+      "hash": "f06ed4c5d6aa779fb07ae4dbd583e942f8e736f7c6c4e45fe11766778e9cff40",
+      "text": "페이지 링크와 개체 링크에 주석 상자와 같은 좌우 여백을 둡니다. 주석 열 밖으로 드래그해도 다른 축을 따라 이동할 수 있으며 열 밖에서 놓으면 마지막 위치를 유지합니다."
+    },
+    "release.0.9.33.change.1": {
+      "hash": "b97173d8f42c65b33418061250a591be768a9addc0a2f4718684cbdd76129cc5",
+      "text": "양면 보기에서 본문 위로 드래그해도 링크는 원래 쪽에 남고 반대쪽 주석 열에 들어가면 쪽이 바뀝니다. 기존에 가장자리에 붙어 있던 링크도 열면 자동으로 여백이 생깁니다."
+    },
+    "release.0.9.32.title": {
+      "hash": "82ea9b359d0964c073bf45acababd0d0ca2b785a29f13a1e52dd5f3c6f395e35",
+      "text": "편집 중 원문으로 이동 및 원본 이미지 보기"
+    },
+    "release.0.9.32.change.0": {
+      "hash": "d9dfe8aff080b009e4da068b53429ab63fcbd75ff56a534d674cc668e9dd4dfc",
+      "text": "편집 상자에서 원문으로 이동해도 편집 중인 텍스트, 선택 영역, 임시 크기를 유지합니다. 텍스트 상자의 크기를 조절하면서 스크롤하거나 마우스 오른쪽 버튼으로 페이지를 드래그할 수 있습니다."
+    },
+    "release.0.9.32.change.1": {
+      "hash": "85a35d63dedc3233cb7dafd096e0ec77d1216c5368b3b169403a930b0ab0e56d",
+      "text": "편집 영역의 끝에 도달하면 휠로 본문을 스크롤합니다. 연속 스크롤은 실제 입력 거리에 맞게 이동합니다."
+    },
+    "release.0.9.32.change.2": {
+      "hash": "ed3a5865eb8f59194fb3a78e2f25f221b2458c96ad2bdb62a85a05f0096b245c",
+      "text": "PDF나 주석 페이지의 이미지를 오른쪽 클릭하고 ‘원본 이미지 보기’를 선택하세요. 휠로 확대·축소하고 오른쪽 버튼으로 이동하며 Esc 또는 두 번 클릭으로 닫습니다. 하이라이트 범위 양 끝의 파란 핸들은 속이 빈 원으로 바뀌었습니다."
+    },
+    "release.0.9.31.title": {
+      "hash": "bb25b91d94640da42227151bac69db9d28c9ff77a99fa4f83c683042e5401a47",
+      "text": "원문 인용 팝업에도 본문과 같은 휠 스크롤 적용"
+    },
+    "release.0.9.31.change.0": {
+      "hash": "a447610be4b5143d24cd592507681206cabfab2c8f737252b8a98424c116aa14",
+      "text": "주석 상자에 펼쳐진 원문 인용문 위에서 휠을 위아래로 돌리면 본문과 같은 부드러운 스크롤이 적용됩니다. 인용문을 드래그해 선택하는 동안에는 마우스를 놓을 때까지 팝업을 유지합니다."
+    },
+    "release.0.9.30.title": {
+      "hash": "cc8cf63e40333ebcbcd5702703588b9273fadd788eff2591a79c3cdc664ffbed",
+      "text": "경계에서 늘린 크기 되돌리기 및 편집 영역 8방향 크기 조절"
+    },
+    "release.0.9.30.change.0": {
+      "hash": "31a4da6a215fbe3d2d9310f3ce59ced12a11612ec3990b456d5b01aa3e6a9014",
+      "text": "경계에서 늘린 뒤 반대로 드래그하면 반대쪽 테두리가 즉시 늘어난 거리만큼 줄어듭니다. 다 줄어든 상태에서 계속 되당기면 경계에 붙은 핸들도 떨어집니다."
+    },
+    "release.0.9.30.change.1": {
+      "hash": "17a692dbf2997797e76c00e25c0681495ae656482654da00ae5f811ecdf66b8d",
+      "text": "주석 편집 상자의 텍스트 영역은 네 변과 네 모서리에서 드래그할 수 있습니다. 편집 상자를 닫으면 임시 크기와 위치가 지워지며, 다시 열면 읽기 카드에 맞춰집니다."
+    },
+    "release.0.9.29.title": {
+      "hash": "b52bee36327635b995888a9d35f7b6e9b7a9a5e177f61e5faab35676e0c17e1a",
+      "text": "경계에 닿은 뒤에도 컨트롤 크기 조절"
+    },
+    "release.0.9.29.change.0": {
+      "hash": "a061cbffd0c112eb5e7e0911f38e2be44222c23d67ee4ae89dd62d77f4496d53",
+      "text": "변이나 모서리를 끌어 주석 영역 경계를 200픽셀 넘으면 경계에 닿은 쪽은 고정되고 반대쪽이 계속 늘어납니다. 마우스가 실제 화면 가장자리에 닿은 채 더 바깥으로 움직이면 즉시 적용됩니다."
+    },
+    "release.0.9.29.change.1": {
+      "hash": "e5f04cefd7992b9390f9be34528f45237cdb88944270af1d56f1c866bcf89d1a",
+      "text": "주석 상자, 링크, 이미지, 영역 상자에서 네 변과 네 모서리로 크기를 조절할 수 있습니다. 주석 상자 왼쪽 이동 핸들도 계속 드래그할 수 있습니다."
+    },
+    "release.0.9.28.title": {
+      "hash": "de75cf4524effce5d2d5db8a6939a5c42c6537ecfe1c88fbba187caf165185f6",
+      "text": "다중 선택한 컨트롤이 경계에 닿으면 그룹 전체 정지"
+    },
+    "release.0.9.28.change.0": {
+      "hash": "afc0854d2ef47b7495488ffb2ea94026f80107a18e1e67877d6db0d935a3d76c",
+      "text": "방향키는 다중 선택 항목을 감싸는 상자를 기준으로 위치를 미세 조정합니다. 어느 한 항목이라도 보이는 캔버스나 주석 페이지의 경계에 먼저 닿으면 그룹 전체가 멈춰 항목 간격을 유지합니다. 반대 방향키를 누르면 바로 되돌아옵니다."
+    },
+    "release.0.9.27.title": {
+      "hash": "ba55c7952b38688b684e52fd487a9dcbcfc5541d00953b96ae4dcc2c95e18d94",
+      "text": "내용에 맞춰 링크 설명 높이 조절"
+    },
+    "release.0.9.27.change.0": {
+      "hash": "f1e1dc3744af4d4b2cdbc9d4357d1ee10fbb6433738cdf288dc605a5724a2b34",
+      "text": "페이지 링크와 개체 링크의 설명을 저장할 때 현재 너비에서 실제 줄 수를 계산하므로 글을 더하거나 지우면 높이가 조정됩니다. 테두리를 두 번 클릭해 높이를 맞출 때와 같이 아래쪽에 레이아웃 기준 1픽셀을 남깁니다."
+    },
+    "release.0.9.27.change.1": {
+      "hash": "adeb41e351540bb4898574c8ea7c7b8dfba5eb8942625355692c7c3da114e589",
+      "text": "직접 추가로 남겨 둔 여백은 편집 후에도 유지합니다. AI 자동 배치 및 BookxNote에서 가져온 주석에도 같은 아래쪽 여백을 적용합니다."
+    },
+    "release.0.9.26.title": {
+      "hash": "914c227439df145aef45460578192a209c20182f7696f8b126aeee92bf5eb8f0",
+      "text": "주석 본문 제자리 편집"
+    },
+    "release.0.9.26.change.0": {
+      "hash": "130a5a5cecf440cd83d103a3562e2db7a160b174bfdcb1ca6f20ddd2e0b63ef9",
+      "text": "주석 상자를 두 번 클릭하면 원래 본문 위치에 편집 영역이 열리며 너비, 높이, 줄바꿈, 스크롤 위치를 유지합니다."
+    },
+    "release.0.9.26.change.1": {
+      "hash": "d5d91d6386414b6632865a458ab87a57089976a4b4049449bd364027fb1d5b7b",
+      "text": "제목 표시줄이나 왼쪽 테두리를 드래그해 편집 팝업을 옮길 수 있습니다. 닫아도 원래 주석은 제자리에 있고 다시 편집하면 팝업이 다시 정렬됩니다."
+    },
+    "release.0.9.25.title": {
+      "hash": "64866f2adf22ed199f70be0a0f0691f6421d3ab710ee7d4fa4225ea258522821",
+      "text": "여러 줄 하이라이트의 선택 윤곽선 및 범위 조절"
+    },
+    "release.0.9.25.change.0": {
+      "hash": "de028e8a0708f8c30e8638d19d45641ab7aa6ecfbc3cc3acd22727926796298b",
+      "text": "여러 줄에 걸친 하이라이트를 선택하면 서로 겹치는 줄 상자는 모서리가 둥근 하나의 윤곽선으로 합치고 떨어져 있는 텍스트에는 각각 윤곽선을 그립니다."
+    },
+    "release.0.9.25.change.1": {
+      "hash": "5dc9e9214c9e1d9e2eaf14854e2eb2cba7e689f8949bbc0c9384f9fdd96c7a65",
+      "text": "세로쓰기 여백 텍스트가 본문 줄 사이에 끼어 있을 때 기존 하이라이트의 좌우 조절 핸들이 사라지던 문제를 수정했습니다. 한쪽 끝을 드래그해도 반대쪽 위치는 고정되며 인용문에는 선택한 본문만 포함됩니다."
+    },
+    "release.0.9.24.title": {
+      "hash": "f2f1383884d747584bf74b23a55fef6a4b074fa6456558feef076fbc718f3dc9",
+      "text": "물결 밑줄 크기 축소"
+    },
+    "release.0.9.24.change.0": {
+      "hash": "ffa02ddcb9a1249a45179017a2148463fcf888b0bb25b3fc50f266c21a190307",
+      "text": "본문 주석 물결선의 파장, 높이, 획 두께를 모두 기존의 66%로 줄였습니다. 기존 물결선 주석에도 새 비율을 적용합니다."
+    },
+    "release.0.9.23.title": {
+      "hash": "c4ebff546f577cc0f86fd79f2632ca72e5983c9754e14113c7e6e912bbc94aea",
+      "text": "파선 밑줄의 밀도 높임"
+    },
+    "release.0.9.23.change.0": {
+      "hash": "bece0c14fe0cb97491b9a5f20431a19bf6373489a91279ce9d82c9c458590a05",
+      "text": "파선 밑줄의 밀도를 @153의 두 배로 높이고 선과 간격의 길이를 같게 했습니다. 하이라이트 범위를 조절해도 간격을 유지하며 끝부분만 잘라냅니다. 기존 파선 주석에도 새 스타일을 자동으로 적용합니다."
+    },
+    "release.0.9.23.change.1": {
+      "hash": "d62ad1423289c4ff14d270d63a82c80edbb08ec8d3c22a707242fc6ae564e93e",
+      "text": "스타일 버튼에서 점선 밑줄은 6개의 점으로, 파선 밑줄은 2개의 긴 선으로 표시합니다."
+    },
+    "release.0.9.22.title": {
+      "hash": "92ade9cd1bd2f9735531841bb23330c52309e43cc0b9572857d0a7f6f5fe5b03",
+      "text": "파선 밑줄 및 온전한 원형 시작점"
+    },
+    "release.0.9.22.change.0": {
+      "hash": "4e161504d87964d04f9ed4ba3f775d433cc5ec6deeabd43a7d6c2d6ba8f80202",
+      "text": "텍스트 하이라이트에 선분과 간격의 길이가 같은 ‘파선’을 추가했습니다. 점선 밑줄은 온전한 원형 점으로 시작하며 기존 주석에도 같은 방식으로 표시합니다."
+    },
+    "release.0.9.21.title": {
+      "hash": "795272504fbbff9cf9e284cb2dc7450ff9e4d4c5a9c4cc255de0a39a439dcb85",
+      "text": "이미지 주석 다시 연결 및 연결 해제"
+    },
+    "release.0.9.21.change.0": {
+      "hash": "cc71c9775108e790209aeb6d7f6058b03f5e6f199b3932cc71b27e9c1258e3f4",
+      "text": "본문이나 주석 페이지의 이미지를 선택하거나 오른쪽 클릭해 주석 상자나 링크 컨트롤에 다시 연결할 수 있습니다. 연결을 해제해도 이미지와 원래 주석 상자 또는 링크 컨트롤이 제자리에 남으며 실행 취소와 다시 실행을 지원합니다."
+    },
+    "release.0.9.20.title": {
+      "hash": "409d8fb38f137b4693d3024f8adaf3fbdd4c51e27df42204c2e58a27f4025767",
+      "text": "여러 페이지에 걸친 본문과 주석 텍스트를 읽기 배율로 렌더링"
+    },
+    "release.0.9.20.change.0": {
+      "hash": "f6c62ce0f1f3b6f2da810a62f44974276b94b37391587fecb63ae611a8533047",
+      "text": "두 페이지의 경계에서 멈추면 한쪽 페이지의 글자가 흐리거나 톱니 모양이 되고 다른 곳으로 스크롤한 뒤 돌아와야 선명해지던 문제를 수정했습니다. PDF와 주석 컨트롤을 별도로 그리며 주석 상자와 링크는 기존 배치를 유지합니다."
+    },
+    "release.0.9.19.title": {
+      "hash": "7b9c8abe3a70b4fc6830106e788fa11deddb9389628da1b3150041eefeceb2e6",
+      "text": "여러 페이지에 걸쳐 읽을 때의 텍스트 선명도"
+    },
+    "release.0.9.19.change.0": {
+      "hash": "d4fbf227b3ece85dfd1ed909a7b2c6c135ce656b540143cf8aae4764e1afd04c",
+      "text": "두 페이지 사이에 멈췄을 때 화면 해상도에 맞춰 그린 글자의 원래 픽셀을 유지합니다. 확대·축소하거나 탭을 바꾼 뒤 이미 준비된 선명한 타일부터 표시합니다."
+    },
+    "release.0.9.18.title": {
+      "hash": "489fa4b357e600b4858aed429768db6d5fbf3e9b788f3a06e9bd6753b93703d6",
+      "text": "창을 닫은 직후 다시 열어도 업데이트 적용"
+    },
+    "release.0.9.18.change.0": {
+      "hash": "740f9ea6e417f03771f8e79cceac80ea255aa22652995d0b4a1c81e2d2fbaabd",
+      "text": "이전 창이 종료 처리를 마치는 동안 PDF Noter를 다시 열어도 이번 실행에서 대기 중인 새 버전이 활성화됩니다. 파일 탐색기에서 두 번 클릭한 PDF도 새 창으로 전달됩니다."
+    },
+    "release.0.9.17.title": {
+      "hash": "39a36e69be6601d48e615198e5f9e47343f57d4b8ca24b72bfb925527971fd22",
+      "text": "익명 모드에서 창과 탭의 PDF 이름 숨기기"
+    },
+    "release.0.9.17.change.0": {
+      "hash": "34dd94baed9a1effeae0707878b6c0a8263d19670c970d5811cc86ed035633bb",
+      "text": "‘설정 → 일반’에서 익명 모드를 켜면 창 제목에는 앱 이름만 표시되고 모든 PDF 탭의 이름은 비워 둡니다. 이 설정은 모든 문서에 적용되며 다시 시작해도 유지됩니다."
+    },
+    "release.0.9.16.title": {
+      "hash": "3a08f21d1a44bb5b5569516a4548a6b83741ac9a623b35ffdb39fa61dc913863",
+      "text": "컨트롤 크기나 하이라이트 범위를 조절하면서 보기 이동"
+    },
+    "release.0.9.16.change.0": {
+      "hash": "b4f736ecccf1eb0e92c0a6dc236945a2fc170626bb40f3ad48c663c72ebb87e0",
+      "text": "주석 상자, 링크, 이미지, 영역 주석의 크기 조절 핸들을 잡은 채 스크롤하거나 마우스 오른쪽 버튼으로 이동하거나 Ctrl과 휠로 확대·축소할 수 있습니다. 왼쪽 버튼을 놓은 뒤 한 번 실행 취소하면 원래 크기로 돌아갑니다."
+    },
+    "release.0.9.16.change.1": {
+      "hash": "3f0d9a2e3453a3b6642aa29fb2e838d8ce2232d8057a06949afe33bc9a919364",
+      "text": "텍스트 하이라이트의 시작점이나 끝점을 조절하면서도 보기를 이동할 수 있습니다. 반대쪽 끝은 원래 문자에 고정됩니다."
+    },
+    "release.0.9.15.title": {
+      "hash": "d0386c67bb47c3616cb7bf6a8a32e0a77313b75c7e40444e9b5e52067eefd372",
+      "text": "확대해서 볼 때 더 매끄러운 손그림 펜 획"
+    },
+    "release.0.9.15.change.0": {
+      "hash": "1dfc2c7c410441a259850f1fcde3aab7d9c8b1f3f3af186fb2db03a6e24c8a63",
+      "text": "자유형 펜은 천천히 그린 사선과 곡선의 흐름을 따라 베지어 제어점을 선택합니다. 낮은 배율에서 그린 뒤 확대하거나 저장 후 다시 열어도 같은 벡터 곡선으로 표시됩니다. Shift 직선은 클릭해 정한 꼭짓점을 유지합니다."
+    },
+    "release.0.9.14.title": {
+      "hash": "5917f13a33cf8a567de847dc62bed9a93f9b36a1c0ee05f1618c852c3c2ebda6",
+      "text": "편집 후 주석 상자의 아래쪽 여백"
+    },
+    "release.0.9.14.change.0": {
+      "hash": "ba143a2591b31a60fc9f5b80857e9ed80f939e603026d4949abf504f9be9c15a",
+      "text": "텍스트 편집기를 닫으면 내용에 맞춰 주석 상자의 높이를 늘리거나 줄이고, 테두리를 두 번 클릭해 자동으로 맞출 때와 마찬가지로 아래에 레이아웃 기준 1픽셀을 남깁니다. 편집을 반복해도 여백이 누적되지 않습니다."
+    },
+    "release.0.9.13.title": {
+      "hash": "3a8a513b9b20aa449126b02fdd0ab0ea4a4954e777ae7edc9e63e00c2650cbc1",
+      "text": "모니터 간 인터페이스 배율과 고정 목차"
+    },
+    "release.0.9.13.change.0": {
+      "hash": "5a7bdc063f4b1f2ea7997b71adc136ea4c21daed2e4f0a07befb1cd5901139aa",
+      "text": "Windows에서 배율이 100%인 화면과 150%인 화면 사이로 창을 옮기면 목차, 미니맵, 최근 문서 목록이 도구 모음과 함께 확대·축소되고 번역 팝업이 도구 모음 버튼에 맞춰집니다. PDF와 주석은 기존 지면 크기를 유지합니다."
+    },
+    "release.0.9.13.change.1": {
+      "hash": "1870b18cdee012a8581f447b14dcba0e3ce6f62cf34fa41c6323c18df2238baf",
+      "text": "고정된 목차를 닫으면 PDF 탭을 바꾸거나 원래 탭으로 돌아오거나 ‘최근 문서’ 화면을 거쳐도 닫힌 상태를 유지합니다. 목차 버튼을 다시 누르면 이전 고정 방식으로 열립니다."
+    },
+    "release.0.9.12.title": {
+      "hash": "ccba43010858b4b8aba318d0bc267838cbc8a48dfbc2974eff824a4b2b5d338b",
+      "text": "원문 인용 팝업 및 탭 두 번 클릭으로 저장"
+    },
+    "release.0.9.12.change.0": {
+      "hash": "12cd92b348ceaaf5f6110d0583a4c4fca291005bfacf705369dcb51b3c0d6ac8",
+      "text": "주석 상자의 원문 인용 팝업에서 포인터를 뺀 뒤 테두리에서 32픽셀 이내에 두면 팝업이 1.2초간 유지됩니다. 다시 들어가면 계속 읽을 수 있고 멀어지면 즉시 닫힙니다. 마우스를 누르고 인용문을 드래그해 선택하는 동안에는 열린 상태를 유지합니다."
+    },
+    "release.0.9.12.change.1": {
+      "hash": "3ac33e10cb56101291adf240ab3e878cbac6f1496d5035a3aafeb637356f4f2b",
+      "text": "PDF 탭 이름을 두 번 클릭하면 해당 문서의 주석이 저장됩니다. 저장 및 충돌 처리는 Ctrl+S와 같은 절차를 따릅니다."
+    },
+    "release.0.9.11.title": {
+      "hash": "30685ed830b1bd8adb5dee2b7e1307b28f4e0adf947db7c6401f835055e06388",
+      "text": "AI 번역본 사본 크기 줄이기"
+    },
+    "release.0.9.11.change.0": {
+      "hash": "9280054fe66dc6a0f16aadc92ad7d55285b643ebb61f459dfb040623cac61ff9",
+      "text": "새 번역본은 페이지별로 번역문을 그리고 책 전체가 글꼴을 공유합니다. 번역 팝업의 ‘이 번역본 압축’으로 기존 번역본 크기를 줄이고 데이터베이스 공간을 회수할 수 있으며 다시 번역할 필요가 없습니다. 기존 번역본을 내보낼 때도 사본 크기를 최적화합니다."
+    },
+    "release.0.9.10.title": {
+      "hash": "b46ff0ac834fd4650cdb7411161fb94044533a00ccccceb8c317282f56e0adbd",
+      "text": "현재 보기에 해당하는 번역문부터 표시"
+    },
+    "release.0.9.10.change.0": {
+      "hash": "c0c6a7b03a43366d2a75bed323af7c7bbc37855f3a59d7642327fd09f1ecfc60",
+      "text": "문서 중간에서 번역본을 열거나 처음으로 Alt를 누른 채 번역을 볼 때 현재 보이는 페이지부터 불러옵니다. 제자리 덮어쓰기, 왼쪽 대조 보기, 임시 번역 보기 모두 현재 화면을 기준으로 페이지 레이어를 생성합니다."
+    },
+    "index.html.250": {
+      "hash": "4f980d1113765ae4b91883c08c66829a9a71bd847033cca702b35b23c7be71d0",
+      "text": "놓아서 파일 추가"
+    },
+    "index.html.251": {
+      "hash": "f51fc519fe8133e910cbd231369bca6ba51598ee26705b7d508a16b1ab3faddb",
+      "text": "맞춤 스냅"
+    },
+    "index.html.252": {
+      "hash": "1318d2ae05170057ae94855d40621dbffc26cf031dd6318c42d475bf75248a87",
+      "text": "맞춤 스냅(A 두 번 누르기)"
+    },
+    "index.html.253": {
+      "hash": "133facff8e2605aa9fc4a523b6922bae50743b79d01ed9e40b840fc5780d8a78",
+      "text": "노트 동기화 및 커밋 트리"
+    },
+    "index.html.254": {
+      "hash": "3e5942c4ffcf6a4eb4706dd000a30d42aad89fb3f9342e48f84b1690815ffd66",
+      "text": "원격 저장소에 연결됨"
+    },
+    "index.html.255": {
+      "hash": "637ee8c80fed56d0debb0f38065001434caf9663a0b8f76ac1d407de0b51c349",
+      "text": "한 줄에 표시할 페이지 수"
+    },
+    "index.html.256": {
+      "hash": "4d26956b059bb53556e1d43051a3be031cc3f6df4e9b7c1d720b4afdf19146ab",
+      "text": "단면 또는 양면 보기 따르기"
+    },
+    "index.html.257": {
+      "hash": "20c4983fb05e8cf160590842dd8de45f228300075e08cbd14d5ae7a95af73583",
+      "text": "페이지 사이 간격 없애기"
+    },
+    "index.html.258": {
+      "hash": "810f37be85c552daba899a4dd16ff355da06a57d8e2a5151a4c0de03bf181154",
+      "text": "보기 회전"
+    },
+    "index.html.259": {
+      "hash": "1a29624ccf84b900e1468da6fe8446228c79956135806fd3c578282461d21be2",
+      "text": "회전 안 함"
+    },
+    "index.html.260": {
+      "hash": "e1fac986c7a2198a7c81a50bc9f548891c24eec0e614f3892e392985cf3338a6",
+      "text": "시계 방향 90도"
+    },
+    "index.html.261": {
+      "hash": "cfdd07a386bde35c7e4224fccf19736136f0cf4207b254238fa1cca69501e226",
+      "text": "180도 회전"
+    },
+    "index.html.262": {
+      "hash": "3236890dff172cd956e9fb8b6c5099502b7368862c8cd3f4eaa1826cdbd46d3b",
+      "text": "반시계 방향 90도"
+    },
+    "index.html.263": {
+      "hash": "cb5d682bac3d1a2d0012ad9d472f38630b60b4f2849d99b2ae3b4d109a962d87",
+      "text": "초기화"
+    },
+    "index.html.264": {
+      "hash": "2130e4692f4b999c309d3b6e5a5d3a002dc74bb9737074c7807539802d6c78f3",
+      "text": "원격 노트 찾아보기"
+    },
+    "index.html.265": {
+      "hash": "8503a85970c570105cb9d84db4a65c8cb13d7f339dea54c5270b2a51f6ba8690",
+      "text": "다중 선택 항목 정렬 및 분배"
+    },
+    "index.html.266": {
+      "hash": "2bd74486069f0a3e2761d985183487342d040181b64432b07f7d08b12e5d02f8",
+      "text": "왼쪽 정렬"
+    },
+    "index.html.267": {
+      "hash": "331c711e0660cc4881b5d26c0de6acce56a80a8343e66d0151387852b41505fb",
+      "text": "오른쪽 정렬"
+    },
+    "index.html.268": {
+      "hash": "885e6d1908cb73fb07b01bd56975488624a18e9f43c81db112829b599253b144",
+      "text": "가로 가운데 정렬"
+    },
+    "index.html.269": {
+      "hash": "505fe02ba7f0e86420e2f6596318d9623c712787df390b5112f800d4048e6ca7",
+      "text": "위쪽 정렬"
+    },
+    "index.html.270": {
+      "hash": "1cd0ce7addaae9197af5b991d229c64d361587850a4feb797744f6631027a8ac",
+      "text": "아래쪽 정렬"
+    },
+    "index.html.271": {
+      "hash": "06f6fa0b57994fad3f41a448a23cd4918bd9aa434adad21e8818380e63b356e5",
+      "text": "세로 분배, 간격 1픽셀"
+    },
+    "index.html.272": {
+      "hash": "e6bec0eeb7754cbc827086b613a5a0e61b3bcc3e2ce8b7c291ad3d6bd252d34e",
+      "text": "위쪽 가장자리를 세로로 같은 간격에 배치"
+    },
+    "index.html.273": {
+      "hash": "4c322f4b7d921c0fc50f269d3335f054c9730e9a81f0d5ba2ce22507de21a361",
+      "text": "실험적 기능"
+    },
+    "index.html.274": {
+      "hash": "4ac8ce01998f15e7c23a25b628cf2d28951e0abc925dfcb81d3e69fb80d7961e",
+      "text": "익명 모드(창 제목과 탭에서 PDF 이름 숨기기)"
+    },
+    "index.html.275": {
+      "hash": "1448162373c2bd67cc6b8c1c14718c4a68dc060c3af9336e15776015a593d4d2",
+      "text": "개인 노트 동기화 사용(실험적)"
+    },
+    "index.html.276": {
+      "hash": "63d9ef904e5a6f11d46fc933d5f0365058dc4224825e80e01c7eccc8af154e6a",
+      "text": "기본 원격 URL"
+    },
+    "index.html.277": {
+      "hash": "8bce336f71ac4ab686f98f5cfe6edf671ac1cf0d5c48dfa6ae9c181474dc3363",
+      "text": "이 원격 저장소의 인증 토큰"
+    },
+    "index.html.278": {
+      "hash": "a904f05de468f5d7eaaa67b927d83ae530e3002f2a7b937e52a8c030a659c2b1",
+      "text": "이 기기의 이름"
+    },
+    "index.html.279": {
+      "hash": "3395212f282a7a27307d5ce49c16bff556bfb5696f704a57355eb4592aa10191",
+      "text": "노트를 열 때 풀하고 닫을 때 푸시"
+    },
+    "index.html.280": {
+      "hash": "91a92469fb35a2f3d8d3535b0f5f5c12a0777b18713f0a907917bb026385712a",
+      "text": "동기화 설정 저장"
+    },
+    "help.shortcuts.snapToggle": {
+      "hash": "08a87820210017c340c48f2a97096fd6162484998362618bfe6dff435c79cdb8",
+      "text": "A를 연속 두 번 누르거나 도구 모음의 자석을 클릭해 맞춤 스냅을 켜고 끕니다. 컨트롤이나 다중 선택 상자를 드래그하거나 컨트롤 크기를 조절할 때 가까운 테두리에 맞추거나 1픽셀 간격을 둘 수 있습니다."
+    },
+    "index.html.281": {
+      "hash": "91dba0b7968a1a75bd89bfbe81f53d6b2f136b770f2dc05e2aa8dd97c15ae87f",
+      "text": "이 노트를 원격 저장소에 연결"
+    },
+    "index.html.282": {
+      "hash": "94e133997003233c7d6278e1928c3ecbcb5cd50c5718ae49992186b83bbb84cb",
+      "text": "원격 URL"
+    },
+    "index.html.283": {
+      "hash": "02e9a57c892207f3929fb559a536dd5fdfb6102b0dd1a9b0b05b851c8bafdd1b",
+      "text": "비워 두면 전역 설정 사용"
+    },
+    "index.html.284": {
+      "hash": "f20cb7f36782d33b2c3650e639b71dcadd1f7de161ee879895c05419a2ca055b",
+      "text": "원격 노트 경로"
+    },
+    "index.html.285": {
+      "hash": "5c6ddf4c5ba0fa0e9a0fdc45c19930ba280a1f3f0b4476b03d986a06f636142f",
+      "text": "/책장/Linux/시스템 프로그래밍"
+    },
+    "index.html.286": {
+      "hash": "93008e60575f3e5ddaaa0eecd54f94ec2c164d92f42a374b825fc971451f9a75",
+      "text": "노트 설정 저장"
+    },
+    "index.html.287": {
+      "hash": "08f941648c17bad827455783601b1ec807ebe339b78b82f87d45f4db8366e127",
+      "text": "페치 Fetch"
+    },
+    "index.html.288": {
+      "hash": "480fdeca92929517e4b6bcd244ff2bbf2f96694d362ede694bf5c9e8d58d8eac",
+      "text": "풀 Pull"
+    },
+    "index.html.289": {
+      "hash": "1af126795536e8ccc994acd5c7b37dc8bfb58d4f57eaadc5a80917485551b648",
+      "text": "푸시 Push"
+    },
+    "index.html.290": {
+      "hash": "32b89cbd84065daf82924181bda5b8654e3eaa659810eecf6c9d4bce83e6d637",
+      "text": "커밋 트리"
+    },
+    "index.html.291": {
+      "hash": "b60b859f2cea6c15c4386fd8ad82da624017c3026cf3432dbe69c9ebb9e9cab1",
+      "text": "원격 노트"
+    },
+    "index.html.292": {
+      "hash": "9763cffbc7a510807a7635fb676a05b232538e586e5947535fd7f1e4d5c4f912",
+      "text": "노트 동기화 충돌"
+    },
+    "index.html.293": {
+      "hash": "22a3f7f5a1528d9fd475c8c8f0e18ea8ff7f91a6884afe0fb882b07dd278cffb",
+      "text": "동기화 충돌 해결"
+    },
+    "index.html.294": {
+      "hash": "7a1f0149e52dc9dc569e0f287cfd4a466be057b5bddcbcf6835054eac03d0bc5",
+      "text": "충돌 목록"
+    },
+    "index.html.295": {
+      "hash": "b88f02974ea01f4a6f9e23173d497ba4667ae316980487cf6e387182b89780ce",
+      "text": "이전 항목"
+    },
+    "index.html.296": {
+      "hash": "f8baad25a05174807b7290a0c483e54faeb042198a2f6406ccea33fda1fd0f89",
+      "text": "다음 항목"
+    },
+    "index.html.297": {
+      "hash": "36b46857d0546a521a14df514cd78a08d9f8c2d52970f312d2bd062198d99d6d",
+      "text": "병합 완료"
+    },
+    "index.html.298": {
+      "hash": "52d8912eb5654c2403c69f8f93a3c8e3a7d1fe532590d5353e3f7b99020746be",
+      "text": "동기화 변경 사항"
+    },
+    "agent_setup.prompt.2": {
+      "hash": "149dc70df147d9048fd35891ca085fc83043c94cd1963fb2b17e62d772867239",
+      "text": "/usr/bin/flatpak, 인수는 run --command=PDFNoterMCP io.github.Sayuqwq.PDFNoter"
+    },
+    "agent_setup.prompt.3": {
+      "hash": "c312694bb1b8509a0b3f51bade5c04a671f5f14659d71790a4c9468d5d0cc304",
+      "text": ", 인수 없음"
+    },
+    "agent_setup.prompt.4": {
+      "hash": "4a8a230341ad6ec08908740cdf1b0d8e5782614d3a089edc006b88c1fe756704",
+      "text": "현재 사용자의 이 Agent에서 PDF Noter를 사용할 수 있게 설정해 주세요. 등록 이름은 pdf_noter로 하고, stdio 명령에는 절대 경로 {0}을 사용하세요. 다른 MCP, Skill, 규칙은 유지한 채 설정을 병합하세요. 현재 클라이언트가 지원하는 사용자 수준 MCP 설정을 사용하고 연결을 다시 불러오세요. 방금 등록한 pdf_noter에서 get_setup_guide를 호출하고 반환된 설치 지침에 따라 이 클라이언트에 Skill을 설치하세요. 전역 규칙에는 반환된 한 줄만 추가하고, 다시 실행할 때는 같은 항목만 업데이트하세요. 주석 스타일은 제가 지정합니다. 설정을 마치면 이 클라이언트에서 새로 연결한 뒤 {\"challenge\":\"{1}\"}을 인수로 complete_setup을 호출하세요. 도구 응답을 확인해 완료 여부를 알려 주세요."
+    },
+    "external_links.open_browser_url.3": {
+      "hash": "e762da1e7a630e4e2fb5861a6cc89071fc6d2ff7b6457fb678fe9a14ee4678b0",
+      "text": "찾을 수 없음: {0}"
+    },
+    "external_links.open_browser_url.4": {
+      "hash": "c4e4fe85eded52fb9a1f6ad03f8bb571d64eae20237e1d759394b865fce5ed81",
+      "text": "지원하지 않는 로컬 링크 유형입니다."
+    },
+    "note_sync_apply._hash.1": {
+      "hash": "14a3c0c33cbf3b9803ca4942894cf82ecf88c41affefe55eba065cacec5760bd",
+      "text": "심볼릭 링크는 동기화 대상으로 사용할 수 없습니다"
+    },
+    "note_sync_apply._install.1": {
+      "hash": "26c0a96dc9ec8d7fd17e622cd83a52f3eb325e48da6ca1f31c441046426912a8",
+      "text": "동기화를 적용하는 동안 로컬 파일이 변경되어 양쪽 내용을 모두 보존했습니다"
+    },
+    "note_sync_apply._install.2": {
+      "hash": "2f3771461f115584b19a31394a2e543ace994e27ee6ba7b51f83f816ecf0aea0",
+      "text": "교체하기 전에 파일이 변경되었습니다"
+    },
+    "note_sync_apply._complete.1": {
+      "hash": "34fc50791d43edd497fe53abd7bdf8df117c5c3fecaa349438de3edf235dc171",
+      "text": "동기화 작업에 사용한 원문이 교체되었습니다. 기존 파일을 보관하고 확인하세요"
+    },
+    "note_sync_apply._complete.2": {
+      "hash": "a2ed7e8c323d103bdabcc7e71690d352e1bc8dba7eed41f8ff59d1072776c7c8",
+      "text": "동기화를 복구하는 동안 노트가 변경되었습니다"
+    },
+    "note_sync_apply._complete.3": {
+      "hash": "54af67e9fafb92d5d98a1276440b8e6ebae171ba344335fdd2b19198d88d67a1",
+      "text": "동기화하는 동안 게시된 번역본이 변경되었습니다"
+    },
+    "note_sync_apply._complete.4": {
+      "hash": "5ffad3b02bd28acd9068570de33fc696e5b7edeff882c81de650180264d3e7f8",
+      "text": "버전 교체용 백업 경로가 올바르지 않습니다"
+    },
+    "note_sync_apply.recover_apply.1": {
+      "hash": "2ac3d18c41c06be7b01388f66ed3d9de0c168146dcec53226a60907d3c841480",
+      "text": "유효하지 않은 로컬 동기화 트랜잭션입니다"
+    },
+    "note_sync_apply.apply_tree.1": {
+      "hash": "88116bd939124c81dcfe3a438af5dfdead934e332df69df3266d2565155e44d2",
+      "text": "대상 PDF 경로가 올바르지 않습니다"
+    },
+    "note_sync_apply.apply_tree.2": {
+      "hash": "64552af8d9fd23072017b98225c5d39cd8c99103525ad29ef99650e7e2598b4a",
+      "text": "다른 동기화 트랜잭션을 적용하고 있습니다"
+    },
+    "note_sync_apply.apply_tree.3": {
+      "hash": "9d68a8a48b904965d7484294aa4408f56c1f90be8701b633e19718d2261716b8",
+      "text": "대상 원문이 방금 변경되었습니다"
+    },
+    "note_sync_apply.apply_tree.4": {
+      "hash": "626110a17ab8f7b9b115a6a85548b896f9011061e8e9f38a31c0de7a502baa58",
+      "text": "병합 후 로컬 노트가 변경되었습니다. 다시 가져오세요"
+    },
+    "note_sync_apply.apply_tree.5": {
+      "hash": "29dbb35dba9056899272fbb4749a05594f96c03fbd1cca871d186da92a73ed86",
+      "text": "기존 노트를 덮어쓰려면 현재 스냅샷을 확인해야 합니다"
+    },
+    "note_sync_apply.apply_tree.6": {
+      "hash": "6503918638ec391e00fdb04d5ba63d6929232e736486776e441cc88a32c528d3",
+      "text": "이번 OCR 버전 교체 대상이 아닌 PDF에는 덮어쓸 수 없습니다"
+    },
+    "note_sync_apply.apply_tree.7": {
+      "hash": "c61b682b673dc09d0da832b463bb4b8ed6b9290221f50d6af0b21a5f23a86352",
+      "text": "대상에 원문이 없거나 부속 데이터가 이미 있어 안전하게 가져올 수 없습니다"
+    },
+    "note_sync_apply.apply_tree.8": {
+      "hash": "c793787c6ec1c761f7ab90cc2e356b4fab45c97eeed8215ee7aa1f0c98d27c87",
+      "text": "적용할 파일의 검증에 실패했습니다"
+    },
+    "note_sync_client.settings.1": {
+      "hash": "01c54bd7d46af89e865cd3c5b2c218e17476ae0cd7a1e275c5037820142fc26c",
+      "text": "설정값은 켜짐 또는 꺼짐이어야 합니다."
+    },
+    "note_sync_client.settings.2": {
+      "hash": "dbec0e1c05d843794a20fba023d38fd32dd9282a2a3e34333a53102a3c781857",
+      "text": "기기 이름이 올바르지 않습니다."
+    },
+    "note_sync_client.settings.3": {
+      "hash": "60c7e18f81f2c7fb87fbe31642c08fd45910bdd3e69c0d6965c09a86cfb19e0f",
+      "text": "먼저 서비스 주소를 입력하세요."
+    },
+    "note_sync_client._rebind.1": {
+      "hash": "b642549bb242af4eaaf697ccf42e260014a11e58f2c0142fbaebe277d96251f2",
+      "text": "이 노트의 동기화 충돌을 해결한 뒤 원격 저장소를 변경하세요."
+    },
+    "note_sync_client.binding.1": {
+      "hash": "59ccca3b7b37931189b3106c21d5f2ed508beb589d24c5f8795fe81bb9f949ab",
+      "text": "원격 연결 설정은 켜짐 또는 꺼짐이어야 합니다."
+    },
+    "note_sync_client.job.1": {
+      "hash": "d53304d2c10518ce8f4a12b4dacfb80a4e7453d3b2c78462b9ceefb189e2bd43",
+      "text": "해당 동기화 작업이 없습니다."
+    },
+    "note_sync_client.action.1": {
+      "hash": "ba4ec7d72b67d1244a4a6172086da181c2f1af35900db51dd105b91e17cd781d",
+      "text": "알 수 없는 동기화 명령입니다."
+    },
+    "note_sync_client.action.2": {
+      "hash": "a1891bb89f9cbaa9a0a7d7cf43d3216caa68279a2e658ce9ad32e3b3f3122ae6",
+      "text": "실험적 동기화를 켜고 유효한 원격 저장소를 설정하세요."
+    },
+    "note_sync_client.action.3": {
+      "hash": "d0505874907f1a1d27681b932c92c2e0b61319bd87adb9e14d15161d585538d3",
+      "text": "먼저 이 노트의 충돌을 모두 해결하세요."
+    },
+    "note_sync_client.action.4": {
+      "hash": "d75ae9a9cb39cfbef88a1b625160f57d3eaa9d7cd324342f30000b4d6cd4195d",
+      "text": "로컬 변경 사항을 저장한 뒤 푸시하세요."
+    },
+    "note_sync_client.remote_tree.1": {
+      "hash": "7d3a4d74b4627c71417c4f7e2b9e4ee69bceddf41ca8a9ea0aa5b1e092d9f063",
+      "text": "먼저 실험적 동기화를 켜세요."
+    },
+    "note_sync_client.download.1": {
+      "hash": "6061e800f9dbef41f90d899f38d84b91adec23c802289c861a277e2091b2ac99",
+      "text": "실험적 동기화를 켜고 토큰을 설정하세요."
+    },
+    "note_sync_client.download.2": {
+      "hash": "b3ccbdb5c42d0eafe26f53b5ccac224bf8e57d8877aa4af190cf340a097dd523",
+      "text": "유효한 PDF 파일 경로를 선택하세요."
+    },
+    "note_sync_client.adopt_download.1": {
+      "hash": "3f87afcd482f65841f83b9f4bae75d5b3ff03df8c6be1f9a7867a257a1a7273d",
+      "text": "다운로드 요청이 현재 노트와 일치하지 않습니다."
+    },
+    "note_sync_client.adopt_download.2": {
+      "hash": "60f582629a30d920b7ed073ac341863602e24ef4337ec3b78d652e81792997f7",
+      "text": "현재 노트가 이미 다른 원격 저장소에 연결되어 있거나 충돌이 있습니다."
+    },
+    "note_sync_client.adopt_download.3": {
+      "hash": "6a88e17778371e5db26b6bd9ea3f6408e97663c83a88ab09a34ec75d64beee96",
+      "text": "다른 노트에서 이미 이 다운로드 요청을 사용했습니다."
+    },
+    "note_sync_client.decide.1": {
+      "hash": "b631283b603c93e2c5deb439ebb2da1d4bd4e79a8aaa7fce35b32b738542f12f",
+      "text": "처리할 충돌이 없습니다."
+    },
+    "note_sync_client.decide.2": {
+      "hash": "ede6e0d1e97f90c9e1fdf2cb8a31207853a8a73b7155312166c503132eb7050e",
+      "text": "충돌 해결 세션이 변경되었습니다."
+    },
+    "note_sync_client.decide.3": {
+      "hash": "b79a887abe8273ec898ee7253849149d50e4347ae8ac4b1afa4b1060e35ac346",
+      "text": "이 충돌에는 선택한 처리를 적용할 수 없습니다."
+    },
+    "note_sync_client.decide.4": {
+      "hash": "bd8c704a23f7e0f3be53efcfde8689879b372dbd7bae78f0c88d3a19a54d2322",
+      "text": "수동으로 입력한 병합 내용이 올바르지 않습니다."
+    },
+    "note_sync_client._apply.1": {
+      "hash": "a4f8f78703cef6392c029fa8bed8bf4ee1ae232805187ec914a60c2a82a4be4f",
+      "text": "원격 저장소 연결이 변경되었습니다."
+    },
+    "note_sync_client._apply.2": {
+      "hash": "97caf3e4ebe10d19090f26072d13a962b64cac8d71cf826ec77304c320a90d22",
+      "text": "처리 중에 버전이 바뀌었습니다. 여전히 적용 가능한 선택은 유지했으니 다시 확인한 뒤 완료하세요."
+    },
+    "note_sync_client._apply.3": {
+      "hash": "ddf97bb1effd92b0a63c4b24e2a14d2be2e5bdc4df0b586e9d32720c7c3fd77d",
+      "text": "문서 식별 정보가 올바르지 않습니다."
+    },
+    "note_sync_client._apply.4": {
+      "hash": "c4f428ed9beb5ba4cdf182f28c04803b1df4c71c68f39de32bf24c40c4a36554",
+      "text": "원격 노트를 병합했습니다."
+    },
+    "note_sync_client._pin_conflict.1": {
+      "hash": "e527d5cd93461dfb77d4eaa8fc8091b6987614aceef9d944bb240055311b448f",
+      "text": "충돌 발생 전의 로컬 노트 보존"
+    },
+    "note_sync_client.check_related.1": {
+      "hash": "406a2267fd45a771455f243efaa95384b4ca8395677547b423f78cf3555a4181",
+      "text": "원본 PDF의 해시 또는 페이지 기하 정보가 일치하지 않습니다."
+    },
+    "note_sync_client.check_related.2": {
+      "hash": "b62a1a8ac51841b3ff6258d25ad697f2c4c2cf42d3c35237b70b9005cb986252",
+      "text": "원본 PDF 해시가 일치하지 않고 공통 OCR 교체 이력도 없습니다."
+    },
+    "note_sync_editions.capture_editions.1": {
+      "hash": "629001f7f285e49429fad3235c8a55aaeb7758acfe86326de04bbddf21df4143",
+      "text": "번역본의 데이터 블록이 누락되었습니다"
+    },
+    "note_sync_editions.capture_editions.2": {
+      "hash": "d9e63ad013d4c8d0ed4f5325c466ebf321e2fdd8d2f8d532f4b7869108972d4b",
+      "text": "정식 번역본의 내용을 검증하지 못했습니다"
+    },
+    "note_sync_editions.validate_meta.1": {
+      "hash": "d01968c60b324e540760d01e2ea7413766e90a025d9a46bf881f14b87182e476",
+      "text": "게시된 번역본이 올바르지 않습니다"
+    },
+    "note_sync_editions.validate_meta.2": {
+      "hash": "3ee73980405db38694cfaca580eae2d58d8eedf702d964aacc31707d1e8dd8ce",
+      "text": "번역본 처리 기록이 올바르지 않습니다"
+    },
+    "note_sync_editions.validate_meta.3": {
+      "hash": "bcabf73824a7d2024bcb6753fd4282da20db39790bb5e65d78938dba80d57442",
+      "text": "번역본 출처가 올바르지 않습니다"
+    },
+    "note_sync_editions.apply_editions.1": {
+      "hash": "870ce09409d39ff59cbcad24be5e17164ea6504294984f4ab55b2880f907fe55",
+      "text": "이 언어 방향에 완료되지 않은 번역 작업이 있습니다. 먼저 완료하거나 취소하세요"
+    },
+    "note_sync_git.base_url.1": {
+      "hash": "d0aa6afc19948ae988a0e85a947bb0f1b411c94f5cbd23f85cfa46b2b9003349",
+      "text": "유효한 HTTP(S) 서비스 주소를 입력하세요."
+    },
+    "note_sync_git.origin.1": {
+      "hash": "8f8e1a7f4cf6c6248ac84d25b628a8e49ff07d3b466baf34204f6993f14d5665",
+      "text": "서비스 포트가 올바르지 않습니다."
+    },
+    "note_sync_git.note_path.1": {
+      "hash": "f9da7ca956dedc4d08a8450cb119851c721381894e5e9af87622dfdf24396e4c",
+      "text": "노트 경로는 /로 시작해야 합니다."
+    },
+    "note_sync_git.note_path.2": {
+      "hash": "d9f307739d60c5167fa66223b451a3c528be71c9113a85d0374280a372cf558c",
+      "text": "노트 경로에 잘못된 디렉터리가 있습니다."
+    },
+    "note_sync_git.resource_url.1": {
+      "hash": "b8db282ad63da64ea3fa56c8cbca0e34c7f0b204027a1cece03106dd3f74967c",
+      "text": "서버가 예상과 다른 Git 주소를 반환했습니다."
+    },
+    "note_sync_git.__init__.1": {
+      "hash": "52ed9d89ab2eca89c9e7a80048a22b195cb3274d69cb2de440fe67176b3531b3",
+      "text": "먼저 이 서비스 주소의 액세스 토큰을 설정하세요."
+    },
+    "note_sync_git.request.1": {
+      "hash": "54d7ebfe33abe0513e1c0d4bc52bd8d7107440c4fb8c78e07da99b79b58402bf",
+      "text": "서비스 디렉터리가 너무 큽니다."
+    },
+    "note_sync_git.request.2": {
+      "hash": "a1ebd48ee384ca6ae1f063bba7f68c0390fec0969453c34990b2bdb5bd4cca1a",
+      "text": "동기화 인증에 실패했습니다. 해당 주소의 토큰을 확인하세요."
+    },
+    "note_sync_git.request.3": {
+      "hash": "8f51a75ab6eab4b775aaec1739d5389443fe670d5925a8c8dfaa468eb8199028",
+      "text": "서비스가 접근을 거부했습니다."
+    },
+    "note_sync_git.request.4": {
+      "hash": "c4d2e7ff531969cd7cb88d3e52c6b151f0e19a411374b594c79f09a906886781",
+      "text": "원격 저장소에 해당 노트 경로가 없습니다."
+    },
+    "note_sync_git.request.5": {
+      "hash": "ff6e9962ba2232942a05a93e2ec599596bfedbeca2201f7f9c4ded698c8e0558",
+      "text": "원격 저장소에서 이 경로는 이미 다른 PDF에 연결되어 있습니다."
+    },
+    "note_sync_git.request.6": {
+      "hash": "eed2207e1c143ebf4de8e94aecbc049b5da154db4ccd126d64e1af4cc011f176",
+      "text": "노트 서비스 요청에 실패했습니다."
+    },
+    "note_sync_git.request.7": {
+      "hash": "6eb1b74b38360eb3f7baf77372f012dc99a1865d80f6abd85f693620dc33c978",
+      "text": "노트 서비스에 연결하지 못했습니다."
+    },
+    "note_sync_git.executable.1": {
+      "hash": "8f852c2a157a76271cfaf80ac04f70da88512cb2745bb678fcc48f43525dc4f8",
+      "text": "패키지에 포함된 Git을 찾을 수 없습니다."
+    },
+    "note_sync_git.oid.1": {
+      "hash": "14b973efd3dc612ac12a5d35f38e119d653812541a6d675c74910007a4d8b886",
+      "text": "Git 커밋 식별자가 올바르지 않습니다."
+    },
+    "note_sync_git.run.1": {
+      "hash": "f060430a10374c65636a6c3944123fc50a23ca66d9d0ae46bc4659f4962ae481",
+      "text": "Git 작업 시간이 초과되었거나 작업을 시작하지 못했습니다."
+    },
+    "note_sync_git.run.2": {
+      "hash": "13e700aaf1d1e140de6560beea249517dd40519f948289af9f22ded5abce4b6d",
+      "text": "다른 기기가 먼저 새 커밋을 푸시했습니다. 다시 페치하세요."
+    },
+    "note_sync_git.run.3": {
+      "hash": "78d6ce030b86153e74ddaf7dd7249446dbe2229394fd3b49c0ed545e3d17f1e8",
+      "text": "Git 인증에 실패했습니다."
+    },
+    "note_sync_git.run.4": {
+      "hash": "05c9f5dce6398fade3906f572fd63566cd326e7a83e4f80f8d1a870fb3c27eb9",
+      "text": "서버가 이번 커밋을 거부했습니다. PDF 식별 정보와 브랜치를 확인하세요."
+    },
+    "note_sync_git.run.5": {
+      "hash": "f4a14f7705268c3e66c7256536cd8346c795f88ad7f2190e4164d1fdf6228a3e",
+      "text": "Git 작업 실패: {0}"
+    },
+    "note_sync_git.materialize.1": {
+      "hash": "05bb1f0aa5b709e2ac212a7bc0ba806462844cc7cc96cf74fe69bcfbff5b0425",
+      "text": "Git 스냅샷 디렉터리가 비어 있지 않습니다."
+    },
+    "note_sync_git.materialize.2": {
+      "hash": "28f9c69a34fcc0eaf3fa50ad217345cfe994735772ab0eaa4526722f56858edb",
+      "text": "원격 노트에 잘못된 Git 파일이 있습니다."
+    },
+    "note_sync_git.materialize.3": {
+      "hash": "26209bb70d2de65ef4f4894e702a6e586e015bb8ada819bc066aae4786280207",
+      "text": "원격 노트가 용량 제한을 초과합니다."
+    },
+    "note_sync_git.materialize.4": {
+      "hash": "fa142e3f0dfa6839f6406d3072816b019ca06dc2c25c00e219d8514e97e9be41",
+      "text": "로컬 디스크 공간이 부족합니다."
+    },
+    "note_sync_git.materialize.5": {
+      "hash": "60ebe3c79f8f0529ecb31f45386aa6e40d6fc2719597891577ed3413c1b273e0",
+      "text": "원격 스냅샷 디렉터리가 Git 트리와 일치하지 않습니다."
+    },
+    "note_sync_git.materialize.6": {
+      "hash": "77656073b9a565310168b01ca6c3d37c82c44547d9bfd8b035d9d3c730a203a2",
+      "text": "원격 스냅샷 파일이 누락되었습니다."
+    },
+    "note_sync_merge._manual.1": {
+      "hash": "d931090abc0245c0f138ba9d274efc35617e8302ae34ca4deda149182a80e086",
+      "text": "편집이 허용된 충돌 필드만 수정할 수 있습니다"
+    },
+    "note_sync_merge._manual.2": {
+      "hash": "2e44187c9eb25c582ca5f2bf25fe1c2cfff34dad05060ed8043ba99d8740efbb",
+      "text": "수동으로 입력한 본문은 텍스트여야 합니다"
+    },
+    "note_sync_merge.choose.1": {
+      "hash": "8c39009ce25d2aac785cc4818c2f507df79e38c963db020c294d540d77b58232",
+      "text": "이 충돌은 지정한 작업을 지원하지 않습니다"
+    },
+    "note_sync_merge.choose.2": {
+      "hash": "ebb85316a3d03f2b0c2574bb62e1d5965ad8f8b528ffb905739de81d3a916ec8",
+      "text": "수동 편집의 기준이 될 버전을 지정하세요"
+    },
+    "note_sync_merge._merge.1": {
+      "hash": "413c029fc5cdb42ac7b6b5cf6d8c8ffc44bff3475f1229277ac6b991660f313d",
+      "text": "원문이 같은데 페이지 기하 정보가 일치하지 않습니다"
+    },
+    "note_sync_merge._merge.2": {
+      "hash": "4c5f60919c4da567faf423225f3ace0bffa8d2d0f37982c56a5b2da27b90235c",
+      "text": "원문의 OCR 버전 교체 출처가 일치하지 않습니다"
+    },
+    "note_sync_merge._merge.3": {
+      "hash": "ee664f6c021222701c174585c5e398c5ae4dd04e1d449cb249777f8b436655d8",
+      "text": "원문이 다르거나 OCR 페이지 기하 정보가 호환되지 않아 기존 파일을 유지합니다"
+    },
+    "note_sync_merge._merge.4": {
+      "hash": "570b2499fc748dca27dc3acabe8b9432f7fd9a7f156ac6973e58b5d9b2e64249",
+      "text": "두 기기가 각각 OCR을 완료했습니다"
+    },
+    "note_sync_merge._merge.5": {
+      "hash": "e0e53172cfb535727df221c5eccd7f16924edc5d032d1fbd17288c900e5a90be",
+      "text": "원격 경로에 다른 원본 PDF가 연결되어 있습니다"
+    },
+    "note_sync_merge._merge.6": {
+      "hash": "dd35a7d1875546480be6e6f4f7a087570216f9f1e2cf65ac04c20fafcee3cfac",
+      "text": "AI 배치 및 연결된 개체"
+    },
+    "note_sync_merge._merge.7": {
+      "hash": "280de4be9ccefc9acc953b1c1cb076d2034690f9bb4b2befb968c637f34a05e2",
+      "text": "연결된 컨트롤"
+    },
+    "note_sync_merge._merge.8": {
+      "hash": "396b929c11d197f7732c8b8ab058dc018dfb636b15341c3efa9bdf9c8da16f2c",
+      "text": "복사한 연결 개체의 식별자가 중복됩니다"
+    },
+    "note_sync_merge._merge.9": {
+      "hash": "1d971991a01c73fd8ad44b4db8df9e79da52a5996f5a19930d66a082f77b60cf",
+      "text": "컨트롤 레이어 순서"
+    },
+    "note_sync_merge._merge.10": {
+      "hash": "ed5a385d3af6d549f760dbce1b5f139f28453b2737006ded095912d18ba04ec7",
+      "text": "번역본 {0}"
+    },
+    "note_sync_merge.resolve_merge.1": {
+      "hash": "15d804118ff30994f2a46464d0e78fcfaa7a252b664b6ae2eacde7c0aafc7dca",
+      "text": "아직 처리할 충돌이 남아 있습니다"
+    },
+    "note_sync_routes.route.1": {
+      "hash": "2700a4bb104dadba50e6e5c519951ac4736099e6cd6bb0a9d34a735d89a5c44c",
+      "text": "PDF Noter 데스크톱 창에서 동기화를 설정하세요."
+    },
+    "note_sync_routes.route.2": {
+      "hash": "d32268f838bf8681ac0d902d502f90d622f9208acdf9c48f9ec342ca847c40ac",
+      "text": "동기화 요청 형식이 올바르지 않습니다."
+    },
+    "note_sync_routes.route.3": {
+      "hash": "54b301bbf08354a62363916eb8f9e601a0810cd500ad31e2577053baf78f94ca",
+      "text": "해당 동기화 작업이 없습니다."
+    },
+    "note_sync_routes.route.4": {
+      "hash": "29435d74eede649ce30b70a14cbf199716f4d99d72aebccc460c34a6cee0b9aa",
+      "text": "지원하지 않는 동기화 요청입니다."
+    },
+    "note_sync_routes._locate.1": {
+      "hash": "ec564f4a4ff1c7ff16dd4d12cd8851eb19abaa84340de7ddcc7eb52a12670669",
+      "text": "원문 서명과 실험적 동기화 설정을 확인하세요."
+    },
+    "note_sync_snapshot._geometry.1": {
+      "hash": "a40cca6788d6fdad2e44931cc96811670d2bda3d1448bed9619eacdc54f0e38c",
+      "text": "암호화되지 않은 유효한 원본 PDF가 필요합니다"
+    },
+    "note_sync_snapshot.validate.1": {
+      "hash": "a485ce4dbc47c392988f46586d39b1c7ea3a6d1adfea04c0daed1c47fc8d2324",
+      "text": "알 수 없는 노트 동기화 형식 또는 원문 식별자입니다"
+    },
+    "note_sync_snapshot.validate.2": {
+      "hash": "bee8cfac1c9c823c0d73479870fe9769618a1678300b73255fc356d3c9e4f236",
+      "text": "OCR 버전 교체 기록이 올바르지 않습니다"
+    },
+    "note_sync_snapshot.validate.3": {
+      "hash": "c70a137acecd44b22ddc7061bd1fabc60aaab2fc20136fc15eafda94cc6e3a7c",
+      "text": "OCR 버전 교체 기록이 연속되지 않습니다"
+    },
+    "note_sync_snapshot.validate.4": {
+      "hash": "6c4b4662ad73d5c9adb78b31c8fed930d0229c3f4bad6edb5afe17b291cd7df9",
+      "text": "OCR 버전 교체 기록이 원문과 일치하지 않습니다"
+    },
+    "note_sync_snapshot.validate.5": {
+      "hash": "3c8a9cecefd8a3d51386729f235b52a72b368eef580700fc998da4bc96d2fd4e",
+      "text": "노트가 이미지 참조 목록과 일치하지 않습니다"
+    },
+    "note_sync_snapshot.validate.6": {
+      "hash": "9dc48a2c48dabe90b693a91d1166387e975334e3bfb300b70e7e1f41739535eb",
+      "text": "노트가 로컬 저장 용량 한도를 초과합니다"
+    },
+    "note_sync_snapshot._empty_tree.1": {
+      "hash": "6e94a0853b8ef09822c82973555fae5694f9c7afc72d1b3ffb5a2a250e3417e9",
+      "text": "동기화에는 다른 작업이 사용하지 않는 빈 임시 디렉터리가 필요합니다"
+    },
+    "note_sync_snapshot._read.1": {
+      "hash": "adf6147ea7e768406e2cc9decacfd93d4180fbe37da4c1762059ade321b2abf9",
+      "text": "동기화 스냅샷에 유효한 {0} 항목이 없습니다"
+    },
+    "note_sync_snapshot._check_asset.1": {
+      "hash": "2fb657f2e51ec7219863a2261114c61fd50667c0fcddc17882d2293a5dd78304",
+      "text": "동기화할 SVG가 검증된 정적 콘텐츠와 일치하지 않습니다"
+    },
+    "note_sync_snapshot.load_tree.1": {
+      "hash": "52699aa818c473e40d39c08f8ff134c20dc08dd3738cdf20560967650de02c10",
+      "text": "동기화 트리가 올바르지 않습니다"
+    },
+    "note_sync_snapshot.load_tree.2": {
+      "hash": "4f6f27de6a6569affdf434a70c44af7aeb878cc4b1fa0d6b01f76a1591b81e26",
+      "text": "동기화 트리에 링크된 디렉터리가 있습니다"
+    },
+    "note_sync_snapshot.load_tree.3": {
+      "hash": "2903a40e7268f6cfc9ac9989e46b51c9ed8ee2fc9a684f851a92e179bce4660c",
+      "text": "주석 순서 또는 식별자가 올바르지 않습니다"
+    },
+    "note_sync_snapshot.load_tree.4": {
+      "hash": "27c2d92c5e9a8d5df0864f315348097b9231a49e58e1ed9c5a8e4f4bf1b6cfe7",
+      "text": "주석 식별자가 매니페스트와 일치하지 않습니다"
+    },
+    "note_sync_snapshot.load_tree.5": {
+      "hash": "d676b0dd03a41fd27f6e21d354be88f563516a403e89a2a9fea72267d58d56ba",
+      "text": "주석 이미지 수가 로컬 한도를 초과합니다"
+    },
+    "note_sync_snapshot.load_tree.6": {
+      "hash": "aba26c850c41ffd2578efafcc3ddf8db67d3ab3e1b57d42d1bc471b3ded89b7a",
+      "text": "동기화 파일이 없거나 검증에 실패했습니다: {0}"
+    },
+    "note_sync_snapshot.load_tree.7": {
+      "hash": "53acd4b84f10486a6114135350d39b16fe895074e72fbefda442c33a16f6228d",
+      "text": "주석 이미지와 기록의 총크기가 로컬 한도인 1 GiB를 초과합니다"
+    },
+    "note_sync_snapshot.load_tree.8": {
+      "hash": "45ddc062e3c2c4e6eb313869580eeb76f062d298567e55ef8c847ba6f61f88d4",
+      "text": "번역본 길이가 올바르지 않습니다"
+    },
+    "note_sync_snapshot.load_tree.9": {
+      "hash": "f5a995ce50347ce34cae5f8d79cef118b3559974c2fe5a690de77da1bebaad11",
+      "text": "원본 PDF의 페이지 수 또는 기하 정보가 일치하지 않습니다"
+    },
+    "note_sync_snapshot.load_tree.10": {
+      "hash": "ce6624f096c70e4d7effe5e3f3e3bf98e825dfdffe5e75831144401e988e90f0",
+      "text": "번역본의 페이지 기하 정보가 원본 PDF와 일치하지 않습니다"
+    },
+    "note_sync_snapshot.load_tree.11": {
+      "hash": "c9079c4e555fcfbe5d4b29210713a3e0db619fc21855b2e75581914e8670b0b7",
+      "text": "동기화 트리에 선언되지 않은 디렉터리가 있습니다"
+    },
+    "note_sync_snapshot.load_tree.12": {
+      "hash": "84bd619dd4420b5e531eae47d3acd8942678fae9490c47415b7a4c30cc31cee7",
+      "text": "동기화 트리에 선언되지 않은 파일이 있습니다"
+    },
+    "note_sync_snapshot.write_tree.1": {
+      "hash": "41dc048f1f0ffb2e9b1f70d46b829d93f17096c816028721fe03759100b7dba8",
+      "text": "병합에 필요한 내용을 가져올 수 없습니다: {0}"
+    },
+    "note_sync_snapshot.remember_lineage.1": {
+      "hash": "e58ea1723eb4f83818c0fb0d0e097c3d3f65f40aa59b816aab442b5b5043514e",
+      "text": "OCR 버전 교체 해시가 올바르지 않습니다"
+    },
+    "note_sync_snapshot.capture.1": {
+      "hash": "fabc6c6e4bbcd4437a46d836c19a2132e792d6e2764fe4febb3b5374d11683d2",
+      "text": "원문이 방금 변경되었습니다. 스냅샷을 다시 만드세요"
+    },
+    "note_sync_snapshot._capture_locked.1": {
+      "hash": "9f326b6eb5c9537a5c3be9d2f4123e706fb6c3682d6f20d2b5ef3507e2515f1b",
+      "text": "로컬 PDF의 SHA-256이 변경되었습니다"
+    },
+    "note_sync_snapshot._capture_locked.2": {
+      "hash": "fb10e4b0e9c17bd54b89f396ec1c60674230595e707177db2579609910338725",
+      "text": "주석 이미지를 검증하지 못했습니다"
+    },
+    "note_sync_snapshot._capture_locked.3": {
+      "hash": "22d783f5d5331e9af6143a6e8a83d6b60610e32da5f915dc7fb332612f16cd87",
+      "text": "스냅샷을 만드는 동안 원문이 변경되었습니다"
+    },
+    "note_sync_snapshot.refresh.1": {
+      "hash": "83f29e71bc8d9e3faf601d1ce6a2332bd07b4ad45f68c10cfa374b65a843f76b",
+      "text": "문서 연결이 변경되어 해당 탭을 새로 고칠 수 없습니다"
+    },
+    "note_sync_store.put_token.1": {
+      "hash": "da90d0dfc4a90922cb1702ed6f9cbb1a09884ad587d91aea429a1d85d8ad6150",
+      "text": "토큰에 잘못된 문자가 있습니다."
+    },
+    "note_sync_store._protect.1": {
+      "hash": "ace4cf66011b8eca979d71f050bd4981d86215ca4df3d90cdc7e0abd157493a2",
+      "text": "Windows에서 현재 사용자의 동기화 자격 증명에 접근할 수 없습니다."
+    },
+    "note_sync_worker.ensure_worker.1": {
+      "hash": "b93c15ea3184130f7dc8cd403bd93021aedff297e6f6163a1dfab737a8ba1bb9",
+      "text": "백그라운드 동기화 프로세스를 시작할 수 없습니다."
+    },
+    "note_sync_worker._lookup.1": {
+      "hash": "fb0eb36b22add4aab84019bbba739c793fe341fc9fa0d580684a7f502e0b3e01",
+      "text": "서버에서 반환한 노트 경로가 일치하지 않습니다."
+    },
+    "note_sync_worker.run.1": {
+      "hash": "187fa2563811e5c774b06bb465ea48d7830de686517278afc663fde7ebe7e79e",
+      "text": "원본 PDF 해시가 일치하지 않아 풀 작업을 중지했습니다."
+    },
+    "note_sync_worker.run.2": {
+      "hash": "144d76f8b5ed79cfe079d395bb878709524505435fba2385d9ffbc8c9f29f74b",
+      "text": "원격 경로에 연결된 원본 PDF의 식별 정보가 일치하지 않습니다."
+    },
+    "note_sync_worker.run.3": {
+      "hash": "0af2e3e4d951811c471aafbefde222d2f4edaa9eefb65db1cfe90f78d998a0e5",
+      "text": "노트 저장 {0}"
+    },
+    "note_sync_worker.run.4": {
+      "hash": "9d0399b4d93b12b4fa0bff7cbc770e162dc8450a24c412c1801b48b79d7d757a",
+      "text": "기기 커밋 병합 {0}"
+    },
+    "note_sync_worker.run.5": {
+      "hash": "8809a9b2a578b232ebba3955b1b2f7905551e51c4e97f7005b41fe5c5436a15c",
+      "text": "노트 병합 {0}"
+    },
+    "note_sync_worker._download.1": {
+      "hash": "0652787a42bd82fd597e1ac06ab157b79ac1d89ec277ae149d38650e20dd2464",
+      "text": "원격 저장소에 아직 게시된 노트가 없습니다."
+    },
+    "note_sync_worker._download.2": {
+      "hash": "d9c0271becbbe7e9eaa062d8620f75c5740594b5fc86f1a9d394c9c34ffb7902",
+      "text": "로컬 PDF의 해시가 원격 원문의 해시와 일치하지 않습니다."
+    },
+    "pdf_backend._open_document.8": {
+      "hash": "8513c7989fd6c83dfa92c4db4c6abb7c27ffc3ff1ee32464d637f2f0050792e4",
+      "text": "불러오는 동안 PDF가 변경되었습니다. 다시 여세요."
+    },
+    "pdf_backend._restore_asset.2": {
+      "hash": "6f6a70dc57b439a0e881d616d3a81e4b1002a3d5a113cd8b1b23979d60577ccb",
+      "text": "유효하지 않은 PNG 이미지 리소스입니다."
+    },
+    "pdf_open.run.1": {
+      "hash": "340d889443636179dd30383ee087a048153b87060220d149c3be7ab44d95cb87",
+      "text": "불러오기 작업이 이미 있습니다."
+    },
+    "pdf_open._read.1": {
+      "hash": "591bbb2985813fabeedfdcf19f131a665fb2ecaa6024fcada1e5ea0e7e6b08c4",
+      "text": "PDF 불러오기 프로세스가 비정상적으로 종료되었습니다. 다시 시도하세요."
+    },
+    "server._route.24": {
+      "hash": "8ac2b7a2b238755cffca7802fe7cc4584b9b7ef26f478195fdd64004a2b9da3c",
+      "text": "이 노트에 동기화 충돌이 있습니다. 먼저 병합을 완료하세요."
+    },
+    "server._reader_route.1": {
+      "hash": "951c83f9700d2d8cd736fe2852aec4fbd8f5588a3db5bbf060eca2ee860729de",
+      "text": "Linux 버전에서는 아직 이 기능을 사용할 수 없습니다."
+    },
+    "server._reader_route.2": {
+      "hash": "495134c1bde03acc992b38f467a6fc2d64f141bae581612ab836d298d488a5e4",
+      "text": "크기 조절 방향이 올바르지 않습니다"
+    },
+    "server._reader_route.3": {
+      "hash": "44fa77b0ec222125c9d121b84054642f6572a38ad1630e7eead531b1e02f9288",
+      "text": "Windows 기본 앱 설정을 열 수 없습니다. {0}"
+    },
+    "server._reader_route.4": {
+      "hash": "230a320b6be5c4f5478394e78828543e843e8ab9b995277970406c72dc1f295f",
+      "text": "외부 링크를 열 수 없습니다. {0}"
+    },
+    "server._reader_route.5": {
+      "hash": "2df22edcb125fe445cda27b45613b14d92a88b70f1b7df1c80720b076faa75dd",
+      "text": "클립보드 경로가 올바르지 않습니다."
+    },
+    "server._reader_route.6": {
+      "hash": "86a53c347c357da06ff55f5b279e9b059f8c78d01f0999c5cd06340f3b40978e",
+      "text": "OCR 구성 요소를 설치할 수 없습니다: {0}"
+    },
+    "translation_export._store_smaller_body.1": {
+      "hash": "7b1d90d158776eccd4a9ae08f7b1a6c1c9b3ec2bf2c3ef6328d500f3b9ae7fe2",
+      "text": "압축하는 동안 번역본이 변경되었습니다. 번역본을 다시 선택하세요."
+    },
+    "translation_export.download.2": {
+      "hash": "6ad55671ce8a0d46db07d3ac490fe9c84b460d1788ce4d8290ed6890344319f3",
+      "text": "이 작업에 다운로드할 파일이 없습니다."
     }
   }
 }
