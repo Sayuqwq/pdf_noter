@@ -1,12 +1,14 @@
+import {readingPointer,readingBounds} from './view-rotation.js';
 import {axisGesture} from './object-movement.js';
 import {boardDragDelta,boardDragPoint,boardTransform} from './board-geometry.js';
+import {resizeOnSheet} from './edge-resize.js';
 import {cardPageIndex} from './annotation-links.js';
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 import {isImageFile as imageFile, imageUrl, transferImageFiles, uploadImage, completeVectorPreview} from './image-formats.js';
 
 /** Independent, page-relative image annotations shared by both columns. */
-export function createImageObjects({workspace, reader, board, getDocument, getNotes, onSelect, onCommit, onPreview, beforeGesture, onInsert, onPending, onError}) {
-  const layer = document.createElement('div'); layer.className = 'image-objects'; workspace.sheet.append(layer);
+export function createImageObjects({workspace, reader, dragAxis=axisGesture, board, getDocument, getNotes, tabAnnotations, onSelect, onCommit, onPreview, beforeGesture, onInsert, onPending, onError}) {
+  const layer = document.createElement('div'); layer.className = 'image-objects'; workspace.notesLayer.append(layer);
   const nodes = new Map(); let selected = null, gesture = null, lastPoint = null, frame = 0, destroyed = false;
   const scale = () => workspace.ratio() * workspace.canvasScale;
   function pageBounds(index, surface) {
@@ -31,23 +33,23 @@ export function createImageObjects({workspace, reader, board, getDocument, getNo
   }
   function insertionTarget(event) {
     if(reader.isTranslationTarget?.(event?.target))return null;
-    if (event && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) return hit(event.clientX,event.clientY);
+    if (event && Number.isFinite(readingPointer(event).clientX) && Number.isFinite(readingPointer(event).clientY)) return hit(readingPointer(event).clientX,readingPointer(event).clientY);
     const card = document.activeElement?.closest?.('.note-card, #annotation-composer[data-note-id]');
     if (card) {
-      const note = getNotes().find(n => n.id === (card.dataset.id || card.dataset.noteId)), b = note && pageBounds(cardPageIndex(note),'notes'), c = card.getBoundingClientRect();
+      const note = getNotes().find(n => n.id === (card.dataset.id || card.dataset.noteId)), b = note && pageBounds(cardPageIndex(note),'notes'), c = readingBounds(card);
       if (b) return hit(c.left+c.width/2,c.top+c.height/2);
     }
     if (lastPoint?.documentId === getDocument()?.id) return lastPoint.target;
     const index = reader.currentPage || 0, b = pageBounds(index,'pdf'); if (!b||reader.isTranslatedPage?.(index)) return null;
-    const v = workspace.viewport.getBoundingClientRect();
+    const v = readingBounds(workspace.viewport);
     return {surface:'pdf',pageIndex:index,x:clamp((v.left+v.width/2-b.left)/b.width,0,1),y:clamp((v.top+v.height/2-b.top)/b.height,0,1)};
   }
   function setBox(node, b) {
-    const sheet = workspace.sheet.getBoundingClientRect(), s = scale();
+    const sheet = readingBounds(workspace.sheet), s = scale();
     Object.assign(node.style, {left:`${(b.left-sheet.left)/s}px`,top:`${(b.top-sheet.top)/s}px`,width:`${b.width/s}px`,height:`${b.height/s}px`});
   }
   function render() {
-    const notes = getNotes().filter(n => n.type === 'image' && n.assetId && n.rects?.[0]); const ids = new Set(notes.map(n => n.id));
+    const notes = getNotes().filter(n => n.type === 'image' && n.assetId && n.rects?.[0]&&!tabAnnotations?.pending(n)); const ids = new Set(notes.map(n => n.id));
     for (const [id,node] of nodes) if (!ids.has(id)) { node.remove(); nodes.delete(id); }
     for(const note of notes)renderOne(note);
   }
@@ -56,14 +58,16 @@ export function createImageObjects({workspace, reader, board, getDocument, getNo
       if (!node) {
         node = document.createElement('div'); node.className = 'image-object'; node.dataset.id = note.id;
         const img = document.createElement('img'); img.draggable = false; img.alt = ''; node.append(img);
-        for (const corner of ['nw','ne','sw','se']) { const handle = document.createElement('span'); handle.className = `image-handle image-handle-${corner}`; handle.dataset.corner = corner; node.append(handle); }
+        for (const corner of ['n','ne','e','se','s','sw','w','nw']) { const handle = document.createElement('span'); handle.className = `image-handle image-handle-${corner}`; handle.dataset.corner = corner; node.append(handle); }
         node.addEventListener('pointerdown', start); node.addEventListener('dblclick', event => {event.stopPropagation(); onSelect(note.id,true);});
-        layer.append(node); nodes.set(note.id,node);
+        if(tabAnnotations)tabAnnotations.insert(layer,node,note);else layer.append(node);
+        nodes.set(note.id,node);
       }
       const src = imageUrl(note); if (node.firstChild.getAttribute('src') !== src) node.firstChild.setAttribute('src',src);
       node.classList.toggle('selected', selected === note.id);
       node.classList.toggle('ai-note',note.ai===true);
       if (gesture?.id === note.id) return;
+      node.firstChild.style.objectFit=note.stretchImage?'fill':'';
       const b = pageBounds(note.pageIndex,note.surface || 'pdf'), r = note.rects[0];
       if (!b || ((note.surface||'pdf')==='pdf'&&reader.isTranslatedPage?.(note.pageIndex))) { node.hidden = true; return; } node.hidden = false;
       let box={left:visualLeft(b,r[0]),top:b.top+r[1]*b.height,width:r[2]*b.width,height:r[3]*b.height};
@@ -88,57 +92,59 @@ export function createImageObjects({workspace, reader, board, getDocument, getNo
     // Pointer capture prevents native focus transfer. Leave any previously
     // focused input so Delete/clipboard keys address the selected image.
     workspace.viewport.focus({preventScroll:true});
-    const r = node.getBoundingClientRect();
-    gesture = {id:note.id,note,node,corner:event.target.dataset.corner || '',surface:note.surface || 'pdf',pageIndex:note.pageIndex,startX:event.clientX,startY:event.clientY,initial:{left:r.left,top:r.top,width:r.width,height:r.height},box:{left:r.left,top:r.top,width:r.width,height:r.height},pointer:event.pointerId,x:event.clientX,y:event.clientY,dragged:false};
-    if(!gesture.corner){
-      gesture.before=boardTransform(workspace);gesture.start=event;
-      gesture.axis=axisGesture(event,applyMove);
-      gesture.untrack=workspace.trackObjectDrag(event,p=>{
-        const g=gesture;
-        if(g&&takePoint(g.axis.point(p)))updateGesture();
-      },finish);
-    }
+    const r = readingBounds(node);
+    gesture = {id:note.id,note,node,corner:event.target.dataset.corner || '',surface:note.surface || 'pdf',pageIndex:note.pageIndex,startX:readingPointer(event).clientX,startY:readingPointer(event).clientY,initial:r,box:{left:r.left,top:r.top,width:r.width,height:r.height},pointer:event.pointerId,x:readingPointer(event).clientX,y:readingPointer(event).clientY,dragged:false};
+    gesture.before=boardTransform(workspace);gesture.start=event;
+    if(!gesture.corner)gesture.axis=dragAxis(event,applyMove,[node],'image',r);
+    else gesture.magnet=dragAxis.resize?.(node,note,'image',()=>{if(gesture?.dragged)updateGesture();});
+    gesture.untrack=workspace.trackObjectDrag(event,p=>{
+      const g=gesture;
+      if(g&&takePoint(g.axis?g.axis.point(p):p))updateGesture();
+    },finish,gesture.corner);
     node.setPointerCapture(event.pointerId); node.addEventListener('pointermove',move); node.addEventListener('pointerup',finish); node.addEventListener('pointercancel',cancel); node.addEventListener('lostpointercapture',cancel);
   }
   function updateGesture() {
-    if (!gesture) return; const g=gesture, a=g.initial, dx=g.x-g.startX, dy=g.y-g.startY;
+    if (!gesture) return; const g=gesture, a=g.initial,now=boardTransform(workspace),factor=now.scale/g.before.scale;
     if (!g.corner){
-      const now=boardTransform(workspace),factor=now.scale/g.before.scale;
       g.box={left:g.lock==='y'?now.left+(a.left-g.before.left)*factor:g.x-(g.startX-a.left)*factor,
         top:g.lock==='x'?now.top+(a.top-g.before.top)*factor:g.y-(g.startY-a.top)*factor,width:a.width*factor,height:a.height*factor};
     }
     else {
-      const right=g.corner.includes('e'), bottom=g.corner.includes('s'), anchorX=right?a.left:a.left+a.width, anchorY=bottom?a.top:a.top+a.height;
-      const w=Math.max(8, ((right?g.x-anchorX:anchorX-g.x) + (bottom?g.y-anchorY:anchorY-g.y)*a.width/a.height)/2), h=w*a.height/a.width;
-      g.box={left:right?anchorX:anchorX-w,top:bottom?anchorY:anchorY-h,width:w,height:h};
+      const bounds=g.surface==='notes'?reader.getNotesClientRect(g.pageIndex):pageBounds(g.pageIndex,'pdf');
+      if(!bounds)return;
+      g.box=resizeOnSheet(a,g.start,g.before,now,{direction:g.corner,point:{clientX:g.x,clientY:g.y},bounds,
+        minWidth:8*factor,minHeight:8*factor*a.height/a.width,aspect:a.width/a.height,travel:g.untrack.travel,snap:g.magnet?.project});
+      if(g.corner.length===1)g.node.firstChild.style.objectFit='fill';
     }
     setBox(g.node,g.box);onPreview?.(g.note);
   }
   function scrollTick() {
-    frame=0; if (!gesture) return; updateGesture();const v=workspace.viewport.getBoundingClientRect(), edge=45;
+    frame=0; if (!gesture) return; updateGesture();const v=readingBounds(workspace.viewport), edge=45;
     const vx=gesture.lock==='y'?0:gesture.x<v.left+edge ? -12 : gesture.x>v.right-edge ? 12 : 0, vy=gesture.lock==='x'?0:gesture.y<v.top+edge ? -12 : gesture.y>v.bottom-edge ? 12 : 0;
-    if (vx || vy) { const before=workspace.sheet.getBoundingClientRect(); workspace.viewport.scrollBy(vx,vy); const after=workspace.sheet.getBoundingClientRect(); if (gesture.corner) { gesture.initial.left += after.left-before.left; gesture.initial.top += after.top-before.top; } updateGesture(); frame=requestAnimationFrame(scrollTick); }
+    if ((vx || vy)&&!gesture.panning&&!gesture.corner) { workspace.viewport.scrollBy(vx,vy);updateGesture();frame=requestAnimationFrame(scrollTick); }
   }
   function move(event) { if (!gesture || event.pointerId!==gesture.pointer) return;applyMove(gesture.axis?gesture.axis.point(event):event); }
   function takePoint(event){
     const g=gesture;if(!g)return false;
-    g.lock=event.axis;g.x=event.clientX;g.y=event.clientY;
-    if(!g.dragged&&Math.hypot(g.x-g.startX,g.y-g.startY)<3){
-      if(g.corner)return false;
+    g.lock=event.axis;g.x=readingPointer(event).clientX;g.y=readingPointer(event).clientY;g.panning=!!(event.buttons&2);
+    if(!g.dragged){
       const d=boardDragDelta(g.start,event,g.before,boardTransform(workspace));
-      if(Math.hypot(d.x,d.y)*g.before.scale<3)return false;
+      if(!g.untrack?.travel?.hasRawMotion&&Math.hypot(d.x,d.y)*g.before.scale<3)return false;
     }
     g.dragged=true;return true;
   }
   function applyMove(event){if(takePoint(event)&&!frame)frame=requestAnimationFrame(scrollTick);}
-  function cleanup() { const g=gesture; if (!g) return;g.untrack?.();g.axis?.close(); cancelAnimationFrame(frame); frame=0; g.node.removeEventListener('pointermove',move); g.node.removeEventListener('pointerup',finish); g.node.removeEventListener('pointercancel',cancel); g.node.removeEventListener('lostpointercapture',cancel); gesture=null; if(g.node.hasPointerCapture(g.pointer))g.node.releasePointerCapture(g.pointer); }
+  function cleanup() { const g=gesture; if (!g) return;g.untrack?.();g.axis?.close();g.magnet?.close(); cancelAnimationFrame(frame); frame=0; g.node.removeEventListener('pointermove',move); g.node.removeEventListener('pointerup',finish); g.node.removeEventListener('pointercancel',cancel); g.node.removeEventListener('lostpointercapture',cancel); gesture=null; if(g.node.hasPointerCapture(g.pointer))g.node.releasePointerCapture(g.pointer); }
   function cancel() { if(gesture){const note=gesture.note;cleanup();renderOne(note);onPreview?.(note);} }
   function finish(event) {
     if (!gesture || event.pointerId!==gesture.pointer) return;
-    if (!gesture.dragged && Math.hypot(event.clientX-gesture.startX,event.clientY-gesture.startY)<3) { cleanup(); return; }
-    const point=gesture.axis?boardDragPoint(gesture.start,gesture.axis.point(event),gesture.before,boardTransform(workspace)):event;
-    gesture.x=point.clientX; gesture.y=point.clientY; updateGesture();
-    const g=gesture, target=g.corner ? {surface:g.surface,pageIndex:g.pageIndex} : hit(point.clientX,point.clientY), note=g.note; cleanup();
+    const input=gesture.axis?gesture.axis.point(event):event;
+    if (!takePoint(input)) { cleanup(); return; }
+    const now=boardTransform(workspace);
+    const point=gesture.axis?boardDragPoint(gesture.start,input,gesture.before,now):event;
+    const raw=input.unsnapped?boardDragPoint(gesture.start,input.unsnapped,gesture.before,now):point;
+    gesture.x=readingPointer(point).clientX; gesture.y=readingPointer(point).clientY; updateGesture();
+    const g=gesture, target=g.corner ? {surface:g.surface,pageIndex:g.pageIndex} : hit(readingPointer(raw).clientX,readingPointer(raw).clientY), note=g.note; cleanup();
     if (!target || !note) { renderOne(note);onPreview?.(note); return; }
     const bounds=target.surface==='notes' ? reader.getNotesClientRect(target.pageIndex) : pageBounds(target.pageIndex,'pdf');
     if (!bounds) { renderOne(note);onPreview?.(note); return; }
@@ -149,7 +155,9 @@ export function createImageObjects({workspace, reader, board, getDocument, getNo
     if (!b) { renderOne(note);onPreview?.(note); return; }
     const rect=[normalizedLeft(b,left),(top-b.top)/b.height,w/b.width,h/b.height];
     if (note.pageIndex !== target.pageIndex || (note.surface || 'pdf') !== target.surface || rect.some((v,i)=>Math.abs(v-note.rects[0][i])>1e-7)) {
-      const previousPage=note.pageIndex;note.pageIndex=target.pageIndex; note.surface=target.surface; note.rects=[rect]; onCommit(note,previousPage);
+      const previousPage=note.pageIndex;note.pageIndex=target.pageIndex; note.surface=target.surface; note.rects=[rect];
+      if(g.corner.length===1)note.stretchImage=true;
+      onCommit(note,previousPage);
     }
     renderOne(note);onPreview?.(note);
   }
@@ -187,7 +195,7 @@ export function createImageObjects({workspace, reader, board, getDocument, getNo
     finally { finish(); }
   }
   function nudge(note,dx,dy){
-    const surface=note.surface||'pdf',b=pageBounds(note.pageIndex,surface),box=nodes.get(note.id)?.getBoundingClientRect();
+    const surface=note.surface||'pdf',b=pageBounds(note.pageIndex,surface),box=readingBounds(nodes.get(note.id));
     const limits=surface==='notes'?reader.getNotesClientRect(note.pageIndex):b;
     if(!box||!limits||!b)return false;
     const left=clamp(box.left+dx,limits.left,limits.right-box.width),top=clamp(box.top+dy,limits.top,limits.bottom-box.height);
@@ -201,13 +209,14 @@ export function createImageObjects({workspace, reader, board, getDocument, getNo
     }else note.rects=[[normalizedLeft(target,left),(top-target.top)/target.height,box.width/target.width,box.height/target.height]];
     return true;
   }
-  function remember(event) { if(event.button!==0)return;const target=hit(event.clientX,event.clientY); if (target||reader.isTranslationTarget?.(event.target)) lastPoint={target,documentId:getDocument()?.id}; }
+  function remember(event) { if(event.button!==0||event.target.closest('.card-meta-float'))return;const target=hit(readingPointer(event).clientX,readingPointer(event).clientY); if (target||reader.isTranslationTarget?.(event.target)) lastPoint={target,documentId:getDocument()?.id}; }
   function dragover(event) { if (Array.from(event.dataTransfer?.items || []).some(i=>i.kind==='file' && (!i.type || i.type==='application/octet-stream' || i.type.startsWith('image/')))) {event.preventDefault(); event.stopImmediatePropagation();} }
   function drop(event) {
     const files=transferImageFiles(event.dataTransfer); if (!files.length) return;
-    event.preventDefault(); event.stopImmediatePropagation(); document.body.classList.remove('file-drag'); const target=insertionTarget(event); files.forEach(file=>insertFile(file,target).catch(onError));
+    event.preventDefault(); event.stopImmediatePropagation(); const target=insertionTarget(event); files.forEach(file=>insertFile(file,target).catch(onError));
   }
   workspace.viewport.addEventListener('pointerdown',remember,true); window.addEventListener('dragover',dragover,true); window.addEventListener('drop',drop,true);
   function destroy() { destroyed=true; cleanup(); workspace.viewport.removeEventListener('pointerdown',remember,true); window.removeEventListener('dragover',dragover,true); window.removeEventListener('drop',drop,true); layer.remove(); }
-  return {render,renderOne,nudge,node:id=>nodes.get(id),select,cancel,insertionTarget,prepareInsertion,insertFile,destroy};
+  function reset(){cleanup();selected=null;nodes.clear();layer.replaceChildren();}
+  return {render,renderOne,nudge,node:id=>nodes.get(id),select,cancel,reset,insertionTarget,prepareInsertion,insertFile,destroy};
 }

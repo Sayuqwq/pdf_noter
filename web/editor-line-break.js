@@ -35,7 +35,14 @@ function separateBlankLine(selection, insertedNewline = false) {
   else selection.collapse(tail, offset - at - 1);
 }
 
-function insertInlineNewline(selection) {
+export function inlineNewlineRange(range){
+  const start=elementAt(range.startContainer),end=elementAt(range.endContainer);
+  const block=start.closest(blockSelector);
+  return !!block && block===end.closest(blockSelector) && !start.closest('table,pre,li,blockquote,h1,h2,h3,h4,h5,h6') &&
+    (insideMark(range.startContainer,range.startOffset)||(!range.collapsed&&insideMark(range.endContainer,range.endOffset)));
+}
+
+export function insertInlineNewline(selection) {
   const range = selection.getRangeAt(0);
   range.deleteContents();
   const node = range.startContainer, at = range.startOffset;
@@ -79,8 +86,7 @@ export function attachMarkdownLineBreak(editor, {selection, controller, onError}
       if (start.closest(markSelector) || end.closest(markSelector)) editedMark = block;
       return;
     }
-    const inline = insideMark(range.startContainer, range.startOffset) ||
-      (!range.collapsed && insideMark(range.endContainer, range.endOffset));
+    const inline = inlineNewlineRange(range);
     event.preventDefault();
     event.stopImmediatePropagation();
     try {

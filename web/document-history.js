@@ -53,10 +53,22 @@ export function createDocumentHistory(initial = [], limit = 120) {
 
   // Live records can be edited in place. Compare their serialized values before
   // sharing any history-owned record, and never store the caller's object.
-  function capture(notes) {
+  function capture(notes, replacedFrom) {
     const prior = snapshots[index];
     let changed = prior.length !== notes.length;
+    // In a replacement-only transaction the caller leaves every old object
+    // intact. A deletion shifts all subsequent indices, so match the unchanged
+    // live objects to their history-owned copies before processing the delta.
+    const unchanged = replacedFrom?.length===prior.length ? new Map() : null;
+    if(unchanged)for(let i=0;i<prior.length;i++){
+      if(prior[i].id===replacedFrom[i].id)unchanged.set(replacedFrom[i],prior[i]);
+    }
     const records = notes.map((note, i) => {
+      const previous=unchanged?.get(note);
+      if(previous&&previous.ai===note.ai){
+        if(previous!==prior[i])changed=true;
+        return previous;
+      }
       const stored = prior[i], json = JSON.stringify(note);
       if (stored && JSON.stringify(stored) === json) return stored;
       if (!changed && semanticSnapshot(note) !== semanticSnapshot(stored)) changed = true;
@@ -205,11 +217,11 @@ export function createDocumentHistory(initial = [], limit = 120) {
         snapshots[step] = merged;
       });
     },
-    commit(notes, group = null, detachedIds = detached[index], onExpire) {
+    commit(notes, group = null, detachedIds = detached[index], onExpire, replacedFrom) {
       const prior = detached[index];
       let mask = detachedIds === prior ? prior : new Set(detachedIds);
       if (mask.size === prior.size && [...mask].every(id=>prior.has(id))) mask = prior;
-      const {records,changed} = capture(notes);
+      const {records,changed} = capture(notes,replacedFrom);
       if (mask === prior && !changed) return false;
       // A migration may resolve another notebook to the same PDF later. Fold
       // consecutive deliveries from that job into its single document step.

@@ -1,8 +1,8 @@
 /** Move a bounded raster of the live sheet; final geometry remains in sheet units. */
-export function createCameraSurface(surface, sheet, {start, end, center, w, h, width, height, base, follow=false}) {
+export function createCameraSurface(surface, sheet, {start, end, center, w, h, width, height, base, layoutScale=1, follow=false, scrollport=null}) {
   const bounds = ({left, top, scale}) => {
     const x = (left - center(scale)) / scale, y = top / scale;
-    return {left: x, top: y, right: x + w / scale, bottom: y + h / scale};
+    return {left: x, top: y, right: x + w / scale, bottom: y + (scrollport?.height ?? h) / scale};
   };
   const first = bounds(start), last = bounds(end);
   const union = {left: Math.min(first.left,last.left), top: Math.min(first.top,last.top),
@@ -27,9 +27,10 @@ export function createCameraSurface(surface, sheet, {start, end, center, w, h, w
       2**(Math.ceil(Math.log2(scale)*2)/2);
     surface.style.width = cw*raster+'px';
     surface.style.height = ch*raster+'px';
+    const transformScale=raster/layoutScale;
     sheet.style.left = -clip.left*raster+'px';
     sheet.style.top = -clip.top*raster+'px';
-    sheet.style.transform = 'scale('+raster+')';
+    sheet.style.transform = 'scale('+transformScale+')';
   }
   cover(nearby ? union : first, nearby ? minimum : start.scale);
   function transform({scale,left,top}) {

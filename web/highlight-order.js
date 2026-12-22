@@ -2,7 +2,7 @@ import {wordsForRect} from './highlight-range.js';
 
 // Prefer native reading order for multi-column and rotated text. Old marks
 // without a matching word still have their first rotated-page rectangle.
-export function adjacentHighlight(notes,current,step,wordsForPage) {
+export function adjacentHighlight(notes,current,step,wordsForPage,include=()=>true) {
   const pages=new Map();
   for(const note of notes){
     if(note.type!=='highlight'||!note.rects?.length)continue;
@@ -26,7 +26,12 @@ export function adjacentHighlight(notes,current,step,wordsForPage) {
   if(!pages.has(current.pageIndex))return null;
   const here=ordered(current.pageIndex),pos=here.indexOf(current);
   if(pos<0)return null;
-  if(here[pos+step])return here[pos+step];
-  const indices=[...pages.keys()].sort((a,b)=>a-b),next=indices[indices.indexOf(current.pageIndex)+step];
-  return next===undefined?null:ordered(next).at(step>0?0:-1);
+  for(let i=pos+step;i>=0&&i<here.length;i+=step)if(include(here[i]))return here[i];
+  const indices=[...pages.keys()].sort((a,b)=>a-b);
+  for(let p=indices.indexOf(current.pageIndex)+step;p>=0&&p<indices.length;p+=step){
+    const candidates=ordered(indices[p]);
+    const first=step>0?candidates.find(include):candidates.findLast(include);
+    if(first)return first;
+  }
+  return null;
 }

@@ -1,3 +1,4 @@
+import {readingBounds} from './view-rotation.js';
 // Identify a visible character independently of the reading and editing DOMs.
 // Tables and diagrams occupy one position even when editing shows their source.
 function contentRuns(scroll) {
@@ -42,11 +43,56 @@ function firstMatch(length, predicate) {
   return lo;
 }
 
+// Capture the reading caret before replacing semantic HTML with editable
+// Markdown. Delimiters have no visible width here, and tables need a cell-
+// local position rather than the single table marker used for scrolling.
+export function readingCaret(body,event) {
+  if(!body?.contains(event.target))return null;
+  const diagram=event.target.closest('.leafnote-flowchart,pre[data-leafnote-flowchart="true"]');
+  if(diagram){
+    const pre=diagram.matches('pre')?diagram:diagram.previousElementSibling;
+    return {diagram:[...body.querySelectorAll('pre[data-leafnote-flowchart="true"]')].indexOf(pre)};
+  }
+  const cell=event.target.closest('td,th'),scope=cell||body;
+  const hit=body.ownerDocument.caretPositionFromPoint(event.clientX,event.clientY);
+  if(!hit||!scope.contains(hit.offsetNode))return cell?{cell:[...body.querySelectorAll('td,th')].indexOf(cell),offset:0,before:'',after:''}:null;
+  const {runs,text}=contentRuns(scope),range=body.ownerDocument.createRange();
+  let offset=text.length;
+  for(const run of runs){
+    if(run.node===hit.offsetNode){offset=run.start+Math.min(run.length,hit.offset);break;}
+    range.selectNode(run.node);
+    if(range.comparePoint(hit.offsetNode,hit.offset)<=0){offset=run.start;break;}
+  }
+  return {cell:cell&&[...body.querySelectorAll('td,th')].indexOf(cell),offset,
+    atEnd:hit.offsetNode.nodeType===Node.TEXT_NODE && hit.offset===hit.offsetNode.length,
+    before:text.slice(Math.max(0,offset-24),offset),after:text.slice(offset,offset+24)};
+}
+
+export function placeReadingCaret(editor,anchor,selection) {
+  if(!anchor)return;
+  if(anchor.diagram!=null){
+    const pre=editor.querySelectorAll('pre[data-leafnote-flowchart="true"]')[anchor.diagram];
+    if(pre)selection.collapse(editor.ownerDocument.createTreeWalker(pre,NodeFilter.SHOW_TEXT).nextNode()||pre,0);
+    return;
+  }
+  const scope=anchor.cell!=null?editor.querySelectorAll('td,th')[anchor.cell]:editor;
+  if(!scope)return;
+  const {runs,text,blocks}=contentRuns(scope);
+  const offset=matchingOffset(text,blocks,anchor);
+  const run=runs.find(r=>anchor.atEnd?r.start+r.length>=offset:r.start+r.length>offset)||runs.at(-1);
+  if(!run){selection.collapse(scope,0);return;}
+  if(run.node.nodeType===Node.TEXT_NODE)selection.collapse(run.node,Math.max(0,Math.min(run.length,offset-run.start)));
+  else{
+    const range=editor.ownerDocument.createRange();range.selectNode(run.node);range.collapse(offset<=run.start);
+    selection.removeAllRanges();selection.addRange(range);
+  }
+}
+
 function characterRect(range, run, offset) {
-  if (run.node.nodeType !== Node.TEXT_NODE) return run.node.getBoundingClientRect();
+  if (run.node.nodeType !== Node.TEXT_NODE) return readingBounds(run.node);
   range.setStart(run.node, offset);
   range.setEnd(run.node, offset + 1);
-  return range.getBoundingClientRect();
+  return readingBounds(range);
 }
 
 function viewportScale(scroll, rect) {
@@ -55,7 +101,7 @@ function viewportScale(scroll, rect) {
 
 export function captureBodyScroll(scroll) {
   if (!scroll || scroll.scrollTop <= 0) return {top: 0};
-  const top = scroll.scrollTop, view = scroll.getBoundingClientRect();
+  const top = scroll.scrollTop, view = readingBounds(scroll);
   if (!view.height) return {top};
   const {runs, blocks, text} = contentRuns(scroll), range = document.createRange();
   const index = firstMatch(runs.length, i => characterRect(range, runs[i], runs[i].length - 1).bottom > view.top);
@@ -102,7 +148,7 @@ function matchingOffset(text, blocks, {offset, before, after, next, previous, bl
 
 export function restoreBodyScroll(scroll, anchor) {
   if (!scroll || !anchor) return;
-  const view = scroll.getBoundingClientRect();
+  const view = readingBounds(scroll);
   if (anchor.offset === undefined || !view.height || scroll.scrollHeight <= scroll.clientHeight) {
     scroll.scrollTop = anchor.top;
     return;

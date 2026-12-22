@@ -5,12 +5,14 @@ import {highlightRule} from './leaf-highlight.js';
 // This fixes the selected ink color; black is multiply and white is screen.
 // https://www.w3.org/TR/filter-effects-1/#feComponentTransferElement
 const NS = 'http://www.w3.org/2000/svg';
+const WAVE_SCALE = 0.66;
+const WAVE_BEND = 1.4 * WAVE_SCALE;
 let serial = 0;
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 const valid = color => /^#[\da-f]{6}$/i.test(color || '');
 
 export function textDecorationRect(rect, style, direction = [1,0], size = [1,1], metrics = null) {
-  if(!['underline','wave','double','dotted','del'].includes(style))return rect;
+  if(!['underline','wave','double','dotted','dashed','del'].includes(style))return rect;
   const axis=Math.abs(direction[0])>=Math.abs(direction[1])?0:1,cross=1-axis;
   const positive=axis===0?direction[0]>=0:direction[1]<0;
   if (Array.isArray(metrics?.baseline) && Number.isFinite(metrics.baseline[cross]) && Number.isFinite(metrics.fontSize) && metrics.fontSize>0) {
@@ -75,6 +77,24 @@ function automaticInk(page, rect) {
   return luminances[Math.floor(luminances.length / 2)] < .45 ? '#ffffff' : '#000000';
 }
 
+// Pattern geometry is in page points, along the reading direction before rotation.
+export function setUnderlinePattern(path, style, length, center, thickness) {
+  const dotted = style === 'dotted';
+  const stroke = dotted ? Math.min(thickness, length) : thickness;
+  const radius = stroke / 2;
+  // Extend the dashed path beyond its clip so a moving edge reveals even part of a cap.
+  path.setAttribute('d', `M${radius} ${center} H${dotted ? length - radius : length + radius}`);
+  path.setAttribute('stroke-width', String(stroke));
+  path.setAttribute('stroke-linecap', 'round');
+  if (dotted) {
+    if (length > stroke) path.setAttribute('stroke-dasharray', `0 ${2 * stroke}`);
+  } else {
+    // Half the original (@153) period. Round caps add one stroke width to the visible dash.
+    const visibleDash = 1.5 * stroke;
+    path.setAttribute('stroke-dasharray', `${visibleDash - stroke} ${visibleDash + stroke}`);
+  }
+}
+
 function decoration(mark, note, rect, page, direction, metrics) {
   // LeafNote source rule: text-decoration-line:underline;
   // text-decoration-thickness:2px;text-decoration-skip-ink:none; with
@@ -92,32 +112,37 @@ function decoration(mark, note, rect, page, direction, metrics) {
   else if (angle === -90) group.setAttribute('transform', `translate(0 ${height}) rotate(-90)`);
   else if (Math.abs(angle) === 180) group.setAttribute('transform', `translate(${width} ${height}) rotate(180)`);
   const color = valid(note.color) ? note.color : '#c0ffb8';
-  let center=cross-.75;
+  const rule=document.createElement('span').style;
+  rule.cssText=highlightRule(note.style==='underline'?'bold':note.style,color,'#000000');
+  const wave = note.style === 'wave';
+  const stroke=(parseFloat(rule.textDecorationThickness)||2)*.75*(wave?WAVE_SCALE:1);
+  // A cubic half-wave reaches 3/4 of its control-point offset. Leave room for the trough and stroke.
+  const inset = wave ? Math.min(cross / 2, .75 * WAVE_BEND + stroke / 2) : .75;
+  let center=cross-inset;
   if (Array.isArray(metrics?.baseline) && Number.isFinite(metrics.baseline[vertical?0:1]) && Number.isFinite(metrics.fontSize) && metrics.fontSize>0) {
     const c=vertical?0:1, dimension=vertical?page.geometry.width:page.geometry.height;
     const positive=vertical?angle<0:angle===0;
     const physical=(metrics.baseline[c]-rect[c])*dimension;
     center=(positive?physical:cross-physical)+(note.style==='del'?-.3:.1)*metrics.fontSize;
   }
-  const rule=document.createElement('span').style;
-  rule.cssText=highlightRule(note.style==='underline'?'bold':note.style,color,'#000000');
-  const stroke=(parseFloat(rule.textDecorationThickness)||2)*.75;
-  if (note.style === 'wave') {
+  if (wave) {
     // A single path has no pattern-tile raster seams at fractional scales.
-    const curve = document.createElementNS(NS, 'path'), period=Math.max(6,length/4096), half=period/2, bend=1.4;
+    const curve = document.createElementNS(NS, 'path'), period=Math.max(6*WAVE_SCALE,length/4096), half=period/2;
     let d=`M0 ${center}`;
-    for(let x=0; x<length; x+=period) {
-      d+=` C${x+period/6} ${center-bend} ${x+period/3} ${center-bend} ${x+half} ${center}`;
-      d+=` S${x+period*5/6} ${center+bend} ${x+period} ${center}`;
+    const cycles = Math.ceil(length / period);
+    for(let i=0; i<cycles; i++) {
+      const x = i * period;
+      d+=` C${x+period/6} ${center-WAVE_BEND} ${x+period/3} ${center-WAVE_BEND} ${x+half} ${center}`;
+      d+=` S${x+period*5/6} ${center+WAVE_BEND} ${x+period} ${center}`;
     }
     curve.setAttribute('d',d);
     curve.setAttribute('fill', 'none'); curve.setAttribute('stroke', color); curve.setAttribute('stroke-width', String(stroke));
     group.append(curve);
   } else {
     const line = document.createElementNS(NS, 'path');
-    line.setAttribute('d', `M0 ${center} H${length}${note.style==='double'?` M0 ${center+2.25} H${length}`:''}`);
     line.setAttribute('stroke', color); line.setAttribute('stroke-width', String(stroke));
-    if(note.style==='dotted'){line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-dasharray','0 3');}
+    if(note.style==='dotted'||note.style==='dashed')setUnderlinePattern(line,note.style,length,center,stroke);
+    else line.setAttribute('d', `M0 ${center} H${length}${note.style==='double'?` M0 ${center+2.25} H${length}`:''}`);
     group.append(line);
   }
   svg.append(group); mark.append(svg);
@@ -125,7 +150,7 @@ function decoration(mark, note, rect, page, direction, metrics) {
 
 export function applyHighlight(mark, note, rect, page, direction = [1, 0], metrics = null) {
   if(note.type==='highlight')mark.dataset.paintFamily=(note.style||'light')+':'+(note.color||'');
-  if (note.type === 'highlight' && ['wave', 'underline','double','dotted','del'].includes(note.style)) {
+  if (note.type === 'highlight' && ['wave', 'underline','double','dotted','dashed','del'].includes(note.style)) {
     mark.decoration={note,rect,page,direction,metrics};
     decoration(mark, note, rect, page, direction, metrics); return;
   }

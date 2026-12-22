@@ -1,3 +1,4 @@
+import {readingBounds} from './view-rotation.js';
 import {scopeSlices, scopeContours, roundedScopePath} from './ai-scope-geometry.js';
 import {currentAiMembers} from './ai-versions.js';
 import {createAiVersionDialog} from './ai-version-dialog.js';
@@ -8,7 +9,7 @@ export function createAiUI({workspace,reader,getSession,onUndo,onRedo}) {
   const overlay=document.createElementNS(svgNS,'svg');
   overlay.id='ai-scope-outlines';
   overlay.setAttribute('aria-hidden','true');
-  workspace.sheet.append(overlay);
+  workspace.notesLayer.append(overlay);
   const undo=document.querySelector('#ai-undo'), redo=document.querySelector('#ai-redo');
   const abort=new AbortController();
   const refreshVersions=createAiVersionDialog(getSession);
@@ -50,12 +51,12 @@ export function createAiUI({workspace,reader,getSession,onUndo,onRedo}) {
     if(identity!==getSession() || !reader.document || !scopes.length) {
       overlay.replaceChildren();painted=[];layoutKey='';firstBox=null;band=null;geometry=null;return;
     }
-    const sheet=workspace.sheet.getBoundingClientRect(),stage=reader.stage.getBoundingClientRect();
+    const sheet=readingBounds(workspace.sheet),stage=readingBounds(reader.stage);
     const unit=workspace.ratio()*workspace.canvasScale;
     // The extent clips overflow and is also the scroll limit. At fit-width
     // leave half a stroke inside each accessible edge; at overview zoom the
     // surrounding whitespace remains available for the full horizontal outset.
-    const extent=workspace.extent.getBoundingClientRect(),inset=1.2/workspace.canvasScale;
+    const extent=readingBounds(workspace.extent),inset=1.2/workspace.canvasScale;
     geometry={spread:reader.readingMode==='double',sheetWidth:sheet.width/unit,
       stageLeft:(stage.left-sheet.left)/unit,stageTop:(stage.top-sheet.top)/unit,canvasScale:workspace.canvasScale,
       minX:(extent.left-sheet.left)/unit+inset,maxX:(extent.right-sheet.left)/unit-inset};
@@ -107,7 +108,7 @@ export function createAiUI({workspace,reader,getSession,onUndo,onRedo}) {
   function scopeAt(clientX,clientY){
     if(!identity || identity!==getSession())return null;
     if(frame){cancelAnimationFrame(frame);render();}
-    const box=workspace.sheet.getBoundingClientRect(),unit=workspace.ratio()*workspace.canvasScale;
+    const box=readingBounds(workspace.sheet),unit=workspace.ratio()*workspace.canvasScale;
     const x=(clientX-box.left)/unit,y=(clientY-box.top)/unit;
     for(let i=painted.length-1;i>=0;i--){
       const {entry,slices}=painted[i];

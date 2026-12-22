@@ -1,7 +1,8 @@
 import './note-editor/rich-text.js';
 
 /** A source keeps PDF geometry; its caption may live beside another page. */
-export const canRelinkMark = note => note?.type==='highlight' || note?.type==='region' || (note?.type==='ink' && !note.inkOnly);
+export const canRelinkMark = note => note?.type==='highlight' || note?.type==='region' ||
+  (note?.type==='image' && !!note.assetId) || (note?.type==='ink' && !note.inkOnly);
 export const cardPageIndex = note => note.cardPageIndex ?? note.pageIndex;
 export const annotationIds = note => note.cardOrigin?[note.id,note.cardOrigin.id]:[note.id];
 // Standalone captions retain the excerpt as data, without a reading-card row.
@@ -12,7 +13,7 @@ export function hasAnnotationContent(note) {
   if (!note.commentHtml && !note.commentSource) return false;
   const probe = document.createElement('div'), rich = globalThis.LeafRichText;
   rich.render(probe, note);
-  return visible.test(rich.text(probe));
+  return !!probe.querySelector('img') || visible.test(rich.text(probe));
 }
 export const isSourceOnlyMark = note => !note.positionLinkId && !hasAnnotationContent(note);
 const bodyFields=['comment','commentHtml','commentSource'];

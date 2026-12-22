@@ -1,6 +1,8 @@
+import {readingBounds} from './view-rotation.js';
 import './note-editor/rich-text.js';
-import {attachEditorViewport} from './editor-viewport.js';
-import {captureBodyScroll, restoreBodyScroll} from './body-scroll-position.js';
+import {attachComposerPlacement,attachEditorViewport} from './editor-viewport.js';
+import {CARD_ZOOM_PERCENT,cardZoomLevel} from './card-dom.js';
+import {captureBodyScroll, restoreBodyScroll,placeReadingCaret} from './body-scroll-position.js';
 import './note-editor/table.js';
 import './note-editor/markdown.js';
 import './note-editor/editing.js';
@@ -12,7 +14,9 @@ import {attachTextDrag} from './editor-text-drag.js';
 import {attachMarkdownLineEditing} from './editor-line-join.js';
 import {attachMarkdownLineBreak} from './editor-line-break.js';
 import {attachInlinePointer} from './editor-inline-pointer.js';
+import {attachEditorCarets} from './editor-carets.js';
 import {externalPasteHtml, semanticPasteSource} from './editor-paste.js';
+import {attachEditorImages} from './editor-images.js';
 
 const R = globalThis.LeafRichText;
 const T = globalThis.LeafTables;
@@ -55,8 +59,8 @@ export {hasAnnotationContent} from './annotation-links.js';
 
 export function createAnnotationEditor(container, {
   onChange = () => {}, onDelete = () => {}, onClose = () => {},
-  onError = () => {}, onInsertImage = () => {}, onResize = () => {}, onLocate = () => {},
-  palette = LEAF_COLORS, bodyViewport = null,
+  onError = () => {}, readExplorerFiles = () => null, onPending = () => {}, onResize = () => {}, onLocate = () => {},
+  palette = LEAF_COLORS, bodyViewport = null, workspace = null, getResizeBounds, onCardZoom,
 } = {}) {
   const root = node('section', 'leaf-annotation-editor');
   const style = node('style');
@@ -88,7 +92,7 @@ export function createAnnotationEditor(container, {
   inkMode.addEventListener('change', () => { inkModeChanged = true; inkColor.hidden = inkMode.value !== 'custom'; schedule(); });
   inkColor.addEventListener('input', schedule);
   const shell = node('div', 'rich-shell');
-  let editor = null, controller = null, current = null, timer = null, bookmark = null, destroyed = false;
+  let editor = null, controller = null, carets=null, current = null, timer = null, bookmark = null, destroyed = false;
   let baseline = null, entryRecord = null, entryView = null;
   let selectedCode = null, selectedTable = null, historyCode = null, previewTimer = null;
   const formats = node('div', 'format-toolbar'); formats.setAttribute('role', 'toolbar'); formats.setAttribute('aria-label', '批注格式');
@@ -121,7 +125,7 @@ export function createAnnotationEditor(container, {
   }
   function flush() {
     clearTimeout(timer); timer = null;
-    if (!current || !controller) return;
+    if (!current || !controller || controller.composing) return;
     const record = read();
     const changed = ['comment', 'commentHtml', 'commentSource', 'color', 'style', 'textColor'].some(key => record[key] !== current[key]);
     if (changed) {
@@ -136,24 +140,48 @@ export function createAnnotationEditor(container, {
   }
   function schedule() { clearTimeout(timer); timer = setTimeout(() => { try { Promise.resolve(flush()).catch(report); } catch (error) { report(error); } }, 280); }
   function snapshot() { return {content: JSON.stringify(M.validate(controller.read())), appearance: {color:custom.value, style:styles.value, textColor:inkMode.value === 'custom' ? inkColor.value : inkMode.value}}; }
+  let selectingPointer=null;
+  function captureBookmark() {
+    const sel=selection();
+    if(!editor||!sel?.rangeCount||!editor.contains(sel.anchorNode))return;
+    const range=sel.getRangeAt(0).cloneRange();
+    const backward=sel.anchorNode===range.endContainer && sel.anchorOffset===range.endOffset;
+    if(!editor.contains(sel.focusNode)){
+      if(selectingPointer===null)return;
+      if(backward)range.setStart(editor,0);else range.setEnd(editor,editor.childNodes.length);
+    }
+    bookmark={range,backward};
+  }
+  function releaseSelection(event){
+    if(event.pointerId!==selectingPointer)return;
+    captureBookmark();selectingPointer=null;
+  }
+  function cancelSelection(){selectingPointer=null;}
+  window.addEventListener('pointerup',releaseSelection,true);
+  window.addEventListener('pointercancel',cancelSelection,true);
+  window.addEventListener('blur',cancelSelection);
   function remember() {
-    const selected = selection();
-    if (selected?.rangeCount && editor.contains(selected.getRangeAt(0).commonAncestorContainer)) bookmark = selected.getRangeAt(0).cloneRange();
+    captureBookmark();
     codeTools(); layout(); refreshPreview();
   }
   function revealSelection() {
+    if(selectingPointer!==null)captureBookmark();
     if (!root.hidden && editor && root.getRootNode().activeElement === editor) controller?.reveal();
   }
   document.addEventListener('selectionchange', revealSelection);
   function restore() {
-    editor.focus({preventScroll: true});
-    const selected = selection();
-    if (bookmark?.startContainer.isConnected && editor.contains(bookmark.startContainer)) { selected.removeAllRanges(); selected.addRange(bookmark); }
+    const saved=bookmark;
+    editor.focus({preventScroll:true});
+    const selected=selection(),r=saved?.range;
+    if(r && editor.contains(r.commonAncestorContainer)){
+      if(saved.backward)selected.setBaseAndExtent(r.endContainer,r.endOffset,r.startContainer,r.startOffset);
+      else {selected.removeAllRanges();selected.addRange(r.cloneRange());}
+    }
     else { const range = document.createRange(); range.selectNodeContents(editor); range.collapse(false); selected.removeAllRanges(); selected.addRange(range); }
   }
   function format(text, label, action, cls = '') {
     const item = button(text, label, action, 'format-button ' + cls);
-    item.addEventListener('pointerdown', event => event.preventDefault()); formats.append(item); return item;
+    item.addEventListener('pointerdown', event => {captureBookmark();event.preventDefault();}); formats.append(item); return item;
   }
   function setColors(values) {
     colors.replaceChildren();
@@ -184,19 +212,43 @@ export function createAnnotationEditor(container, {
   }
   // The color well opens the RGB palette; the adjacent eyedropper samples the screen.
   for(const input of [custom,inkColor])input.addEventListener('click',event=>{
-    if(!window.__pdfNoterNativeExitReady)return;
+    if(!window.__pdfNoterNativeExitReady || window.pdfNoterLinux)return;
     event.preventDefault();
     pickInto(input,input.value);
   });
   controls.append(colors, custom, samplerButton('取标记颜色',()=>pickInto(custom)), styles);
   const inkSampler=samplerButton('取原文字色',()=>pickInto(inkColor));
   inkControls.append(inkSampler);
+  const appearanceRow=node('div','annotation-appearance');
+  appearanceRow.append(inkControls);
+  const zoom=node('div','card-zoom'),percent=node('span','card-zoom-value');
+  zoom.setAttribute('role','group');zoom.setAttribute('aria-label','批注框缩放');
+  zoom.append(node('span','','缩放'));
+  function showZoom(level) {
+    for(const choice of zoom.querySelectorAll('button'))choice.setAttribute('aria-pressed',String(Number(choice.dataset.level)===level));
+    percent.textContent=CARD_ZOOM_PERCENT[level-1]+'%';
+  }
+  if(onCardZoom){
+    CARD_ZOOM_PERCENT.forEach((value,i)=>{
+      const level=i+1;
+      const choice=button(String(level),`批注框缩放 ${level} 级 · ${value}%`,()=>{
+        if(choice.getAttribute('aria-pressed')==='true')return;
+        onCardZoom(level);
+        showZoom(level);
+      });
+      choice.dataset.level=String(level);
+      choice.addEventListener('pointerdown',event=>event.preventDefault());
+      zoom.append(choice);
+    });
+    zoom.append(percent);
+    appearanceRow.append(zoom);
+  }
   const linkBox = node('div', 'link-editor'); linkBox.hidden = true;
   const linkInput = node('input'); linkInput.type = 'url'; linkInput.placeholder = 'https://…'; linkInput.setAttribute('aria-label', '链接地址');
   const tableMenu = node('div', 'annotation-table-menu'); tableMenu.hidden = true; tableMenu.setAttribute('role', 'menu'); tableMenu.setAttribute('aria-label', '表格操作'); document.body.append(tableMenu);
   const caretLayer = node('div', 'annotation-caret-layer'); document.body.append(caretLayer);
   let menuPoint = null;
-  const screenScale = () => container.getBoundingClientRect().width / (container.offsetWidth || 1);
+  const screenScale = () => readingBounds(container).width / (container.offsetWidth || 1);
   // The block caret uses viewport coordinates and lives outside the transformed canvas.
   function layout() {
     if (destroyed || !editor) return;
@@ -205,6 +257,7 @@ export function createAnnotationEditor(container, {
     controller?.reveal();
     const caret=shell.querySelector('.leafnote-block-caret') || caretLayer.querySelector('.leafnote-block-caret');
     caretLayer.style.zoom=1/ui;
+    carets?.paint();
     if (caret) {
       if (caret.parentNode!==caretLayer) caretLayer.append(caret);
       caret.style.width=`${18*scale}px`;caret.style.height=`${2*scale}px`;
@@ -254,7 +307,9 @@ export function createAnnotationEditor(container, {
   }
   function command(name, value) {
     restore(); const inline = {bold:['**','strong'], italic:['*','em'], strikeThrough:['~~','s'], highlight:['==','mark']};
-    if (inline[name]) controller.inline(...inline[name]); else controller.native(() => { if (name !== 'formatBlock' || !R.formatCode(editor, selection(), value)) document.execCommand(name, false, value); if (name === 'formatBlock') selectedCode = null; });
+    if (name === 'insertText' && carets.extra().length) carets.insert(value);
+    else if (inline[name]) controller.inline(...inline[name]);
+    else controller.native(() => { if (name !== 'formatBlock' || !R.formatCode(editor, selection(), value)) document.execCommand(name, false, value); if (name === 'formatBlock') selectedCode = null; });
     remember(); schedule();
   }
   function selectWholeTable(table = selectedTable || T.current(editor, selection())?.table) {
@@ -269,8 +324,9 @@ export function createAnnotationEditor(container, {
   format('☑', '任务列表', () => { command('insertUnorderedList'); const s = selection(), range = s?.rangeCount ? s.getRangeAt(0) : null; for (const li of editor.querySelectorAll('li')) if (range?.intersectsNode(li)) li.dataset.checked = 'false'; remember(); schedule(); });
   format('☷', '无序列表', () => command('insertUnorderedList'));
   format('≡₁', '有序列表', () => command('insertOrderedList'));
+  format('H₂', '二级标题', () => command('formatBlock', 'h2'), 'heading');
+  format('H₃', '三级标题', () => command('formatBlock', 'h3'), 'heading');
   format('正文', '正文', () => command('formatBlock', 'p'), 'heading');
-  format('H₂', '二级标题', () => command('formatBlock', 'h2'), 'heading'); format('H₃', '三级标题', () => command('formatBlock', 'h3'), 'heading');
   format('—', '分隔线', () => command('insertHorizontalRule'));
   format('代码', '代码块', () => { restore(); command('formatBlock', R.codeAt(editor, selection()) ? 'p' : 'pre'); }, 'heading');
   codeSelect = format('整块', '选择整个代码块', () => { const pre = selectedCode || R.codeAt(editor, selection()); if (!pre || selectedTable) { selectWholeTable(); return; } selectedTable = null; selectedCode = pre; editor.focus({preventScroll:true}); const range = document.createRange(); range.selectNode(pre); selection().removeAllRanges(); selection().addRange(range); remember(); }, 'heading code-block-select'); codeSelect.disabled = true; codeSelect.setAttribute('aria-pressed', 'false');
@@ -288,33 +344,37 @@ export function createAnnotationEditor(container, {
   menuItem('select-table', '选择整个表格', () => { restore(); selectWholeTable(); tableMenu.hidden = true; });
   for (const [name, label] of [['row-before','在上方插入行'],['row-after','在下方插入行'],['col-before','在左侧插入列'],['col-after','在右侧插入列'],['row-up','上移当前行'],['row-down','下移当前行'],['col-left','左移当前列'],['col-right','右移当前列'],['align-left','列左对齐'],['align-center','列居中'],['align-right','列右对齐'],['sort-asc','按当前列升序'],['sort-desc','按当前列降序'],['row-delete','删除当前行'],['col-delete','删除当前列'],['delete-table','删除表格'],['paragraph-after','表格后添加段落']]) menuItem(name, label, () => { restore(); controller.native(() => T.action(editor, selection(), name)); tableMenu.hidden = true; remember(); schedule(); });
   tableMenu.append(node('div', 'table-help', 'Tab 切换单元格 · Enter 下一行 · Shift+Enter 格内换行'));
+  format('Tab', '插入制表符', () => command('insertText', '\t'), 'heading');
   format('↶', '撤销 Ctrl+Z', () => { restore(); editor.dispatchEvent(new KeyboardEvent('keydown', {key:'z', ctrlKey:true, bubbles:true, cancelable:true})); remember(); });
   format('↷', '重做 Ctrl+Shift+Z', () => { restore(); editor.dispatchEvent(new KeyboardEvent('keydown', {key:'z', shiftKey:true, ctrlKey:true, bubbles:true, cancelable:true})); remember(); });
-  formats.append(button('图片', '插入图片', () => { flush(); onInsertImage(current ? {...current} : null); }, 'format-button'));
+  let inlineImages;
+  format('图片', '插入图片', () => { restore(); inlineImages.choose(); });
   footer.append(button('删除', '删除批注框，保留原文标记或图片', () => { clearTimeout(timer); timer = null; return onDelete(current.id); }, 'danger'), node('span', 'annotation-save-hint', 'Ctrl+S 保存 · Esc 完成编辑'));
-  shell.append(formats, linkBox); root.append(style, header, quote, controls, inkControls, shell, preview, footer); container.append(root); root.hidden = true;
+  shell.append(formats, linkBox); root.append(style, header, quote, controls, appearanceRow, shell, preview, footer); container.append(root); root.hidden = true;
   root.addEventListener('keydown', event => {
     event.stopPropagation();
-    if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); if (!tableMenu.hidden) { tableMenu.hidden = true; return; } if (!linkBox.hidden) { linkBox.hidden = true; return; } try { flush(); onClose(); } catch (error) { report(error); } }
+    if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); if (!tableMenu.hidden) { tableMenu.hidden = true; return; } if (!linkBox.hidden) { linkBox.hidden = true; return; } if(carets?.single())return; try { flush(); onClose(); } catch (error) { report(error); } }
   });
   function dismissMenu(event) { if (!tableMenu.contains(event.target) && event.target !== tableButton) tableMenu.hidden = true; }
   document.addEventListener('pointerdown', dismissMenu);
   tableMenu.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); event.stopPropagation(); tableMenu.hidden = true; editor?.focus({preventScroll:true}); } });
   let viewportSizing;
   function mountEditor(record) {
-    viewportSizing?.destroy(); controller?.destroy(); shell.querySelector('.editor-body-viewport')?.remove(); editor?.remove(); bookmark = null;
+    viewportSizing?.destroy(); carets?.destroy(); controller?.destroy(); shell.querySelector('.editor-body-viewport')?.remove(); editor?.remove(); bookmark = null; selectingPointer=null;
     editor = node('div', 'rich-editor leafnote-richtext'); editor.contentEditable = 'true'; editor.setAttribute('role', 'textbox'); editor.setAttribute('aria-label', '批注内容'); editor.setAttribute('aria-multiline', 'true'); editor.dataset.placeholder = '写下你的理解、疑问或补充…';
     M.source(editor, record); shell.prepend(editor);
-    viewportSizing=attachEditorViewport(container, editor, bodyViewport, onResize);
+    viewportSizing=attachEditorViewport(container, editor, bodyViewport, onResize,workspace,placement,getResizeBounds);
     caretObserver.disconnect();caretObserver.observe(editor.parentElement,{childList:true});
     controller = ME.attach(editor, {selection, onChange: () => { remember(); schedule(); }, onError: report, clipboardBlock: () => T.selectedTable(editor, selection(), selectedTable)});
+    inlineImages = attachEditorImages(editor,{controller,readExplorerFiles,onPending,onError:report});
+    carets=attachEditorCarets(editor,{selection,controller,caretLayer,onError:report});
     attachMarkdownLineEditing(editor, {selection, controller, onError: report, blockSelected: () => !!(selectedCode || selectedTable)});
     attachMarkdownLineBreak(editor, {selection, controller, onError: report});
     attachInlinePointer(editor, {selection, controller, onCaret: remember});
     attachLineClipboard(editor,{selection,controller,clipboardBlock:()=>T.selectedTable(editor,selection(),selectedTable),onError:report});
     editor.addEventListener('keyup', event => { if (/^(Arrow|Home$|End$|Page)/.test(event.key || '')) selectedTable = null; if (historyCode && ['z','y'].includes(event.key?.toLowerCase())) { const saved = historyCode; historyCode = null; const blocks = [...editor.querySelectorAll('pre')], pre = blocks[saved.index]; if (blocks.length === saved.count && pre && R.codeText(pre) === saved.text) { selectedCode = pre; const range = document.createRange(); range.selectNode(pre); selection().removeAllRanges(); selection().addRange(range); } } remember(); });
     for (const type of ['pointerup', 'focusin', 'focusout']) editor.addEventListener(type, remember);
-    editor.addEventListener('pointerdown', () => { selectedCode = null; selectedTable = null; codeTools(true); });
+    editor.addEventListener('pointerdown', event => { if(event.isPrimary && event.button===0)selectingPointer=event.pointerId; selectedCode = null; selectedTable = null; codeTools(true); });
     editor.addEventListener('contextmenu', event => { const cell = event.target.closest('td,th'); if (!cell || !editor.contains(cell)) return; event.preventDefault(); if (T.current(editor, selection())?.cell !== cell) { const range = document.createRange(); range.selectNodeContents(cell); range.collapse(true); selection().removeAllRanges(); selection().addRange(range); } remember(); showTableMenu(event.clientX, event.clientY); });
     editor.addEventListener('input', () => { R.markIndents(editor); remember(); schedule(); });
     editor.addEventListener('paste', event => {
@@ -349,7 +409,7 @@ export function createAnnotationEditor(container, {
           // The original editor scrolls in screen pixels. Convert the reveal
           // distance to local scroll units after canvas/UI/mode scaling.
           editor.scrollTop=scroll;
-          const scale=screenScale(),box=block.getBoundingClientRect(),view=editor.getBoundingClientRect(),y=after?box.bottom:box.top,margin=8*scale;
+          const scale=screenScale(),box=readingBounds(block),view=readingBounds(editor),y=after?box.bottom:box.top,margin=8*scale;
           if(y<view.top+margin)editor.scrollTop+=(y-view.top-margin)/scale;
           else if(y>view.bottom-margin)editor.scrollTop+=(y-view.bottom+margin)/scale;
           remember();
@@ -362,30 +422,54 @@ export function createAnnotationEditor(container, {
       } catch (error) { report(error); }
     });
   }
+  const placement=workspace&&attachComposerPlacement(container,workspace,bodyViewport,()=>{
+    if(!tableMenu.hidden||caretLayer.querySelector('.leafnote-block-caret:not([hidden])'))layout();
+  },onResize);
   return {
+    place:placement?.place,
+    syncCardViewport:scroll=>viewportSizing?.syncCardViewport(scroll),
+    pasteExplorerImages:() => inlineImages.pasteExplorer(),
+    get insertingImages() { return inlineImages?.pending; },
     edit(record) {
       if (destroyed) throw new Error('编辑器已销毁。');
       flush(); current = {...record}; entryRecord = current; baseline = entryView = null; selectedCode = selectedTable = historyCode = null; tableMenu.hidden = linkBox.hidden = true; clearTimeout(previewTimer); previewCode = null; previewKey = ''; preview.hidden = true; previewBody.replaceChildren(); root.hidden = false;
       inkModeChanged = false;
+      showZoom(cardZoomLevel(record));
       title.textContent = record.type === 'image' ? '图片批注' : '批注';
-      locate.disabled=record.type==='text'||(record.type==='image'&&record.surface==='notes')||!record.rects?.length;
-      locate.title=locate.disabled?'此批注没有对应的 PDF 原文':'定位原文';
+      locate.disabled=record.type==='text'||!record.rects?.length;
+      locate.textContent=record.type==='image'?'定位图片':'定位原文';
+      locate.setAttribute('aria-label',locate.textContent);
+      locate.title=locate.disabled?'此批注没有对应的 PDF 原文':locate.textContent;
       quoteText.textContent = record.quote || ''; quote.hidden = !record.quote; quote.open = false;
       custom.value = /^#[\da-f]{6}$/i.test(record.color || '') ? record.color : LEAF_COLORS[0];
       const ink = /^#[\da-f]{6}$/i.test(record.textColor || '') ? record.textColor.toLowerCase() : 'auto';
       inkMode.value = ['auto', '#000000', '#ffffff'].includes(ink) ? ink : 'custom';
       inkColor.value = ink === 'auto' ? '#172b27' : ink; inkColor.hidden = inkMode.value !== 'custom';
-      styles.disabled=inkMode.disabled=inkColor.disabled=inkSampler.disabled=['region','ink'].includes(record.type);
+      styles.disabled=inkMode.disabled=inkColor.disabled=inkSampler.disabled=['region','ink','image'].includes(record.type);
       styles.value = Object.hasOwn(LEAF_STYLES, record.style) ? record.style : 'light'; updateColors(); mountEditor(record); baseline = entryView = snapshot();
     },
     focus() { editor?.focus({preventScroll: true}); },
-    restoreOpeningScroll() { viewportSizing?.reset(); restoreBodyScroll(editor, bodyViewport?.position); },
+    restoreOpeningScroll(anchor) {
+      restoreBodyScroll(editor,bodyViewport?.position);
+      const caret=selection();
+      if(anchor){placeReadingCaret(editor,anchor,caret);remember();}
+      controller.reveal();
+      viewportSizing?.finishOpening();
+      // The same part of a rendered diagram can be far below the first source line.
+      // Reveal the insertion point inside the text field without scrolling the PDF.
+      if(anchor?.diagram==null||!caret.rangeCount||!editor.contains(caret.focusNode))return;
+      const line=readingBounds(caret.getRangeAt(0)),view=readingBounds(editor);
+      if(!line.height||!view.height)return;
+      const scale=view.height/parseFloat(getComputedStyle(editor).height);
+      if(line.bottom<=view.top)editor.scrollTop+=(line.top-view.top)/scale;
+      else if(line.top>=view.bottom)editor.scrollTop+=(line.bottom-view.bottom)/scale;
+    },
     scrollPosition() { return captureBodyScroll(editor); },
     setColors,
     layout,
     read,
     flush,
-    destroy() { if (destroyed) return; try { flush(); } catch (error) { report(error); } destroyed = true; viewportSizing?.destroy(); clearTimeout(timer); clearTimeout(previewTimer); controller?.destroy(); caretObserver.disconnect(); sizeObserver.disconnect(); document.removeEventListener('selectionchange',revealSelection); document.removeEventListener('scroll',layout,true); window.removeEventListener('resize',layout); document.removeEventListener('pointerdown', dismissMenu); tableMenu.remove(); caretLayer.remove(); root.remove(); current = null; },
+    destroy() { if (destroyed) return; try { flush(); } catch (error) { report(error); } destroyed = true; placement?.destroy(); viewportSizing?.destroy(); clearTimeout(timer); clearTimeout(previewTimer); carets?.destroy(); controller?.destroy(); caretObserver.disconnect(); sizeObserver.disconnect(); window.removeEventListener('pointerup',releaseSelection,true);window.removeEventListener('pointercancel',cancelSelection,true);window.removeEventListener('blur',cancelSelection);document.removeEventListener('selectionchange',revealSelection); document.removeEventListener('scroll',layout,true); window.removeEventListener('resize',layout); document.removeEventListener('pointerdown', dismissMenu); tableMenu.remove(); caretLayer.remove(); root.remove(); current = null; },
   };
 }
 import {sampleColor,samplerButton} from './color-sampler.js';

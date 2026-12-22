@@ -153,6 +153,11 @@ export function distributionUI({api, documents, restart, onError, showPublishedV
     try {
       const state = await setup('status');
       if (state.state === 'new') showSetup(state);
+      if (window.pdfNoterLinux) {
+        $('automatic-updates').closest('.settings-external-links').hidden=true;
+        defaultPdf.hidden=true;
+        return;
+      }
       const updates = await post('updates/startup');
       startupNoticeDay = updates.startupNoticeDay;
       paint(updates);

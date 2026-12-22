@@ -9,6 +9,7 @@ const nearlyInteger = n => Math.abs(n - Math.round(n)) < .00005;
 
 function eligible(note) {
   return note && note.type !== 'image' && note.type !== 'link' && note.cardSize?.autoHeight === false
+    && note.cardSize.zoomLevel===undefined
     && hasAnnotationContent(note);
 }
 

@@ -1,3 +1,4 @@
+import {readingPointer,readingBounds} from './view-rotation.js';
 import {snapshotControl, cloneControls} from './control-copies.js';
 
 const MIME='application/x-pdf-noter-controls';
@@ -9,7 +10,7 @@ export function createControlClipboard({workspace,reader,getSession,group,nodeFo
   let saved=null, published=null, pending=null, writing=Promise.resolve(), pointer=null;
   const unit=()=>workspace.ratio()*workspace.canvasScale;
   const display=()=>unit()*reader.scale;
-  workspace.viewport.addEventListener('pointermove',event=>{pointer={clientX:event.clientX,clientY:event.clientY};},{passive:true});
+  workspace.viewport.addEventListener('pointermove',event=>{pointer={clientX:readingPointer(event).clientX,clientY:readingPointer(event).clientY};},{passive:true});
   workspace.viewport.addEventListener('pointerleave',()=>{pointer=null;});
   function selection(target=null) {
     if(!canEdit())return [];
@@ -26,7 +27,7 @@ export function createControlClipboard({workspace,reader,getSession,group,nodeFo
     if(!members.length)return null;
     const session=getSession(), scale=display();
     const items=members.map(({note,part,node})=>{
-      const captured=snapshotControl(note,part), box=node.getBoundingClientRect();
+      const captured=snapshotControl(note,part), box=readingBounds(node);
       if(!captured || !node.isConnected || !session.notes.includes(note) || !box.width || !box.height)
         throw new Error('所选控件已变化，请重新选择。');
       const page=part==='card'?note.cardPageIndex??note.pageIndex:note.pageIndex;
@@ -72,12 +73,12 @@ export function createControlClipboard({workspace,reader,getSession,group,nodeFo
     return job.done;
   }
   function location(point) {
-    const p=point||pointer, hit=p&&reader.notesHit(p.clientX,p.clientY);
+    const p=point||pointer, hit=p&&reader.notesHit(readingPointer(p).clientX,readingPointer(p).clientY);
     const page=hit?.pageIndex??reader.currentPage;
     const lane=reader.getNotesClientRect(page), box=reader.getPageClientRect(page), view=reader.getViewportRect(workspace.viewport);
     if(!lane||!box)return null;
-    return {page,x:((hit?p.clientX:Math.max(view.left,lane.left)+12)-lane.left)/lane.width,
-      y:((hit?p.clientY:Math.max(view.top,box.top)+12)-box.top)/box.height};
+    return {page,x:((hit?readingPointer(p).clientX:Math.max(view.left,lane.left)+12)-lane.left)/lane.width,
+      y:((hit?readingPointer(p).clientY:Math.max(view.top,box.top)+12)-box.top)/box.height};
   }
   function insert(snapshot,destination,duplicate=false) {
     if(!snapshot||!canEdit())return false;

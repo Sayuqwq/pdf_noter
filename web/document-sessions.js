@@ -69,9 +69,12 @@ export function createSession(color = '#c0ffb8') {
     if (expired.size) session.aiHistory=forgetSuppressedAiIds(session.aiHistory,expired);
     return expired;
   }
-  history.commit = (notes,group,ownership) => {
-    adoptHumanChanges(session,notes,undefined,ownership);
-    const changed = commit(notes,group,suppressedAiIds(session.aiHistory),expireOwnership);
+  history.commit = (notes,group,ownership,replacedFrom) => {
+    // Only callers replacing whole records may supply the prior live array.
+    // Editors mutate in place and must still compare with the stored snapshot.
+    if(session.editSession)replacedFrom=undefined;
+    adoptHumanChanges(session,notes,replacedFrom,ownership);
+    const changed = commit(notes,group,suppressedAiIds(session.aiHistory),expireOwnership,replacedFrom);
     if (changed) session.editGeneration++;
     return changed;
   };
@@ -110,11 +113,14 @@ export function createDraftStore(api, onError) {
   const key = id => `pdf-noter-draft:${id}`;
   const recoveryKey = id => `pdf-noter-recovery:${id}`;
   function write(session, draft, recoveryDraft = session.recoveryDraft, clearAll = false) {
-    const id = session.doc.id, payload = structuredClone({draft, recoveryDraft:recoveryDraft || null,recoveryDrafts:session.recoveryDrafts || []});
+    const id = session.doc.id, archives = structuredClone(session.recoveryDrafts || []);
+    // Freeze each draft exactly once at enqueue time. Reuse the same JSON
+    // for browser recovery and the ordered server write, even after an undo.
+    const draftJson=JSON.stringify(draft??null),recoveryJson=JSON.stringify(recoveryDraft||null);
     const generation = (generations.get(id) || 0) + 1; generations.set(id,generation);
     try {
-      for (const [storageKey,value] of [[key(id),draft],[recoveryKey(id),recoveryDraft]]) {
-        if (value) localStorage.setItem(storageKey,JSON.stringify(value)); else localStorage.removeItem(storageKey);
+      for (const [storageKey,json] of [[key(id),draftJson],[recoveryKey(id),recoveryJson]]) {
+        if (json!=='null') localStorage.setItem(storageKey,json); else localStorage.removeItem(storageKey);
       }
     } catch { /* Disk draft below is independent of browser storage limits. */ }
     const next = (queues.get(id) || Promise.resolve()).catch(()=>{}).then(async () => {
@@ -122,9 +128,13 @@ export function createDraftStore(api, onError) {
       // Merge that archive unless this is an explicit complete clear.
       if(!clearAll){
         for(const item of known.get(id)?.recoveryDrafts || [])
-          if(!payload.recoveryDrafts.some(value=>JSON.stringify(value)===JSON.stringify(item)))payload.recoveryDrafts.push(item);
+          if(!archives.some(value=>JSON.stringify(value)===JSON.stringify(item)))archives.push(item);
       }
-      const result=await api(`/api/documents/${id}/draft`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const json=`{"draft":${draftJson},"recoveryDraft":${recoveryJson},"recoveryDrafts":${JSON.stringify(archives)}}`;
+      // Large UTF-16 strings otherwise take the slow string upload path in
+      // Chromium. Keep the same JSON and ordered, single-attempt POST.
+      const body=json.length>64*1024?new Blob([json],{type:'application/json'}):json;
+      const result=await api(`/api/documents/${id}/draft`,{method:'POST',headers:{'Content-Type':'application/json'},body});
       known.set(id,result);return result;
     });
     queues.set(id,next);
@@ -145,9 +155,10 @@ export function createDraftStore(api, onError) {
       } : null;
       return write(session,draft);
     },
-    async read(id) {
+    async read(id, preloaded) {
       await queues.get(id)?.catch(()=>{});
-      const result = await api(`/api/documents/${id}/draft`);
+      // A prior tab can still be flushing a write when its replacement starts.
+      const result = preloaded && !queues.has(id) ? preloaded : await api(`/api/documents/${id}/draft`);
       known.set(id,result);
       try {
         const local = JSON.parse(localStorage.getItem(key(id)));
