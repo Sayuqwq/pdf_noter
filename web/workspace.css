@@ -12,11 +12,16 @@ body{min-height:0}
 #canvas-viewport{overflow-anchor:none}
 #canvas-camera-surface{position:absolute;inset:0;transform-origin:0 0}
 #canvas-camera-surface.moving{right:auto;bottom:auto;overflow:clip;contain:strict;will-change:transform}
-#canvas-sheet{position:absolute;top:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;transform-origin:0 0}
-#canvas-sheet>.reading-pane,#canvas-sheet>.notes-pane{display:block;position:relative;min-width:0;min-height:0}
-#canvas-sheet>.reading-pane{background:#fff}
+#canvas-sheet{position:absolute;top:0;--sheet-columns:repeat(2,minmax(0,1fr));transform-origin:0 0}
+.canvas-paper-layer,.canvas-notes-layer{position:absolute;left:0;top:0;display:grid;grid-template-columns:var(--sheet-columns);align-items:stretch;transform-origin:0 0}
+.canvas-paper-layer{isolation:isolate}
+.canvas-notes-layer{pointer-events:none}
+.canvas-notes-layer>.notes-pane{grid-column:2;grid-row:1;pointer-events:auto}
+#canvas-sheet .canvas-paper-layer>.reading-pane,#canvas-sheet .canvas-notes-layer>.notes-pane{display:block;position:relative;min-width:0;min-height:0}
+#canvas-sheet .canvas-paper-layer>.reading-pane{background:#fff}
 #reader.pdf-reader{overflow:visible;display:block;height:auto;min-height:100%;scrollbar-gutter:auto;width:100%}
 #notes-board{position:absolute;inset:0;height:100%;overflow:visible;min-height:0}
+
 #cards .note-card{width:calc(100% - 60px);min-width:0;max-width:calc(100% - 24px)}
 #cards .card-body,#cards .card-edit-host{--leafnote-font-size:15px}
 #canvas-sheet .welcome{inset:0;min-height:100%}
@@ -29,11 +34,13 @@ body{min-height:0}
 .leaf-selection-toolbar{max-width:calc(100vw - 16px)}
 
 
-#canvas-sheet>#connectors{inset:0;width:100%;height:100%;overflow:visible}
+#canvas-sheet .canvas-notes-layer>#connectors{inset:0;width:100%;height:100%;overflow:visible}
+#canvas-sheet .canvas-notes-layer>#selected-connector{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:19}
+#selected-connector[hidden],#canvas-sheet[data-hide-connectors] #selected-connector,#canvas-sheet[data-clean-reading] #selected-connector{display:none}
 #connectors[data-overview-layer]{will-change:transform}
-#canvas-sheet[data-reading-mode=double]{grid-template-columns:1fr 2fr 1fr;background:#fafaf6}
-#canvas-sheet[data-reading-mode=double]>.reading-pane{grid-column:2;grid-row:1}
-#canvas-sheet[data-reading-mode=double]>.notes-pane{position:absolute;inset:0;background:transparent;border:0;pointer-events:none}
+#canvas-sheet[data-reading-mode=double]{--sheet-columns:1fr 2fr 1fr;background:#fafaf6}
+#canvas-sheet[data-reading-mode=double] .canvas-paper-layer>.reading-pane{grid-column:2;grid-row:1}
+#canvas-sheet[data-reading-mode=double] .canvas-notes-layer>.notes-pane{position:absolute;grid-area:auto;inset:0;background:transparent;border:0;pointer-events:none}
 #canvas-sheet[data-reading-mode=double] #notes-empty{display:none}
 #canvas-sheet[data-reading-mode=double] #notes-board{background-image:none}
 /* Separate strips avoid a full-document mask surface when the spread changes. */
@@ -44,7 +51,6 @@ body{min-height:0}
 #canvas-viewport[data-camera-zoom] #notes-board,#canvas-viewport[data-camera-zoom] #notes-board::before,#canvas-viewport[data-camera-zoom] #notes-board::after{background-image:none}
 /* Keep the clipped highlight footprint; precise ink filtering resumes on settle. */
 #canvas-viewport[data-camera-zoom] .pdf-highlight-group{backdrop-filter:none!important;background:color-mix(in srgb,var(--flight-mark-color) 36%,transparent)!important}
-#canvas-viewport[data-camera-zoom] #cards .note-card[data-offscreen]{content-visibility:hidden}
 #canvas-sheet[data-reading-mode=double] .note-card,#canvas-sheet[data-reading-mode=double] #annotation-composer{pointer-events:auto}
 #reading-mode{border:1px solid #dfe5d8;border-radius:5px;background:#fffefa;padding:5px;font-size:12px;color:#58685c}
 .cover-option{font-size:12px;color:#58685c;display:flex;align-items:center;gap:4px}
@@ -64,11 +70,17 @@ body{min-height:0}
 #native-picker-overlay{border:1px solid #dce2d8;border-radius:10px;padding:20px 30px;background:#fffefa;color:#456254;box-shadow:0 10px 40px #263e3420}
 #native-picker-overlay::backdrop{background:#233a3233}
 #connectors path.connector{stroke-width:calc(1.45px / var(--connector-scale,1))}
-#connectors path.connector.selected{stroke-width:calc(3.625px / var(--connector-scale,1));opacity:1;filter:drop-shadow(0 calc(2px / var(--connector-scale,1)) calc(3px / var(--connector-scale,1)) #163c3899)}
+#connectors path.connector.selected,#selected-connector use{fill:none;stroke-width:calc(3.625px / var(--connector-scale,1));opacity:1}
+#selected-connector use{filter:drop-shadow(0 calc(2px / var(--connector-scale,1)) calc(3px / var(--connector-scale,1)) #163c3899)}
 #canvas-viewport{overflow-anchor:none}
 #cards .note-card.selected::after,#annotation-composer::after{content:'';position:absolute;inset:calc(-3px * var(--card-focus-unit,1));border-radius:calc(8px * var(--card-focus-unit,1));box-shadow:0 0 0 calc(2px * var(--card-focus-unit,1)) #16725c,0 0 0 calc(4px * var(--card-focus-unit,1)) #fff;pointer-events:none}
 .annotation-focus-layer{position:absolute;inset:0;z-index:13;pointer-events:none}
-.annotation-source-focus{position:absolute;border-radius:calc(4px * var(--focus-unit,1));box-shadow:0 0 0 calc(2px * var(--focus-unit,1)) #16725c,0 0 0 calc(4px * var(--focus-unit,1)) #fff;pointer-events:none}
+.annotation-source-focus{position:absolute;pointer-events:none}
+div.annotation-source-focus{border-radius:calc(4px * var(--focus-unit,1));box-shadow:0 0 0 calc(2px * var(--focus-unit,1)) #16725c,0 0 0 calc(4px * var(--focus-unit,1)) #fff}
+svg.annotation-source-focus{overflow:visible;fill:none}
+.annotation-source-focus .focus-edge{stroke:#45897599;stroke-width:calc(1.5px * var(--focus-unit,1))}
+.direct-target .annotation-source-focus .focus-edge{stroke:#16725c;stroke-width:calc(2.5px * var(--focus-unit,1))}
+.direct-target .annotation-source-focus .focus-halo{stroke:#fff;stroke-width:calc(6px * var(--focus-unit,1))}
 #workspace:has([data-note-navigation]){isolation:isolate}
 .navigation-surface {position:absolute;z-index:2147483639;touch-action:none;cursor:default}
 .navigation-surface[hidden] {display:none}
@@ -77,12 +89,22 @@ body{min-height:0}
 
 /* Direct input end of a selected annotation and its caption. */
 #cards .note-card.selected:not(.direct-target)::after{box-shadow:0 0 0 calc(1px * var(--card-focus-unit,1)) #45897599}
-.annotation-focus-layer :not(.direct-target) > .annotation-source-focus{box-shadow:0 0 0 calc(1px * var(--focus-unit,1)) #45897599}
+.annotation-focus-layer :not(.direct-target) > div.annotation-source-focus{box-shadow:0 0 0 calc(1px * var(--focus-unit,1)) #45897599}
 #cards .note-card.selected.direct-target::after{outline:calc(1px * var(--card-focus-unit,1)) solid #165a48;outline-offset:calc(-3px * var(--card-focus-unit,1))}
-.direct-target > .annotation-source-focus{outline:calc(1px * var(--focus-unit,1)) solid #165a48;outline-offset:calc(-2px * var(--focus-unit,1))}
+.direct-target > div.annotation-source-focus{outline:calc(1px * var(--focus-unit,1)) solid #165a48;outline-offset:calc(-2px * var(--focus-unit,1))}
 #canvas-sheet :is(.position-link,.image-object).selected:not(.direct-target){outline:1px solid #45897599}
 .position-link.selected.direct-target::after,.image-object.selected.direct-target::after{content:'';position:absolute;inset:1px;border:1px solid #165a48;border-radius:inherit;pointer-events:none}
 .board-selection-layer{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:21}
+#board-align-toolbar{position:absolute;top:8px;right:16px;z-index:12;display:flex;align-items:center;flex-wrap:wrap;max-width:calc(100% - 24px);gap:2px;padding:3px 4px;border:1px solid var(--line,#ccd8cc);border-radius:7px;background:var(--theme-surface,#fff);color:var(--ink,#24483d);box-shadow:0 2px 8px #0002}
+#board-align-toolbar[hidden]{display:none}
+#board-align-toolbar button{display:grid;place-items:center;width:27px;height:27px;padding:3px;border:0;border-radius:4px;color:inherit;background:transparent;cursor:pointer}
+#board-align-toolbar button:is(:hover,:focus-visible){background:var(--green-soft,#dcebe0)}
+#board-align-toolbar button:disabled{opacity:.35;cursor:default}
+#board-align-toolbar [role=separator]{width:1px;height:18px;margin:0 3px;background:var(--line,#ccd8cc)}
+#board-align-toolbar .icon{width:18px;height:18px}
+#minimap-panel[data-side=right]:not([hidden],[data-pinned])~#workspace #board-align-toolbar{right:min(calc(var(--floating-map-width,0px) + 16px),max(16px,100% - 240px))}
+.board-snap-guides{position:absolute;inset:0;z-index:23;overflow:clip;pointer-events:none}
+.board-snap-guides>i{position:absolute;background:#b33889;pointer-events:none}
 .board-subtract-indicator{position:fixed;top:0;left:0;z-index:2147483646;pointer-events:none;color:#202823;font:bold 17px/14px system-ui;text-shadow:-1px -1px white,1px -1px white,-1px 1px white,1px 1px white}
 .board-selection-box{position:absolute;box-sizing:border-box;transform-origin:0 0;pointer-events:none;color:#318760;background:#92dbab44}
 .board-selection-box>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2}
@@ -104,9 +126,33 @@ body{min-height:0}
   content-visibility:hidden;height:var(--motion-height)!important;
   background-image:var(--board-member-wash,none),var(--overview-pixels,var(--overview-first-paint));background-position:center;background-size:100% 100%;background-origin:border-box;background-repeat:no-repeat
 }
-#cards[data-overview]:not([data-measuring]) .note-card[data-offscreen]:not([data-preview-measuring]){content-visibility:hidden;height:var(--motion-height)!important}
+/* Keep offscreen card bodies out of layout across the start and end of a
+   zoom. The placement pass measures real content before updating the shell. */
+#cards:not([data-measuring]) .note-card[data-offscreen]:not([data-preview-measuring]){content-visibility:hidden;height:var(--motion-height)!important}
 /* Subpixel strokes lose contrast when the typeset raster is minified again.
    Composite their coverage twice at the smallest scales; solid ink is unchanged. */
 #cards[data-tiny]:not([data-keyboard],[data-measuring]) .note-card[data-overview-pixels]:not(:is(:hover,:focus-within,.selected,.dragging,[data-inner-scroll],[data-near-pointer],[data-preview-measuring])){
   background-image:var(--board-member-wash,none),var(--overview-pixels),var(--overview-pixels)
 }
+
+#canvas-viewport:is([data-turn="1"],[data-turn="2"],[data-turn="3"]){position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box}
+#canvas-viewport:is([data-turn="1"],[data-turn="3"]){--resize-ew:ns-resize;--resize-ns:ew-resize;--resize-nesw:nwse-resize;--resize-nwse:nesw-resize}
+#canvas-viewport[data-turn="1"]{transform:rotate(90deg) translateY(-100%)}
+#canvas-viewport[data-turn="2"]{transform:rotate(180deg) translate(-100%,-100%)}
+#canvas-viewport[data-turn="3"]{transform:rotate(-90deg) translateX(-100%)}
+
+.rotation-option{margin:5px 0 0;border:0;border-top:1px solid var(--line,#c5cbbd);padding:6px 1px 0}
+.rotation-option legend{font-weight:600;padding:0 5px}
+#rotation-dial{display:grid;grid-template: auto 64px auto / 1fr 64px 1fr;align-items:center;justify-items:center;gap:3px;font-size:12px}
+.rotation-ring{grid-area:2/2;width:58px;height:58px;display:grid;place-items:center;position:relative;border-radius:50%;border:1px solid #789789;color:var(--ink,#24473a);user-select:none;touch-action:none;cursor:grab}
+.rotation-ring:active{cursor:grabbing}
+.rotation-ring > span,.rotation-knob{transform:rotate(var(--dial-angle,0deg))}
+.rotation-knob{position:absolute;inset:0;pointer-events:none}
+.rotation-knob::before{content:'';position:absolute;left:50%;top:0;width:11px;height:11px;transform:translate(-50%,-50%);border-radius:50%;background:#327058;border:2px solid white;box-shadow:0 0 0 1px #59836b}
+#rotation-dial button,#reset-rotation{font:inherit;font-size:12px;border:1px solid transparent;padding:2px 4px;border-radius:4px;color:inherit;background:transparent;cursor:pointer}
+#rotation-dial button[aria-pressed=true]{background:#dce9de;border-color:#86a491;color:#1d513e}
+#rotation-dial button[data-turn="0"]{grid-area:1/2}
+#rotation-dial button[data-turn="1"]{grid-area:2/3}
+#rotation-dial button[data-turn="2"]{grid-area:3/2}
+#rotation-dial button[data-turn="3"]{grid-area:2/1}
+#reset-rotation{display:block;margin:4px 0 0 auto;border-color:#a3b7aa}

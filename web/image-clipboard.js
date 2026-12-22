@@ -31,9 +31,11 @@ function cleanCaption(input) {
   if(input.style!==undefined) { if(typeof input.style!=='string'||!Object.hasOwn(PDF_HIGHLIGHT_STYLES,input.style))throw new Error('剪贴板样式无效。'); result.style=input.style; }
   if(input.cardSize!==undefined) {
     const v=input.cardSize;
-    if(!v || typeof v!=='object' || Object.keys(v).some(k=>!['width','height','autoHeight','layoutVersion'].includes(k)) || (v.layoutVersion!==undefined && ![2,3].includes(v.layoutVersion)) || !Number.isFinite(v.width) || !Number.isFinite(v.height) || v.width<=0 || v.height<=0 || v.width>100000 || v.height>100000 || (v.autoHeight!==undefined && typeof v.autoHeight!=='boolean'))throw new Error('剪贴板卡片尺寸无效。');
+    if(!v || typeof v!=='object' || Object.keys(v).some(k=>!['width','height','autoHeight','layoutVersion','zoomLevel'].includes(k)) || (v.layoutVersion!==undefined && ![2,3].includes(v.layoutVersion)) || !Number.isFinite(v.width) || !Number.isFinite(v.height) || v.width<=0 || v.height<=0 || v.width>100000 || v.height>100000 || (v.autoHeight!==undefined && typeof v.autoHeight!=='boolean'))throw new Error('剪贴板卡片尺寸无效。');
+    if(v.zoomLevel!==undefined&&(!Number.isInteger(v.zoomLevel)||v.zoomLevel<1||v.zoomLevel>5))throw new Error('剪贴板批注框缩放等级无效。');
     result.cardSize={width:v.width,height:v.height}; if(v.autoHeight!==undefined)result.cardSize.autoHeight=v.autoHeight;
     if(v.layoutVersion!==undefined)result.cardSize.layoutVersion=v.layoutVersion;
+    if(v.zoomLevel!==undefined)result.cardSize.zoomLevel=v.zoomLevel;
   }
   const M=globalThis.LeafMarkdown, R=globalThis.LeafRichText;
   if(!M?.validate || !R?.html)throw new Error('批注编辑器尚未就绪。');

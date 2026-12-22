@@ -18,21 +18,39 @@ export function createInteractionDiagnostics(context) {
     queue.push({k,at:Date.now(),...details});
   }
   const pan=createPanDiagnostics(record,context);
-  const dialogPanel=el=> {
+  const inputPanel=el=> {
+    if(el?.closest?.('#home-button,#home-tab'))return 'home';
+    if(el?.closest?.('#restore-window-tabs'))return 'restore';
+    if(el?.closest?.('.recent-row-open'))return 'recent';
     const id=el?.closest?.('dialog')?.id;
     return id==='version-history-dialog'?'releases':id==='ai-version-dialog'?'aiVersions':undefined;
   };
   // At most one pending frame per burst of real input. A responsive timer
   // during this wait distinguishes a missing render opportunity from blocked JS.
-  let frameRequest=0,frameTicks=0;
+  let frameRequest=0,frameTicks=0,frameStart=0,signaledFrame=false,lastRecovery=-Infinity,lastStart=Infinity;
+  function signalBrowser(start,end){
+    if(document.hidden||!document.hasFocus()||!window.__pdfNoterNativeExitReady||window.pdfNoterLinux)return;
+    const sameRecovery=end!==undefined&&Math.abs(end-lastRecovery)<=100;
+    if(end!==undefined){
+      // Event Timing, long frames and rAF can report the same input in any order.
+      if(end<lastRecovery-100||sameRecovery&&start>=lastStart)return;
+      lastRecovery=end;lastStart=start;
+    }
+    const marker='pdfnoter-frame-'+wall(start)+'-'+(end===undefined?0:wall(end))+'-'+wall(performance.now());
+    performance.mark(marker);performance.clearMarks(marker);
+    if(sameRecovery)return;
+    readerFetch('/api/diagnostics/frame-stall',{method:'POST',headers:{'Content-Type':'application/json','X-Pdf-Noter':'1'},
+      signal:AbortSignal.timeout(3000),body:end===undefined?'{}':'{"recovered":true}'}).catch(()=>{});
+  }
   function watchFrame(e){
     if(frameRequest||hidden||!e.isTrusted)return;
-    const start=performance.now(),panel=dialogPanel(e.target);
-    frameTicks=0;
+    const start=performance.now(),panel=inputPanel(e.target);
+    frameTicks=0;frameStart=start;signaledFrame=false;
     frameRequest=requestAnimationFrame(()=>{
       frameRequest=0;
       const ms=performance.now()-start;
       if(ms>=500&&!hidden)record('frameWait',{at:wall(start),ms,ticks:frameTicks,panel,bg:0});
+      if(ms>=1500)signalBrowser(start,start+ms);
     });
   }
   function resetFrame(){
@@ -97,7 +115,7 @@ export function createInteractionDiagnostics(context) {
     watchFrame(e);
     rightInput(e);
     const t=target(e.target),a=e.button===3||e.button===4?'navigate':e.button===2?'pan':e.target.closest?.('[data-direction],.region-handle,[data-corner]')?'resize':t==='tab'?'tab':t==='toolbar'?'tool':t==='editor'?'edit':'select';
-    started(a);gesture={a,t,x:e.clientX,y:e.clientY,at:performance.now(),id:e.pointerId};
+    started(a);gesture={a,t,x:e.clientX,y:e.clientY,at:performance.now(),id:e.pointerId,panel:inputPanel(e.target)};
   },true);
   window.addEventListener('pointermove',e=>{
     if(right || (e.buttons&2))rightInput(e);
@@ -108,18 +126,19 @@ export function createInteractionDiagnostics(context) {
     if(!gesture||e.pointerId!==gesture.id)return;
     const g=gesture;gesture=null;
     const moved=Math.hypot(e.clientX-g.x,e.clientY-g.y)>3;
-    action(g.a==='select'&&moved?'drag':g.a,g.t,performance.now()-g.at);
+    action(g.a==='select'&&moved?'drag':g.a,g.t,performance.now()-g.at,{panel:g.panel});
   }
-  window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
+  window.addEventListener('pointerup',e=>{watchFrame(e);end(e);},true);window.addEventListener('pointercancel',end,true);
   let wheelStart=0,wheelTimer=0,wheelAction,wheelPanel;
   window.addEventListener('wheel',e=>{
-    watchFrame(e);wheelPanel=dialogPanel(e.target);
+    watchFrame(e);wheelPanel=inputPanel(e.target);
     if(!wheelTimer)wheelStart=performance.now();
     wheelAction=e.ctrlKey?'zoom':'scroll';started(wheelAction);
     clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{wheelTimer=0;action(wheelAction,wheelPanel?'toolbar':'pdf',performance.now()-wheelStart,{panel:wheelPanel});},180);
   },{capture:true,passive:true});
   window.addEventListener('keydown',e=>{
     if(e.repeat)return;
+    watchFrame(e);
     const cmd=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
     const a=cmd?({s:'save',z:e.shiftKey?'redo':'undo',y:'redo',g:'navigate'})[key]:key==='delete'?'delete':null;
     if(a)action(a,target(e.target));
@@ -134,6 +153,8 @@ export function createInteractionDiagnostics(context) {
         const paint=entry.paintTime,present=entry.presentationTime;
         const paintToPresent=paint>0&&present>=paint?present-paint:undefined;
         if(entry.duration<250&&!(paintToPresent>=250))continue;
+        const end=present>0?present:entry.startTime+entry.duration;
+        if(entry.firstUIEventTimestamp>0&&end-entry.firstUIEventTimestamp>=1500)signalBrowser(entry.firstUIEventTimestamp,end);
         const top=entry.scripts.reduce((a,b)=>!a||b.duration>a.duration?b:a,null);
         const file=top?.sourceURL?.startsWith(location.origin+'/')?top.sourceURL.slice(location.origin.length+1):'';
         record('slowFrame',{at:wall(entry.startTime),ms:entry.duration,a:actionAt(entry.startTime),bg:+hidden,
@@ -153,8 +174,9 @@ export function createInteractionDiagnostics(context) {
     new PerformanceObserver(list=>{
       for(const e of list.getEntries()){
         if(!types.has(e.name)||e.duration<250)continue;
+        if(e.duration>=1500)signalBrowser(e.startTime,e.startTime+e.duration);
         record('slowInput',{at:wall(e.startTime),op:e.name,ms:e.duration,bg:+hidden,
-          panel:dialogPanel(e.target),
+          panel:inputPanel(e.target),
           handlerToPaint:e.paintTime>=e.processingEnd&&e.paintTime>0?e.paintTime-e.processingEnd:undefined,
           paintToPresent:e.paintTime>0&&e.presentationTime>=e.paintTime?e.presentationTime-e.paintTime:undefined,
           wait:e.processingStart-e.startTime,handler:e.processingEnd-e.processingStart,
@@ -176,6 +198,10 @@ export function createInteractionDiagnostics(context) {
   setInterval(()=>{
     if(frameRequest)frameTicks++;
     const now=performance.now(),due=last+500,extra=now-due;last=now;
+    if(frameRequest&&frameTicks>=3&&now-frameStart>=1500&&!signaledFrame){
+      signaledFrame=true;
+      signalBrowser(frameStart);
+    }
     if(!hidden && extra>250)record(extra>60000?'resume':'gap',{at:wall(due),a:actionAt(due),ms:extra,bg:0});
     pan.sample(now);
     if(right && now-right.start>=1000)reportUnrouted(now);

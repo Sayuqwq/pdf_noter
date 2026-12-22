@@ -1,3 +1,4 @@
+import {dismissOnBackdrop} from './dialog-backdrop.js';
 import {settingsLanguage} from './settings-language.js';
 import {LEAF_COLORS, normalizePalette} from './annotation-palette.js';
 import {sampleColor,samplerButton} from './color-sampler.js';
@@ -33,7 +34,7 @@ export function createSettings({button, dialog, save, onChange = () => {}, onSav
         picker.value=value;hex.value=value;validate();
       },initial);
       picker.addEventListener('click',event=>{
-        if(window.__pdfNoterNativeExitReady){event.preventDefault();sample(picker.value);}
+        if(window.__pdfNoterNativeExitReady && !window.pdfNoterLinux){event.preventDefault();sample(picker.value);}
       });
       const controls=document.createElement('div');controls.className='settings-color-pickers';
       controls.append(picker,samplerButton('吸取屏幕颜色 '+(index+1),()=>sample()));
@@ -57,11 +58,7 @@ export function createSettings({button, dialog, save, onChange = () => {}, onSav
   button.addEventListener('click', () => { render(current.colors); language.revision(); dialog.showModal(); });
   close.addEventListener('click', dismiss);
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
-    const box = dialog.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismiss();
-  });
+  dismissOnBackdrop(dialog,dismiss);
   dialog.querySelector('#reset-annotation-colors').addEventListener('click', () => render(LEAF_COLORS));
   form.addEventListener('submit', event => { event.preventDefault(); commit(); });
   return {apply, loadLanguage:language.load, save:commit, get colors() { return [...current.colors]; }, get defaultColor() { return current.defaultColor; }};

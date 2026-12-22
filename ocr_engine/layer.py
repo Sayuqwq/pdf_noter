@@ -1,5 +1,5 @@
 """Source-preserving hidden text composition, adapted from the Minna and DK finalizers."""
-from collections import Counter
+from collections import Counter, defaultdict
 import hashlib
 import unicodedata
 
@@ -100,13 +100,44 @@ def strip_ocr(pdf, page):
     return changed
 
 
+def line_boxes(rows):
+    """Separate overlapping recognition boxes for the same text in one column.
+
+    PDFium can suppress a whole repeated text object if its glyph bounds reach
+    into the adjacent copy. Split just the shared vertical margin. Keep the
+    recognition checkpoint and the horizontal extent of each line intact.
+    """
+    boxes = [list(box) for _, box, _ in rows]
+    repeats = defaultdict(list)
+    for i, (text, _, _) in enumerate(rows):
+        repeats[normalize(text)].append(i)
+    for indices in repeats.values():
+        indices.sort(key=lambda i: rows[i][1][1])
+        for n, i in enumerate(indices):
+            x0, y0, x1, y1 = rows[i][1]
+            for m in range(n + 1, len(indices)):
+                j = indices[m]
+                left, top, right, bottom = rows[j][1]
+                if top >= y1:
+                    break
+                overlap = min(x1, right) - max(x0, left)
+                if overlap <= min(x1 - x0, right - left) / 2:
+                    continue
+                seam = (top + min(y1, bottom)) // 2
+                if (y0 + y1) / 2 < seam < (top + bottom) / 2:
+                    boxes[i][3] = min(boxes[i][3], seam)
+                    boxes[j][1] = max(boxes[j][1], seam)
+    return boxes
+
+
 def line_tree(record, path):
     dpi=record["dpi"]
     root=etree.Element("html", nsmap={None:"http://www.w3.org/1999/xhtml"})
     body=etree.SubElement(root,"body")
     pg=etree.SubElement(body,"div",{"class":"ocr_page","title":f"bbox 0 0 {record['width']} {record['height']}; scan_res {round(dpi)} {round(dpi)}"})
     par=etree.SubElement(pg,"p",{"class":"ocr_par","lang":"eng" if record["profile"]=="en" else "jpn"})
-    for text,box,score in record["rows"]:
+    rows=record["rows"]
+    for (text,_,score),box in zip(rows,line_boxes(rows)):
         x0,y0,x1,y1=box
         h=y1-y0
         bounds=f"bbox {x0} {y0} {x1} {y1}"
@@ -134,9 +165,7 @@ def attach(page, layer):
     page.contents_add(("Q\nq "+" ".join(f"{v:.10f}" for v in matrix)+f" cm {name} Do Q\n").encode("ascii"))
 
 
-def render_chunk(pdf, records, scratch):
-    if not records:
-        return
+def build_layers(records, scratch):
     profile=records[0][1]["profile"]
     original=renderer.Fpdf2PdfRenderer
     class ExactText(original):
@@ -152,13 +181,64 @@ def render_chunk(pdf, records, scratch):
         target=scratch/"layers.pdf"
         manager=MultiFontManager(Path(ocrmypdf.__file__).parent/"data")
         Fpdf2MultiPageRenderer(pages_data=trees,multi_font_manager=manager,invisible_text=True).render(target)
-        with pikepdf.open(target) as layers:
-            for (index,record),layer in zip(records,layers.pages,strict=True):
-                if record["replace"] and not strip_ocr(pdf,pdf.pages[index]):
-                    raise ValueError(f"第 {index+1} 页的原文字层已改变。")
-                attach(pdf.pages[index],layer)
+        return target
     finally:
         renderer.Fpdf2PdfRenderer=original
+
+
+def restore_drawing(page, original):
+    for key, value in original.items():
+        if value is not None:
+            page.obj[key] = value
+        elif key in page.obj:
+            del page.obj[key]
+
+
+def render_chunk(pdf, records, scratch, on_failure=None):
+    """Return the original page drawings so verification can undo individual overlays."""
+    if not records:
+        return {}
+    try:
+        target = build_layers(records, scratch)
+    except (OSError, MemoryError):
+        raise
+    except Exception as exc:
+        if on_failure is None:
+            raise
+        if len(records) == 1:
+            on_failure(records[0][0], exc)
+            return {}
+        middle = len(records) // 2
+        return (render_chunk(pdf, records[:middle], scratch, on_failure)
+                | render_chunk(pdf, records[middle:], scratch, on_failure))
+
+    drawings = {}
+    with pikepdf.open(target) as layers:
+        for (index, record), layer in zip(records, layers.pages, strict=True):
+            page = pdf.pages[index]
+            original = {key: page.get(key) for key in ("/Contents", "/Resources")}
+            try:
+                # Contents arrays and resource dictionaries can be indirect and shared.
+                # Detach the containers before editing, keep all original streams and IDs.
+                resources = pikepdf.Dictionary(page.resources)
+                if "/XObject" in resources:
+                    resources.XObject = pikepdf.Dictionary(resources.XObject)
+                page.obj.Resources = resources
+                if isinstance(original["/Contents"], pikepdf.Array):
+                    page.obj.Contents = pikepdf.Array(original["/Contents"])
+                if record["replace"] and not strip_ocr(pdf, page):
+                    raise ValueError("原文字层无法安全替换。")
+                attach(page, layer)
+            except (OSError, MemoryError):
+                raise
+            except Exception as exc:
+                restore_drawing(page, original)
+                if on_failure is None:
+                    raise
+                on_failure(index, exc)
+            else:
+                drawings[index] = original
+    return drawings
 
 
 def image_signatures(page):
@@ -196,6 +276,8 @@ def verify_page(a,b,original,final,record):
             bitmap.close()
     if pixels(original)!=pixels(final):
         raise ValueError("原页与 OCR 版渲染结果不同。")
+    if not record["rows"]:
+        return
     text=normalize(pdf_text(final))
     counts=Counter(normalize(row[0]) for row in record["rows"])
     for line,count in counts.items():

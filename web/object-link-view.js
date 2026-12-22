@@ -1,3 +1,4 @@
+import {readingBounds,readingPointer,readingClient,screenRect} from './view-rotation.js';
 import {createObjectTarget,resolveObjectTarget} from './object-targets.js';
 
 /** Hit-test foreground board controls before underlying PDF text and ink. */
@@ -13,7 +14,7 @@ function targetsAt(event,reader,notes,excludedId) {
   }
   const page=event.target.closest('.pdf-page');
   if(!page)return [];
-  const box=page.getBoundingClientRect(),x=event.clientX,y=event.clientY;
+  const box=readingBounds(page),x=readingPointer(event).clientX,y=readingPointer(event).clientY;
   return reader.sourceHits(Number(page.dataset.pageIndex),(x-box.left)/box.width,(y-box.top)/box.height,box.width)
     .map(note=>({note,part:'source'}));
 }
@@ -21,7 +22,7 @@ function targetsAt(event,reader,notes,excludedId) {
 export function pickObjectTarget(event,{reader,notes,showPicker},choose,excludedId) {
   const hits=targetsAt(event,reader,notes,excludedId);
   if(hits.length>1){
-    showPicker(hits.map(h=>h.note.id),{x:event.clientX,y:event.clientY},id=>choose(createObjectTarget(notes.find(n=>n.id===id),'source')));
+    showPicker(hits.map(h=>h.note.id),{x:readingPointer(event).clientX,y:readingPointer(event).clientY},id=>choose(createObjectTarget(notes.find(n=>n.id===id),'source')));
   }else if(hits.length)choose(createObjectTarget(hits[0].note,hits[0].part));
 }
 
@@ -35,8 +36,8 @@ export function trackObjectHover({viewport,reader,getNotes,rectsFor,excludedId})
   function render(){
     frame=0;
     const target=point&&document.elementFromPoint(point.clientX,point.clientY);
-    const hits=target&&viewport.contains(target)?targetsAt({...point,target},reader,getNotes(),excludedId):[];
-    const boxes=hits.flatMap(({note,control})=>control?[control.getBoundingClientRect()]:rectsFor(note));
+    const hits=target&&viewport.contains(target)?targetsAt({...readingClient(point),target},reader,getNotes(),excludedId):[];
+    const boxes=hits.flatMap(({note,control})=>control?[control.getBoundingClientRect()]:rectsFor(note).map(screenRect));
     const clip=viewport.getBoundingClientRect();
     layer.style.clipPath='inset('+Math.max(0,clip.top)+'px '+Math.max(0,innerWidth-clip.right)+'px '+Math.max(0,innerHeight-clip.bottom)+'px '+Math.max(0,clip.left)+'px)';
     while(layer.children.length>boxes.length+1)layer.lastElementChild.remove();
@@ -67,7 +68,7 @@ export function trackObjectHover({viewport,reader,getNotes,rectsFor,excludedId})
 
 /** Reveal just the referenced part. A caption may be on another page than its mark. */
 export function navigateObject(target,{getSession,workspace,navigator,prepare,rectsFor,
-  select,history,saveView,revealSource,notify,valid,preserveFocus=false,onArrive,beforeFlight}) {
+  select,history,saveView,revealSource,notify,valid,preserveFocus=false,onArrive,beforeFlight,selectForShortcut=false}) {
   const session=getSession();
   let resolved=resolveObjectTarget(session.notes,target);
   if(!resolved){notify('链接目标暂不可用，可右击链接重新定位');return false;}
@@ -80,17 +81,20 @@ export function navigateObject(target,{getSession,workspace,navigator,prepare,re
   if(!rects.length){restore?.();notify('当前视图中无法定位该对象');return false;}
   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
   for(const r of rects){left=Math.min(left,r.left);right=Math.max(right,r.right);top=Math.min(top,r.top);bottom=Math.max(bottom,r.bottom);}
-  const viewport=workspace.viewport,view=viewport.getBoundingClientRect(),ratio=workspace.ratio();
+  const viewport=workspace.viewport,view=readingBounds(viewport),ratio=workspace.ratio();
+  if(selectForShortcut&&rects.some(r=>r.left<view.right&&r.right>view.left&&r.top<view.bottom&&r.bottom>view.top)){
+    select(note.id,part);restore?.();return true;
+  }
   const centerX=left+Math.min(right-left,view.width*.9)/2,centerY=top+Math.min(bottom-top,view.height*.9)/2;
   const destination={left:viewport.scrollLeft+(centerX-(view.left+view.right)/2)/ratio,top:viewport.scrollTop+(centerY-(view.top+view.bottom)/2)/ratio};
-  if(beforeFlight){
+  if(beforeFlight||selectForShortcut){
     const focus=preserveFocus?viewport.ownerDocument?.activeElement:null;
     select(note.id,part);
     if(focus?.isConnected&&focus!==viewport.ownerDocument.activeElement)focus.focus({preventScroll:true});
-    beforeFlight();
+    beforeFlight?.();
   }
   history.record();
   navigator.start(destination,{preserveFocus,valid:()=>session===getSession()&&valid()&&session.notes.includes(note),cancelled:()=>restore?.(),
-    done:()=>{if(!beforeFlight)select(note.id,part);restore?.();history.record();saveView();onArrive?.(resolved);}});
+    done:()=>{if(!beforeFlight&&!selectForShortcut)select(note.id,part);restore?.();history.record();saveView();onArrive?.(resolved);}});
   return true;
 }

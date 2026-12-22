@@ -1,10 +1,11 @@
+import {readingClient} from './view-rotation.js';
 import {svgSource,transferImageFiles,SVG_TYPE} from './image-formats.js';
 import {hasAnnotationContent} from './annotation-editor.js';
 const editableSelector='input:not([type=checkbox]):not([type=range]),textarea,[contenteditable="true"]';
 const leafType='application/x-leafnote-source';
 
 /** Host-owned clipboard commands; LeafNote still owns rich editing and its history. */
-export function createContextMenu({workspace,getSession,getSelectedImage,clipboard,controlClipboard,isBlocked,onError,addTabCommands,onRemoveRecent,standaloneAt,onStandalone,onAdoptAi,sourceAt,positionLinks=()=>null,aiScopeAt,onHideAiScope,isTranslationTarget=()=>false}) {
+export function createContextMenu({workspace,getSession,getSelectedImage,clipboard,controlClipboard,isBlocked,onError,addTabCommands,onRemoveRecent,standaloneAt,onStandalone,onAdoptAi,onRelink,onDetach,onViewImage,sourceAt,positionLinks=()=>null,aiScopeAt,onHideAiScope,isTranslationTarget=()=>false}) {
   const menu=document.createElement('div');menu.id='app-context-menu';menu.role='menu';menu.popover='manual';
   menu.hidden=true;document.body.append(menu);let context=null;
   let lastTranslationTarget=null, pasteKey=null;
@@ -49,6 +50,9 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
     try { items=await navigator.clipboard.read(); }
     catch(error){
       restore(c,true);
+      if(c.edit.matches('.rich-editor') && (window.__pdfNoterOpenFilesToken || window.pdfNoterLinux)){
+        c.session.editor.pasteExplorerImages();return;
+      }
       if(c.edit.isContentEditable && window.__pdfNoterOpenFilesToken){
         if(await clipboard().paste(undefined,undefined,{onlyFiles:true}))return;
       }
@@ -58,9 +62,14 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
     const data=new DataTransfer();
     for(const item of items)for(const type of item.types){
       if(['text/plain','text/html','web '+leafType].includes(type))data.setData(type.replace(/^web /,''),await (await item.getType(type)).text());
-      else if(type==='image/png'||type===SVG_TYPE)data.items.add(new File([await item.getType(type)],type===SVG_TYPE?'image.svg':'image.png',{type}));
+      else if(type===SVG_TYPE || (type==='image/png' && !item.types.includes(SVG_TYPE)))data.items.add(new File([await item.getType(type)],type===SVG_TYPE?'image.svg':'image.png',{type}));
     }
     restore(c,true);
+    if(c.edit.matches('.rich-editor')){
+      if(!data.types.length && (window.__pdfNoterOpenFilesToken || window.pdfNoterLinux))c.session.editor.pasteExplorerImages();
+      else c.edit.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+      return;
+    }
     if(!data.getData('text/plain').trim()){
       if(data.files.length){await clipboard().paste(undefined,data);return;}
       if(!data.getData('text/html') && !data.getData(leafType) && c.edit.isContentEditable && window.__pdfNoterOpenFilesToken){
@@ -102,6 +111,10 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
       add('删除','delete-link',!!actions&&!positionLinks()?.active,run(actions?.remove));
     }else if(id){
       const note=c.session.notes.find(n=>n.id===id),hasBody=!!note&&hasAnnotationContent(note);
+      const run=action=>()=>{if(c.session===getSession()&&c.session.notes.some(n=>n.id===id))action(id);};
+      add('查看原图','view-original-image',!!note?.assetId,()=>{if(c.session===getSession()&&c.session.notes.includes(note))return onViewImage(note);});
+      add('重新链接','image-relink',!!note,run(onRelink));
+      add('断开链接','image-detach',!!note?.positionLinkId||hasBody,run(onDetach));
       for(const [label,command,cut,withCaption] of [['复制图片','image-copy',false,false],['连同批注复制','image-copy-with-caption',false,true],['剪切图片','image-cut',true,false],['连同批注剪切','image-cut-with-caption',true,true]])
         add(label,command,!withCaption||hasBody,()=>clipboard().copy(id,{cut,withCaption}));
     }else{
@@ -110,10 +123,10 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
       add('复制','copy',selected,()=>copyText(c,false));
     }
     // Freeze the drop target now, before the menu or an asynchronous read changes focus.
-    c.point={clientX:event.clientX,clientY:event.clientY};
+    c.point=readingClient(event);
     if(!c.edit&&workspace.viewport.contains(target)&&controlClipboard?.available&&!c.session.viewState?.cleanReading)
       add('粘贴控件','paste-control',true,()=>{if(c.session===getSession())return controlClipboard.pasteSaved(c.point);});
-    const aiScope=workspace.viewport.contains(target)&&aiScopeAt?.(event.clientX,event.clientY);
+    const aiScope=workspace.viewport.contains(target)&&aiScopeAt?.(c.point.clientX,c.point.clientY);
     if(aiScope)add('收起此 AI 范围','hide-ai-scope',true,()=>{if(c.session===getSession())onHideAiScope(aiScope.id);});
     if(!linkNote)add('粘贴','paste',!!(c.edit&&!c.edit.readOnly&&!c.edit.disabled)||!!c.session.doc&&!c.session.viewState?.cleanReading,()=>{
       if(c.session===getSession())return c.edit&&!c.edit.readOnly?pasteText(c):pasteAt(c.point);
@@ -124,7 +137,7 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
     if(linkSource)add('创建链接','create-link',!positionLinks().active,()=>{if(c.session===getSession())positionLinks().start(c.session,linkSource);});
     if(linkSource)add('创建对象链接','create-object-link',!positionLinks().active,()=>{if(c.session===getSession())positionLinks().start(c.session,linkSource,true);});
     const cell=target.closest('.rich-editor td,.rich-editor th');
-    if(cell)add('表格操作…','table-tools',true,()=>{restore(c);const e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:c.point.clientX,clientY:c.point.clientY});e.pdfNoterTableMenu=true;target.dispatchEvent(e);});
+    if(cell)add('表格操作…','table-tools',true,()=>{restore(c);const e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:event.clientX,clientY:event.clientY});e.pdfNoterTableMenu=true;target.dispatchEvent(e);});
   }
   function open(event,keyboard=false){
     if(event.pdfNoterTableMenu)return;
@@ -148,6 +161,8 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
       addContentCommands(context,event);
     }
     if(!menu.childElementCount)return;
+    context.scrollLeft=workspace.viewport.scrollLeft;
+    context.scrollTop=workspace.viewport.scrollTop;
     menu.hidden=false;menu.showPopover();const scale=workspace.uiScale,rect=menu.getBoundingClientRect();
     const x=event.clientX||target.getBoundingClientRect().left,y=event.clientY||target.getBoundingClientRect().bottom;
     menu.style.left=`${Math.max(4,Math.min(x,innerWidth-rect.width-4))/scale}px`;menu.style.top=`${Math.max(4,Math.min(y,innerHeight-rect.height-4))/scale}px`;
@@ -156,7 +171,9 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
   window.addEventListener('contextmenu',open,true);
   window.addEventListener('pointerdown',event=>{if(!menu.hidden&&!menu.contains(event.target))hide();},true);
   window.addEventListener('blur',()=>{pasteKey=null;hide();});
-  workspace.viewport.addEventListener('scroll',()=>hide(),{passive:true});
+  workspace.viewport.addEventListener('scroll',()=>{
+    if(!menu.hidden&&(context.scrollLeft!==workspace.viewport.scrollLeft||context.scrollTop!==workspace.viewport.scrollTop))hide();
+  },{passive:true});
   window.addEventListener('keydown',event=>{
     if(event.key.toLowerCase()!=='v' || event.target.closest?.(editableSelector))pasteKey=null;
     if(isBlocked())return;
@@ -206,6 +223,7 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
     const data=event.clipboardData, plain=data?.getData('text/plain').trim();
     const files=transferImageFiles(data);
     const editor=event.target.closest?.(editableSelector);
+    if(editor?.matches('.rich-editor'))return;
     if(!editor && getSession().viewState?.cleanReading)return;
     if(editor){
       const fileLabel=files.length && (data.types.includes('text/uri-list') || files.some(f=>f.name===plain));

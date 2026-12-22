@@ -1,10 +1,10 @@
 import {canRelinkMark,cardPageIndex,hasAnnotationContent,relinkAnnotations,unlinkHighlight,standaloneCaption} from './annotation-links.js';
-import {createObjectTarget,isObjectTarget,resolveObjectTarget} from './object-targets.js';
+import {createObjectTarget,isObjectTarget,objectTargetLabel,resolveObjectTarget} from './object-targets.js';
 import {PDF_HIGHLIGHT_STYLES} from './leaf-highlight.js';
 import {linkCompactHeight} from './link-position.js';
 import {inkBounds,inkHit,inkHasVisiblePixels} from './ink-erasure.js';
 import {semanticSnapshot} from './document-history.js';
-import {CARD_DISPLAY_SCALE} from './card-dom.js';
+import {cardDisplayScale,cardZoomLevel,withCardZoom} from './card-dom.js';
 import {layoutReference} from './layout-reference.js';
 
 const fail = message => { throw Error(message); };
@@ -67,7 +67,7 @@ export function placeBeside(copy,{doc,viewState},scope) {
   const page=doc.pages[copy.pageIndex];
   if(copy.position){
     const card=cardPageIndex(copy),size=doc.pages[card],[top,bottom]=yLimits(scope,card);
-    const link=copy.type==='link',scale=link?1:CARD_DISPLAY_SCALE;
+    const link=copy.type==='link',scale=link?1:cardDisplayScale(copy);
     const height=(copy.cardSize?.height||48)*scale;
     const dy=adjacentDelta(copy.position.y,copy.position.y+height,top*size.height,bottom*size.height,8);
     if(Math.abs(dy)>=height)copy.position.y+=dy;
@@ -91,13 +91,21 @@ export function placeBeside(copy,{doc,viewState},scope) {
       if(Math.abs(dy)>=last-first)dx=0;
     }
     for(const r of copy.rects){r[0]+=dx;r[1]+=dy;}
-    for(const path of [...(copy.strokes||[]),...(copy.erasures||[])])for(const p of path.points){p[0]=clamp(p[0]+dx,0,1);p[1]=clamp(p[1]+dy,0,1);}
+    for(const path of [...(copy.strokes||[]),...(copy.erasures||[])]){
+      for(const p of path.points){p[0]=clamp(p[0]+dx,0,1);p[1]=clamp(p[1]+dy,0,1);}
+      if(path.bezierKnots){
+        const moved=path.bezierKnots.map(([x,y])=>[x+dx,y+dy]);
+        if(moved.every(([x,y])=>x>=0&&x<=1&&y>=0&&y<=1))path.bezierKnots=moved;
+        else delete path.bezierKnots; // A clipped copy follows its clipped polyline.
+      }
+    }
   }
   return copy;
 }
 
 async function writeFields(note,op,session,batch,measure,objectTarget) {
   const {doc}=session,creating=op.op==='create',type=note.type;
+  const previousDescription=note.description??'';
   const stamp=new Date().toISOString();
   if(op.type!==undefined&&op.type!==type)fail('不能更换对象的批注类型。');
   for(const [field,only] of Object.entries({target:['link'],description:['link'],y:['link','text'],surface:['image'],imageRef:['image'],
@@ -115,9 +123,7 @@ async function writeFields(note,op,session,batch,measure,objectTarget) {
     if(op.target) note.target=isObjectTarget(op.target)?objectTarget(op.target,note):{pageIndex:pageIndex(op.target.page,doc),y:op.target.y};
     if(!isObjectTarget(note.target)&&!Number.isFinite(note.target?.y))fail('请选择位置链接的目标。');
     note.description=op.description??note.description??'';
-    const compact=linkCompactHeight(note);
-    note.cardSize??={width:Math.min(150,doc.pages[note.pageIndex].width*.4),height:compact};
-    note.cardSize.height=Math.max(note.cardSize.height,compact);
+    note.cardSize??={width:Math.min(150,doc.pages[note.pageIndex].width*.4),height:linkCompactHeight(note)};
   }else{
     if(type==='image'){
       if(op.imageRef!==undefined){
@@ -158,15 +164,26 @@ async function writeFields(note,op,session,batch,measure,objectTarget) {
     note.position={x:op.position.x,y:op.position.y};
   }
   if(type!=='link' && (op.position||op.cardSize||op.widthPercent!==undefined) && !hasAnnotationContent(note))fail('没有正文框可供移动或拉伸。');
-  if(op.cardSize)note.cardSize=type==='link'?{...op.cardSize}:{...op.cardSize,autoHeight:false,layoutVersion:3};
-  if(type!=='link'&&hasAnnotationContent(note)&&(!note.cardSize||op.widthPercent!==undefined)){
-    const measured={...note};delete measured.cardSize;
-    const fitted=await measure(session,measured,op.widthPercent);
+  if(op.cardSize)note.cardSize=type==='link'?{...op.cardSize}:withCardZoom({...op.cardSize,autoHeight:false,layoutVersion:3},cardZoomLevel(note));
+  else if(type==='link'&&(creating||note.description!==previousDescription)){
+    const fitted=await measure(session,note,undefined,'height',creating?undefined:{previousDescription});
     note.cardSize=fitted.cardSize;
-    note.position=note.position??fitted.position;
-    if(!op.position&&cardPageIndex(note)===note.pageIndex){
-      const [lo,hi]=yLimits(batch.scope,note.pageIndex),height=doc.pages[note.pageIndex].height;
-      note.position.y=clamp(note.position.y,lo*height,Math.max(lo*height,hi*height-.001));
+  }
+  if(type!=='link'&&hasAnnotationContent(note)){
+    let fitted;
+    if(!note.cardSize||(!op.cardSize&&op.widthPercent!==undefined)){
+      fitted=await measure(session,note,op.widthPercent);
+      note.cardSize=fitted.cardSize;
+    }else if(note.cardSize.autoHeight&&op.markdown!==undefined){
+      // Keep a pending layout preview in sync when the body grows at a fixed width.
+      const updated=await measure(session,note,undefined,'height');
+      note.cardSize={...note.cardSize,height:updated.cardSize.height};
+    }
+    if(!note.position){
+      // An explicit size also needs a stable anchor when no position was supplied.
+      const index=cardPageIndex(note),[lo,hi]=yLimits(batch.scope,index),height=doc.pages[index].height;
+      const {x,y}=fitted?.position??{x:30,y:(note.rects?.[0]?.[1]??0)*height};
+      note.position={x,y:clamp(y,lo*height,Math.max(lo*height,hi*height-.001))};
     }
   }
   note.updatedAt=stamp;
@@ -175,11 +192,18 @@ async function writeFields(note,op,session,batch,measure,objectTarget) {
 
 // A stage edits a private projection. Fold repeated actions into one before/after
 // pair per ID so relinking, detached captions and new objects undo together.
-export async function stageAnnotationOps(session,batch,operations,measure) {
+export async function stageAnnotationOps(session,batch,operations,measurePlacement) {
   const changes=new Map(batch.changes),aliases=new Map(batch.aliases),copies=new Map(batch.copies);
   const guarded=new Set(batch.guarded),guardLinks=new Set(batch.guardLinks),objects=[];
   const work=new Map(batch.original);
   for(const c of changes.values()){if(c.after)work.set(c.id,c.after);else work.delete(c.id);}
+  function measure(s,note,widthPercent,fit,link){
+    if(isObjectTarget(note.target)){
+      const resolved=resolveObjectTarget([...work.values()],note.target);
+      link={...link,destination:objectTargetLabel(resolved)};
+    }
+    return measurePlacement(s,note,widthPercent,fit,link);
+  }
   const current=id=>work.get(id?.startsWith('@')?aliases.get(id.slice(1)):id);
   function targetInBatch(target, link) {
     const id=target.id?.startsWith('@')?aliases.get(target.id.slice(1)):target.id;
@@ -285,7 +309,7 @@ export async function stageAnnotationOps(session,batch,operations,measure) {
     }else if(op.op==='duplicate'){
       n=await copy(original,false,op.withCaption!==false);
     }else if(op.op==='relink'||op.op==='unlink'){
-      if(!canRelinkMark(n))fail('请选择文字高亮、区域或可关联的笔迹作为原文。');
+      if(!canRelinkMark(n))fail('请选择文字高亮、区域、图片或可关联的笔迹作为原文。');
       n=await writable(n,true);guard(n);
       if(op.op==='unlink'){
         if(n.positionLinkId){const after={...n};delete after.positionLinkId;write(n.id,after);}
@@ -327,6 +351,11 @@ export async function stageAnnotationOps(session,batch,operations,measure) {
     resultId??=n?.id;
     if(op.ref){if(aliases.has(op.ref))fail('本批已有同名引用。');aliases.set(op.ref,resultId);}
     if(original&&resultId!==original.id)info.copiedFrom=original.id;
+    const placed=work.get(resultId);
+    if(placed?.position&&placed.cardSize&&(placed.type==='link'||hasAnnotationContent(placed))){
+      info.position={page:cardPageIndex(placed)+1,...placed.position};
+      info.cardSize={width:placed.cardSize.width,height:placed.cardSize.height};
+    }
     objects.push({...info,id:resultId,...(op.ref?{ref:op.ref}:{})});
     if(changes.size>2000)fail('每批最多修改 2000 个对象。');
   }

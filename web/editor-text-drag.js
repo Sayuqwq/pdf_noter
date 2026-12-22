@@ -1,3 +1,4 @@
+import {readingRect,screenRect} from './view-rotation.js';
 import {selectedSource} from './editor-clipboard.js';
 
 function destination(editor, source, event) {
@@ -13,7 +14,7 @@ function destination(editor, source, event) {
   const range = doc.createRange();
   range.setStart(point.offsetNode, point.offset);
   range.collapse(true);
-  return {range, box: point.getClientRect?.() || range.getBoundingClientRect(), view};
+  return {range, box:readingRect(point.getClientRect?.() || range.getBoundingClientRect()), view:readingRect(view)};
 }
 
 export function attachTextDrag(editor, {selection, controller, onError, caretLayer}) {
@@ -31,7 +32,8 @@ export function attachTextDrag(editor, {selection, controller, onError, caretLay
     const {box, view} = dest;
     const top = Math.max(box.top, view.top), bottom = Math.min(box.bottom, view.bottom);
     if (bottom <= top || box.left < view.left || box.left > view.right) return;
-    Object.assign(marker.style,{left:box.left+'px',top:top+'px',height:(bottom-top)+'px'});
+    const frame=screenRect({left:box.left,top,right:box.left+2,bottom});
+    Object.assign(marker.style,{left:frame.left+'px',top:frame.top+'px',width:(frame.right-frame.left)+'px',height:(frame.bottom-frame.top)+'px'});
     marker.hidden = false;
   }
   function leave() { pointer = null; marker.hidden = true; }

@@ -2,6 +2,7 @@ import {cardPageIndex,hasCardQuote} from './annotation-links.js';
 import {hasAnnotationContent, renderAnnotationContent} from './annotation-editor.js';
 import {CARD_DISPLAY_SCALE,maxCardLayoutWidth,createCardElement,setCardMetadata,getCardMinimumSize} from './card-dom.js';
 import {readingLaneMetrics} from './page-layout.js';
+import {measureFittedCardHeight} from './card-autofit.js';
 
 // Imported HTML takes exactly the same sanitization route as the editor.
 export function normalizeBookxNotes(notes) {
@@ -46,7 +47,8 @@ export async function placeBookxCards(doc, incoming, existing, viewportWidth, vi
       const body=card.querySelector('.card-body'),line=parseFloat(getComputedStyle(body).lineHeight)||23;
       if(body.scrollHeight<=line*12+1||fraction===.8)break;
     }
-    return {width:card.offsetWidth*renderScale,height:note.cardSize?.autoHeight===false?Math.max(minimum.height,note.cardSize.height*referenceScale)*renderScale:card.offsetHeight*renderScale};
+    const height=note.cardSize?.autoHeight===false ? Math.max(minimum.height,note.cardSize.height*referenceScale) : measureFittedCardHeight(card,minimum.height);
+    return {width:card.offsetWidth*renderScale,height:height*renderScale};
   }
   function reserve(note,size){const loc=locations[cardPageIndex(note)],page=doc.pages[cardPageIndex(note)];
     const y=rows[loc.row].top+(note.position?.y??(note.rects?.[0]?.[1]||0)*page.height)*scales[cardPageIndex(note)];

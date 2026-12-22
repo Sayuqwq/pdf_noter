@@ -16,7 +16,7 @@ export function createAnnotationRelink({workspace,getSession,onCommit,onCancel=(
     swallow=false;
     if(!active||event.button!==0)return;
     if(active.session!==getSession()){cancel();return;}
-    if(!viewport.contains(event.target)){cancel();return;}
+    if(!viewport.contains(event.target)||event.target.closest('.card-meta-float')){cancel();return;}
     const card=target(event);
     if(!card||!viewport.contains(card))return;
     event.preventDefault();event.stopImmediatePropagation();

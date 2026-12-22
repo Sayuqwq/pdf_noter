@@ -1,3 +1,4 @@
+import {readingBounds,toReading} from './view-rotation.js';
 import {blockSelector, syntaxSelector} from './editor-source-dom.js';
 
 function hitAt(editor, x, y) {
@@ -31,7 +32,8 @@ function hitAt(editor, x, y) {
   // Check the actual line rectangle and caret edge so this also works in RTL.
   const glyph = wanted.cloneRange();
   if (end) glyph.setStart(text, offset - 1); else glyph.setEnd(text, 1);
-  const box = glyph.getBoundingClientRect(), edge = wanted.getBoundingClientRect().left;
+  const box = readingBounds(glyph), edge = readingBounds(wanted).left;
+  ({x,y}=toReading(x,y));
   const outside = y >= box.top && y <= box.bottom &&
     ((x > box.right + 0.5 && Math.abs(edge - box.right) < 1) ||
      (x < box.left - 0.5 && Math.abs(edge - box.left) < 1));

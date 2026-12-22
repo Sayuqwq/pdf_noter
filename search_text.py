@@ -82,25 +82,22 @@ def _line_text(lines):
         if chars and chars[-1] in ('-', '\u00ad') and glyphs[0]['c'].isalpha():
             chars.pop()
             geometry.pop()
-        elif chars and chars[-1] != ' ':
-            chars.append(' ')
+        elif chars:
+            # A wrap can separate words in a phrase but isn't a printed space.
+            chars.append('\n')
             geometry.append(None)
         for glyph in glyphs:
             for c in glyph['c']:
-                if c.isspace():
-                    if not chars or chars[-1] == ' ':
-                        continue
-                    c = ' '
-                chars.append(c)
+                chars.append(' ' if c.isspace() else c)
                 geometry.append((line_no,glyph['bbox']))
     return ''.join(chars), geometry
 
 
-def _match_boxes(text, chars, first, last, lines, fitz):
+def _match_boxes(text, chars, first, last, leading, trailing, lines, fitz):
     boxes = []
     previous_line, previous = None, None
     for i in range(first, last):
-        if chars[i] is None or text[i] == ' ':
+        if chars[i] is None or (text[i] == ' ' and first + leading <= i < last - trailing):
             continue
         line, box = chars[i]
         same_run = False
@@ -120,14 +117,28 @@ def _match_boxes(text, chars, first, last, lines, fitz):
 
 
 def search_page(page, query, case_sensitive, whole_word, fitz, *, across_blocks=False):
-    needle = ' '.join(query.split())
-    if not case_sensitive:
-        needle = needle.casefold()
-    if not needle:
+    if not query:
         return []
+    needle = query if case_sensitive else query.casefold()
+    words = needle.split()
+    leading = len(needle) - len(needle.lstrip())
+    trailing = len(needle) - len(needle.rstrip())
+    expression = (' ' * leading + r'\s+'.join(map(re.escape, words)) + ' ' * trailing
+                  if words else ' ' * len(needle))
+    pattern = re.compile(expression)
     flags = fitz.TEXTFLAGS_SEARCH & ~fitz.TEXT_DEHYPHENATE & ~fitz.TEXT_PRESERVE_IMAGES
     result = []
-    groups = [block['lines'] for block in page.get_text('rawdict',flags=flags)['blocks'] if 'lines' in block]
+    textpage = page.get_textpage(flags=flags)
+    # Reject obvious misses before allocating glyph dictionaries. Ignore all
+    # whitespace and possible line-end hyphens here; only the glyph matcher
+    # below may declare a hit and assign its physical rectangles.
+    def compact(text):
+        return ''.join(text.split()).replace('-', '').replace('\u00ad', '')
+    plain = textpage.extractText()
+    if compact(needle) not in compact(plain if case_sensitive else plain.casefold()):
+        return []
+    groups = [block['lines'] for block in textpage.extractRAWDICT()['blocks'] if 'lines' in block]
+    bounds, rotation = page.rect, page.rotation_matrix
     if across_blocks:
         # A printed sentence can wrap into another PDF block. Keep a distinct
         # line identity for each physical line, even when their coordinates coincide.
@@ -135,31 +146,32 @@ def search_page(page, query, case_sensitive, whole_word, fitz, *, across_blocks=
     for lines in groups:
         text, chars = _line_text(lines)
         folded = text if case_sensitive else text.casefold()
-        at = folded.find(needle)
-        if at < 0:
+        match = pattern.search(folded)
+        if not match:
             continue
-        boundaries = word_boundaries(text) if whole_word else None
+        boundaries = word_boundaries(text) if whole_word and words else None
         offsets = None
         if len(folded) != len(text):
             offsets, offset = {0:0}, 0
             for i,c in enumerate(text,1):
                 offset += len(c.casefold())
                 offsets[offset] = i
-        while at >= 0:
-            stop = at+len(needle)
+        while match:
+            at, stop = match.span()
             first,last = (offsets.get(at),offsets.get(stop)) if offsets else (at,stop)
-            if first is None or last is None or (whole_word and (first not in boundaries or last not in boundaries)):
-                at = folded.find(needle, at+1)
+            if first is None or last is None or (boundaries is not None and
+                    (first + leading not in boundaries or last - trailing not in boundaries)):
+                match = pattern.search(folded, at+1)
                 continue
-            bounds, rotation = page.rect, page.rotation_matrix
             rects = []
-            for box in _match_boxes(text, chars, first, last, lines, fitz):
+            for box in _match_boxes(text, chars, first, last, leading, trailing, lines, fitz):
                 rect = (box * rotation) & bounds
                 if not rect.is_empty:
                     rects.append([rect.x0/bounds.width,rect.y0/bounds.height,rect.width/bounds.width,rect.height/bounds.height])
             if rects:
-                result.append({'pageIndex':page.number,'rects':rects,'text':text[max(0,first-52):last+76][:200]})
+                snippet = text[max(0,first-52):last+76][:200].replace('\n', ' ')
+                result.append({'pageIndex':page.number,'rects':rects,'text':snippet})
                 if len(result) > 5000:
                     return result
-            at = folded.find(needle, stop)
+            match = pattern.search(folded, stop)
     return result

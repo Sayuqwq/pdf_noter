@@ -1,9 +1,10 @@
 import {cardPageIndex} from './annotation-links.js';
 import {renderAnnotationContent,hasAnnotationContent} from './annotation-editor.js';
-import {CARD_DISPLAY_SCALE,CARD_TEXT_SIZE,createCardElement,setCardMetadata,getCardMinimumSize,maxCardLayoutWidth} from './card-dom.js';
-import {measureCardFit} from './card-autofit.js';
+import {cardDisplayScale,cardZoomLevel,withCardZoom,CARD_TEXT_SIZE,createCardElement,setCardMetadata,getCardMinimumSize,maxCardLayoutWidth} from './card-dom.js';
+import {measureCardFit,measureFittedCardHeight} from './card-autofit.js';
 import {measurePositionLink} from './position-links.js';
 import {readingLaneMetrics} from './page-layout.js';
+import {BOARD_SIDE_MARGIN} from './board-geometry.js';
 
 function awaitLayout(promise,deadline) {
   const remaining=deadline-performance.now();
@@ -23,28 +24,25 @@ export async function measureAiCardPlacements(doc,notes,viewportWidth,view={},op
     throw new Error('批注宽度百分比须大于 0 且不超过 100。');
   }
   const result=structuredClone(notes);
-  const {slot:lane,modeScale:mode}=readingLaneMetrics(viewportWidth,view),renderScale=mode*CARD_DISPLAY_SCALE;
-  const maxWidth=maxCardLayoutWidth(lane,renderScale);
-  const jitter=limit=>((options.random||Math.random)()*2-1)*limit;
+  const {slot:lane,modeScale}=readingLaneMetrics(viewportWidth,view);
+  const reference=Math.round(viewportWidth/2);
+  const mode=view.translation?.mode==='side'?lane/reference:modeScale;
   const scratch=document.createElement('div');
   scratch.className='bookx-card-measure';scratch.inert=true;scratch.setAttribute('aria-hidden','true');
   scratch.style.cssText='position:fixed;left:-100000px;top:0;visibility:hidden;pointer-events:none';
-  const card=createCardElement();
-  card.style.cssText='position:relative;max-width:none;min-width:0;height:auto';
-  const body=card.querySelector('.card-body');
-  body.style.setProperty('--leafnote-font-size','15px');
-  scratch.append(card);document.body.append(scratch);
+  let card,body;
+  document.body.append(scratch);
   const deadline=performance.now()+12000;
   try{
     for(const note of result){
-      if(note.cardSize&&!options.fit||note.type!=='link'&&!hasAnnotationContent(note))continue;
+      if(note.cardSize&&!options.fit&&explicit==null||note.type!=='link'&&!hasAnnotationContent(note))continue;
       const page=doc.pages[cardPageIndex(note)];
       if(!page)throw new Error('待排版的批注缺少对应 PDF 页面。');
-      const referenceScale=viewportWidth/2/page.width;
+      const referenceScale=reference/page.width;
       if(note.type==='link'){
         if(options.fit){
           const size=measurePositionLink(note,scratch,options.outline||[],{fontSize:CARD_TEXT_SIZE/referenceScale,points:page.width},
-            false,options.fit==='height'?note.cardSize.width:undefined);
+            {...options.link,width:options.fit==='height'?note.cardSize.width:undefined});
           if(options.fit!=='height'){
             note.cardSize.width=size.width;
             note.position.x=Math.max(0,Math.min(note.position.x,page.width-size.width));
@@ -52,6 +50,14 @@ export async function measureAiCardPlacements(doc,notes,viewportWidth,view={},op
           if(options.fit!=='width')note.cardSize.height=size.height;
         }
         continue;
+      }
+      const renderScale=mode*cardDisplayScale(note),maxWidth=maxCardLayoutWidth(lane,renderScale);
+      if(!card){
+        card=createCardElement();
+        card.style.cssText='position:relative;max-width:none;min-width:0;height:auto';
+        body=card.querySelector('.card-body');
+        body.style.setProperty('--leafnote-font-size','15px');
+        scratch.append(card);
       }
       card.style.width=maxWidth+'px';setCardMetadata(card,note);
       await awaitLayout(renderAnnotationContent(body,note),deadline);
@@ -76,12 +82,13 @@ export async function measureAiCardPlacements(doc,notes,viewportWidth,view={},op
         if(body.scrollHeight<=line*12+1 && wideBlocks.every(el=>el.scrollWidth<=el.clientWidth+1))break;
       }
       const width=parseFloat(getComputedStyle(card).width);
-      const height=Math.max(card.offsetHeight,minimum.height);
-      note.cardSize={width:width/referenceScale,height:height/referenceScale,autoHeight:true,layoutVersion:3};
-      const anchorY=note.position?.y??((note.rects?.[0]?.[1]||0)*page.height);
-      const x=(note.position?.x??30)+jitter(8);
-      note.position={x:Math.max(12/mode,Math.min((lane-width*renderScale-12)/mode,x)),
-        y:Math.max(0,Math.min(page.height,anchorY+jitter(5)))};
+      const height=measureFittedCardHeight(card,minimum.height);
+      note.cardSize=withCardZoom({width:width/referenceScale,height:height/referenceScale,autoHeight:true,layoutVersion:3},cardZoomLevel(note));
+      // Measuring content must not move an explicitly placed card.
+      note.position??={
+        x:Math.max(BOARD_SIDE_MARGIN/mode,Math.min((lane-width*renderScale-BOARD_SIDE_MARGIN)/mode,30)),
+        y:(note.rects?.[0]?.[1]??0)*page.height
+      };
     }
   } finally {scratch.remove();}
   return result;

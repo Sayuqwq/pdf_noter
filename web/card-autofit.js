@@ -1,3 +1,4 @@
+import {readingBounds,readingFragments} from './view-rotation.js';
 const READY_CHART = '.leafnote-flowchart[data-flowchart-state="ready"]';
 const MEDIA = `img,.table-scroll,${READY_CHART}`;
 const OMIT_TEXT = `[hidden],.table-scroll,${READY_CHART}`;
@@ -7,6 +8,21 @@ const WIDTH_STEPS_PER_PIXEL = 4;
 export const FIT_ALLOWANCE = 1;
 const MAX_TEXT_RECTS = 10000;
 const LAYOUT_ERROR = '无法可靠测量批注卡片内容，请稍后重试。';
+
+// Keep intrinsic sizing live when an image or flowchart finishes after the editor closes.
+export function autoFitCardHeight(minHeight) {
+  return `calc-size(auto, round(up, max(size, ${minHeight}px), 1px) + ${FIT_ALLOWANCE}px)`;
+}
+
+export function measureFittedCardHeight(card, minHeight) {
+  const previous = card.style.height;
+  try {
+    card.style.height = autoFitCardHeight(minHeight);
+    return boxSize(card).height;
+  } finally {
+    card.style.height = previous;
+  }
+}
 
 function boxSize(element) {
   const style = getComputedStyle(element);
@@ -25,7 +41,7 @@ function boxEdges(style, start, end) {
 
 function layoutFrame(card) {
   const {width, height} = boxSize(card);
-  const rect = card.getBoundingClientRect();
+  const rect = readingBounds(card);
   if (!(width > 0 && height > 0 && rect.width > 0 && rect.height > 0)) throw new Error(LAYOUT_ERROR);
   // A reading card and its canvas may each apply their own scale.
   return {width, height, xScale: rect.width / width, yScale: rect.height / height};
@@ -41,7 +57,7 @@ function textNodes(body) {
 
 function textRects(node, range, top, frame) {
   range.selectNodeContents(node);
-  return Array.from(range.getClientRects(), rect => [
+  return Array.from(readingFragments(range), rect => [
     (rect.top - top) / frame.yScale, rect.width / frame.xScale, rect.height / frame.yScale,
   ]);
 }
@@ -51,10 +67,10 @@ function sameNumbers(a, b) {
 }
 
 function mediaSize(element, frame) {
-  const rect = element.getBoundingClientRect();
+  const rect = readingBounds(element);
   const width = rect.width / frame.xScale, height = rect.height / frame.yScale;
   if (!element.matches(READY_CHART)) return [width, height];
-  const diagram = element.querySelector('svg')?.getBoundingClientRect();
+  const diagram = readingBounds(element.querySelector('svg'));
   if (!diagram?.width || !diagram.height) throw new Error(LAYOUT_ERROR);
   const diagramWidth = diagram.width / frame.xScale;
   const available = width - boxEdges(getComputedStyle(element), 'Left', 'Right');
@@ -62,10 +78,10 @@ function mediaSize(element, frame) {
   return [Math.min(available, diagramWidth), diagramWidth, diagram.height / frame.yScale, height];
 }
 
-function prepareMedia(source, clone, frame) {
-  return Array.from(source.querySelectorAll(MEDIA), (element, index) => {
+function prepareMedia(source, clone) {
+  source.querySelectorAll(MEDIA).forEach((element, index) => {
     const copy = clone[index];
-    if (element.matches('img') && element.getClientRects().length) {
+    if (element.matches('img') && readingFragments(element).length) {
       if (!element.complete || !element.naturalWidth) throw new Error('批注图片尚未加载，请稍后重试。');
       const {width, height} = boxSize(element);
       // Preserve the decoded image box without starting a second request.
@@ -73,7 +89,6 @@ function prepareMedia(source, clone, frame) {
       copy.removeAttribute('srcset');
       Object.assign(copy.style, {boxSizing: 'border-box', width: `${width}px`, height: `${height}px`});
     }
-    return mediaSize(element, frame);
   });
 }
 
@@ -88,20 +103,11 @@ export function measureCardFit(card, {horizontal, vertical, minWidth, maxWidth, 
   }
 
   const clone = card.cloneNode(true), cloneScroll = clone.querySelector('.card-scroll');
+  clone.dataset.previewMeasuring = '';
   const cloneBody = cloneScroll.querySelector('.card-body'), cloneMedia = cloneScroll.querySelectorAll(MEDIA);
-  const media = prepareMedia(scroll, cloneMedia, frame);
+  prepareMedia(scroll, cloneMedia);
   const range = document.createRange();
-  const top = body.getBoundingClientRect().top;
-  const original = horizontal ? textNodes(body) : [];
   const candidateNodes = horizontal ? textNodes(cloneBody) : [];
-  let totalRects = 0;
-  const lines = original.map(node => {
-    const rects = textRects(node, range, top, frame);
-    totalRects += Math.max(1, rects.length);
-    if (totalRects > MAX_TEXT_RECTS) throw new Error('批注内容过长，无法自动调整宽度。');
-    return rects;
-  });
-  const horizontalOverflow = Math.max(1, scroll.scrollWidth - scroll.clientWidth);
 
   // Keep the same ancestor styles. Paint containment keeps the temporary
   // layout out of the workspace's scrollable bounds, even at overview zoom.
@@ -109,6 +115,7 @@ export function measureCardFit(card, {horizontal, vertical, minWidth, maxWidth, 
   host.inert = true;
   host.setAttribute('aria-hidden', 'true');
   host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden;pointer-events:none';
+  host.style.top = getComputedStyle(card).top;
   Object.assign(clone.style, {
     boxSizing: 'border-box', position: 'absolute', inset: '0 auto auto 0',
     height: 'auto', maxWidth: 'none', maxHeight: 'none', transform: 'none',
@@ -121,11 +128,25 @@ export function measureCardFit(card, {horizontal, vertical, minWidth, maxWidth, 
       return layoutFrame(clone);
     }
 
+    // Compare probes in one coordinate system. At a deep page, subtracting
+    // independently rounded viewport rectangles can exceed a glyph tolerance.
+    const reference = layout(frame.width);
+    const top = readingBounds(cloneBody).top;
+    const media = Array.from(cloneMedia, element => mediaSize(element, reference));
+    const horizontalOverflow = Math.max(1, cloneScroll.scrollWidth - cloneScroll.clientWidth);
+    let totalRects = 0;
+    const lines = candidateNodes.map(node => {
+      const rects = textRects(node, range, top, reference);
+      totalRects += Math.max(1, rects.length);
+      if (totalRects > MAX_TEXT_RECTS) throw new Error('批注内容过长，无法自动调整宽度。');
+      return rects;
+    });
+
     function preservesLayout(width) {
       const probe = layout(width);
       if (cloneScroll.scrollWidth - cloneScroll.clientWidth > horizontalOverflow) return false;
       if (!media.every((sizes, index) => sameNumbers(sizes, mediaSize(cloneMedia[index], probe)))) return false;
-      const cloneTop = cloneBody.getBoundingClientRect().top;
+      const cloneTop = readingBounds(cloneBody).top;
       // A range for each text node retains its fragments on every visual line,
       // including wrapped rich text with different inline fonts or styles.
       return lines.every((rects, index) => {
@@ -135,7 +156,6 @@ export function measureCardFit(card, {horizontal, vertical, minWidth, maxWidth, 
     }
 
     let width = frame.width;
-    if (!preservesLayout(width)) throw new Error(LAYOUT_ERROR);
     if (horizontal) {
       width = Math.min(width, maxWidth);
       if (width !== frame.width && !preservesLayout(width)) throw new Error('当前位置的可用宽度无法保留原有换行。');
@@ -157,7 +177,8 @@ export function measureCardFit(card, {horizontal, vertical, minWidth, maxWidth, 
       if (preservesLayout(padded)) width = padded;
       else if (frame.width < padded) width = frame.width;
     }
-    const height = vertical ? Math.max(minHeight, Math.ceil(layout(width).height)) + FIT_ALLOWANCE : frame.height;
+    clone.style.width = `${width}px`;
+    const height = vertical ? measureFittedCardHeight(clone, minHeight) : frame.height;
     return {width, height};
   } finally {
     host.remove();

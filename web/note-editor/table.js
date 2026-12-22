@@ -22,7 +22,17 @@ function current(editor, sel) {
   if (!cell || !editor.contains(cell)) return null;
   return { cell, table: cell.closest('table'), row: cell.parentElement.rowIndex, col: cell.cellIndex };
 }
-const selectedTable = (editor, sel) => selectedBlock(editor, sel, 'table');
+function selectedTable(editor,sel){
+  const r=rangeAt(editor,sel);
+  // A selection inside one cell may contain all the text in a one-cell
+  // table. Only a selection of the table itself should act on the grid.
+  if(r && elementOf(r.commonAncestorContainer)?.closest('td,th')){
+    return r.startContainer===r.endContainer && r.endOffset===r.startOffset+1 &&
+      r.startContainer.childNodes[r.startOffset]?.nodeName==='TABLE'
+      ?r.startContainer.childNodes[r.startOffset]:null;
+  }
+  return selectedBlock(editor,sel,'table');
+}
 function makeCell(doc, header, align) {
   const n = doc.createElement(header ? 'th' : 'td');
   if (align) n.setAttribute('align', align);
@@ -177,21 +187,11 @@ function editableGrid(table) {
 }
 function paste(editor, sel, html, text, prepare = (x) => x) {
   if (!rangeAt(editor, sel) || elementOf(sel.anchorNode)?.closest('pre,code')) return false;
-  if (!/<table\b/i.test(html) && !text.includes('\t') && !/\|\s*:?-{2,}/.test(text)) return false;
+  if (!/<table\b/i.test(html) && !/\|\s*:?-{2,}/.test(text)) return false;
   if (html.length > 200000 || text.length > 100000) throw new Error('表格内容过长，请拆分后粘贴。');
   const doc = editor.ownerDocument;
   let box = holder(doc, clipboardHtml(html, doc));
   if (!box.querySelector('table')) box = markdown(text, doc);
-  if (!box && text.includes('\t')) {
-    const rows = text
-      .trimEnd()
-      .split(/\r?\n/)
-      .map((s) => s.split('\t'));
-    const t = makeTable(doc, rows.length, Math.max(...rows.map((row) => row.length)));
-    rows.forEach((row, y) => row.forEach((s, x) => (t.rows[y].cells[x].textContent = s)));
-    box = holder(doc);
-    box.append(t);
-  }
   if (!box?.querySelector('table')) return false;
   for (const table of box.querySelectorAll('table')) {
     if (table.parentElement.closest('table')) continue;

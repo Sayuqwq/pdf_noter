@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+umask 077
+root=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
+export PDF_NOTER_INSTALL_ROOT="$root"
+if [ -f /.flatpak-info ]; then
+  exec zypak-wrapper "$root/electron/electron" "$root/desktop" "$@"
+fi
+exec "$root/electron/electron" "$root/desktop" "$@"

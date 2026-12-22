@@ -369,6 +369,7 @@ export function reconcileHumanChanges(before, after, history, ownership) {
   for (const note of before) {
     if (!note.ai || suppressed.has(note.id) || adopted.has(note.id) || restore.has(note.id)) continue;
     const next = current.get(note.id);
+    if(next===note)continue;
     const translation = next?.ai && regionTranslation(note,next);
     const comparable = translation ? {...next,rects:note.rects} : next;
     if (!next?.ai || !same(content(note),content(comparable))) {

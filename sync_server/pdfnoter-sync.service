@@ -1,0 +1,24 @@
+[Unit]
+Description=PDF Noter personal Git notes
+After=network.target local-fs.target
+
+[Service]
+Type=simple
+User=pdfnoter-sync
+Group=pdfnoter-sync
+UMask=0077
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/opt/pdfnoter-sync
+Environment=XDG_CONFIG_HOME=/opt/pdfnoter-sync
+ExecStart=/usr/bin/python3 /opt/pdfnoter-sync/current/service.py --config /etc/pdfnoter-sync/config.json
+Restart=on-failure
+RestartSec=5s
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=multi-user.target

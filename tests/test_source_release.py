@@ -15,6 +15,8 @@ class CorrespondingSourceTests(unittest.TestCase):
         self.assertFalse(any('/vendor/leafnote/' in n or '/reader-markdown/' in n for n in source))
         runtime_web = set(p.relative_to(ROOT).as_posix() for p in (ROOT / 'web').rglob('*') if p.is_file())
         self.assertEqual({name for name in source if name.startswith('web/')}, runtime_web)
+        for module in ('pdf_open.py', 'browser_frame_probe.py'):
+            self.assertIn(module, source)
         self.assertEqual(source['README.md'], (ROOT / 'packaging/public/README.md').read_bytes())
         self.assertNotIn(b'confidential', source['web/version-history.js'])
 

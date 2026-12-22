@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 from urllib.parse import unquote, urlsplit
 
@@ -24,8 +25,11 @@ def browser_url(value):
             _ = url.port  # Reject malformed and out-of-range ports.
         elif url.scheme == "file":
             path = unquote(url.path)
-            if (url.netloc.lower() not in ("", "localhost")
-                    or not re.fullmatch(r'/[A-Za-z]:/[^:\\"<>|?*\x00-\x1f]+', path)):
+            linux_file = (os.name == "posix" and path.startswith("/") and not path.startswith("//")
+                          and not re.search(r'[\x00-\x1f\x7f]', path)
+                          and Path(path).suffix.lower() in (".htm", ".html", ".pdf"))
+            if (url.netloc.lower() not in ("", "localhost") or not linux_file
+                    and not re.fullmatch(r'/[A-Za-z]:/[^:\\"<>|?*\x00-\x1f]+', path)):
                 return None
         elif url.scheme == "mailto":
             if url.netloc or not url.path:
@@ -100,7 +104,14 @@ def open_browser_url(value, browser):
     if url is None or browser not in BROWSERS:
         raise ValueError("无效的外部网页链接。")
     if os.name != "nt":
-        raise OSError("请在 Windows 版页笺中打开外部链接。")
+        command = {"system":"xdg-open","chrome":"google-chrome","edge":"microsoft-edge"}[browser]
+        executable = shutil.which(command)
+        if executable is None:
+            raise OSError("未找到 " + command)
+        if urlsplit(url).scheme == "file" and Path(unquote(urlsplit(url).path)).suffix.lower() not in (".html",".htm",".pdf"):
+            raise ValueError("不支持的本地链接类型。")
+        subprocess.Popen([executable, url],start_new_session=True)
+        return
     if browser == "system" and urlsplit(url).scheme in ("http", "https"):
         os.startfile(url)
     else:

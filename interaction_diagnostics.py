@@ -45,7 +45,7 @@ class InteractionDiagnostics:
             if not isinstance(row, dict) or not isinstance(row.get("k"), str) or row["k"] not in KINDS:
                 return False
             item = {"s": "ui", "k": row["k"]}
-            if row.get("panel") in ("releases", "aiVersions"):
+            if row.get("panel") in ("releases", "aiVersions", "home", "restore", "recent"):
                 item["panel"] = row["panel"]
             if row["k"] == "frameWait" and type(row.get("ticks")) is int and 0 <= row["ticks"] <= 172800:
                 item["ticks"] = row["ticks"]

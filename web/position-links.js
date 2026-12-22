@@ -1,10 +1,12 @@
+import {readingPointer,readingBounds} from './view-rotation.js';
 import {isObjectTarget,objectTargetLabel,indexObjectTargets,resolveObjectTarget} from './object-targets.js';
 import {axisGesture} from './object-movement.js';
-import {boardDragDelta,boardDragPoint,boardTransform} from './board-geometry.js';
+import {boardControlLimits,boardDragDelta,boardDragPoint,boardTransform} from './board-geometry.js';
+import {resizeOnSheet} from './edge-resize.js';
 import {currentAiMembers} from './ai-versions.js';
-import {captureTopAnchor,positionLinkTitle,linkCompactHeight,linkMinimumHeight,linkDisplayHeight,explicitLinkHeight,resizeLinkBox} from './link-position.js';
+import {captureTopAnchor,positionLinkTitle,linkCompactHeight,linkMinimumHeight,linkDisplayHeight,explicitLinkHeight} from './link-position.js';
 import {FIT_ALLOWANCE} from './card-autofit.js';
-import {CARD_TEXT_SIZE} from './card-dom.js';
+import {CARD_TEXT_SIZE,maxCardLayoutWidth} from './card-dom.js';
 
 const glyph='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4M8 15l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 3 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/></svg>';
 function createLinkFace() {
@@ -19,7 +21,7 @@ const excluded='.position-link,.note-card,.image-object,#annotation-composer,but
 function setLinkLabel(node,note,outline,destination) {
     const object=isObjectTarget(note.target);
     const pageIndex=object?destination?.pageIndex:note.target.pageIndex;
-    const page=pageIndex==null?'':pageIndex+1,label=object?(destination?.title||'对象链接'):positionLinkTitle(note.target,outline),description=note.description?.trim()||'';
+    const page=pageIndex==null?'':pageIndex+1,label=object?(destination?.title||'对象链接'):positionLinkTitle(note.target,outline),description=note.description||'';
     if(object!==node.classList.contains('object-link')){
       node.classList.toggle('object-link',object);
       node.querySelector('.position-link-destination svg').innerHTML=object?'<rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 18v3h12V9h-3m-2 4-5-5m0 4V8h4"/>':new DOMParser().parseFromString(glyph,'text/html').querySelector('svg').innerHTML;
@@ -32,26 +34,37 @@ function setLinkLabel(node,note,outline,destination) {
     node.setAttribute('aria-label',accessibleLabel);
   }
 
-export function measurePositionLink(note,host,outline,{fontSize,points},initial=false,fixedWidth,destination) {
+export function measurePositionLink(note,host,outline,{fontSize,points},{initial=false,width:fixedWidth,destination,previousDescription}={}) {
     const probe=createLinkFace();
     setLinkLabel(probe,note,outline,destination);
     Object.assign(probe.style,{visibility:'hidden',width:'max-content',fontSize:`${fontSize}px`});
+    probe.querySelector('.position-link-description').style.webkitLineClamp='unset';
     host.append(probe);
-    const naturalWidth=clamp(probe.offsetWidth+1,Math.min(56,points),points*(initial ? .4 : 1));
-    const width=fixedWidth??Math.min(points,naturalWidth+(initial?0:FIT_ALLOWANCE));
-    probe.style.width=width+'px';
-    const description=probe.querySelector('.position-link-description');
-    description.style.webkitLineClamp='unset';
-    const multiLine=!description.hidden && description.offsetHeight>fontSize*1.25+1;
-    // Compact heights are legacy sentinels. Preserve an explicitly measured multi-line size.
-    const measuredHeight=multiLine ? probe.offsetHeight+.25 : linkMinimumHeight(note,fontSize);
-    const height=initial ? (multiLine?measuredHeight:linkCompactHeight(note)) : explicitLinkHeight(note,measuredHeight+FIT_ALLOWANCE);
-    probe.remove();
-    return {width,height};
+    try {
+      let width=fixedWidth;
+      if(width==null){
+        const natural=clamp(probe.offsetWidth+1,Math.min(56,points),points*(initial ? .4 : 1));
+        width=Math.min(points,natural+(initial?0:FIT_ALLOWANCE));
+      }
+      // A saved width may exceed the available lane. Wrap at the painted width.
+      probe.style.width=Math.min(width,points)+'px';
+      const fittedHeight=record=>Math.max(linkMinimumHeight(record,fontSize),Math.ceil(parseFloat(getComputedStyle(probe).height)))+FIT_ALLOWANCE;
+      const height=fittedHeight(note);
+      let extra=0;
+      if(previousDescription!==undefined){
+        const before={...note,description:previousDescription};
+        const displayed=linkDisplayHeight(before,fontSize);
+        if(displayed>linkMinimumHeight(before,fontSize)){
+          setLinkLabel(probe,before,outline,destination);
+          extra=Math.max(0,displayed-explicitLinkHeight(before,fittedHeight(before)));
+        }
+      }
+      return {width,height:explicitLinkHeight(note,height+extra)};
+    } finally {probe.remove();}
 }
 
 /** Dedicated pending input: browsing/selection changes must not cancel creation. */
-export function createPositionLinks({workspace,reader,board,getSession,isBlocked,completeEdit,clearSelection,
+export function createPositionLinks({workspace,reader,dragAxis=axisGesture,board,getSession,tabAnnotations,isBlocked,completeEdit,clearSelection,
   onSelect,onDelete,onCommit,onPreview,onNavigate,onReturn,captureView,getJumpPage,pickObject,trackObject,hidePicker,placementPage,onError,toast}) {
   const layer=document.createElement('div');layer.id='position-links';board.append(layer);
   const nodes=new Map();let pending=null,gesture=null,frame=0,edit=null;
@@ -78,19 +91,57 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
     if(!page||!lane||!data)return null;
     // Link boxes use PDF points; their labels share the reading card's display size.
     const fontSize=CARD_TEXT_SIZE/reader.getSinglePageScale(note.pageIndex);
-    return {page,lane,points:lane.width/(page.width/data.width),screen:page.width/data.width,scale:reader.getPageScale(note.pageIndex),fontSize};
+    const scale=reader.getPageScale(note.pageIndex),boardUnit=unit();
+    return {page,lane,points:maxCardLayoutWidth(lane.width/boardUnit,scale),screen:scale*boardUnit,scale,boardUnit,fontSize};
   }
-  function autoSize(note,initial=false,fixedWidth) {
+  function paintedBox(note,g) {
+    const width=Math.min(note.cardSize.width,g.points)*g.screen;
+    const limits=boardControlLimits(g.lane,width,g.boardUnit);
+    return {width,left:clamp(g.lane.left+note.position.x*g.screen,limits.left,limits.right),
+      top:clamp(g.page.top+note.position.y*g.screen,limits.top,limits.bottom)};
+  }
+  // Map the painted top-left back to the link's page coordinates. Preserve
+  // old edge positions and oversize dimensions on axes that did not move.
+  function movedPlacement(note,left,top,laneIndex,source=geometry(note)) {
+    const before=paintedBox(note,source);
+    const lane=laneIndex===note.pageIndex?source.lane:reader.getNotesClientRect(laneIndex);
+    const limits=boardControlLimits(lane,before.width,source.boardUnit);
+    top=clamp(top,limits.top,limits.bottom);
+    const epsilon=Math.min(.25,source.boardUnit/32);
+    const sameTop=Math.abs(top-before.top)<=epsilon;
+    const pageIndex=sameTop&&lane.mirror===source.lane.mirror?note.pageIndex:reader.notesPageAt(top,laneIndex);
+    const samePage=pageIndex===note.pageIndex;
+    const target=samePage?source:geometry({pageIndex});
+    let cardSize=note.cardSize;
+    if(!samePage&&source.scale!==target.scale){
+      const ratio=source.scale/target.scale;
+      const compact=linkDisplayHeight(note,source.fontSize)===linkMinimumHeight(note,source.fontSize);
+      cardSize={...cardSize,width:cardSize.width*ratio,height:compact?linkCompactHeight(note):cardSize.height*ratio};
+    }
+    const width=Math.min(cardSize.width,target.points)*target.screen;
+    const bounds=boardControlLimits(target.lane,width,target.boardUnit);
+    left=clamp(left,bounds.left,bounds.right);
+    return {pageIndex,cardSize,position:{
+      x:samePage&&Math.abs(left-before.left)<=epsilon?note.position.x:(left-target.lane.left)/target.screen,
+      y:samePage&&sameTop?note.position.y:(top-target.page.top)/target.screen
+    }};
+  }
+  function nudge(note,dx,dy) {
+    const g=geometry(note);if(!g)return null;
+    const box=paintedBox(note,g);
+    return movedPlacement(note,box.left+dx,box.top+dy,note.pageIndex,g);
+  }
+  function autoSize(note,options) {
     const g=geometry(note);if(!g)return note.cardSize;
-    return measurePositionLink(note,layer,getSession().outline||[],g,initial,fixedWidth,destination(note));
+    return measurePositionLink(note,layer,getSession().outline||[],g,{...options,destination:destination(note)});
   }
   function blankAt(target,point) {
     if(!getSession().doc||isBlocked()||!target.closest('#canvas-sheet')||target.closest(`${excluded},.pdf-page`))return null;
-    const hit=reader.notesHit(point.clientX,point.clientY);if(!hit)return null;
+    const hit=reader.notesHit(readingPointer(point).clientX,readingPointer(point).clientY);if(!hit)return null;
     const page=reader.getPageClientRect(hit.pageIndex),lane=reader.getNotesClientRect(hit.pageIndex);
-    if(point.clientY<page.top||point.clientY>page.bottom)return null;
+    if(readingPointer(point).clientY<page.top||readingPointer(point).clientY>page.bottom)return null;
     const screen=page.width/getSession().doc.pages[hit.pageIndex].width;
-    return {pageIndex:hit.pageIndex,position:{x:(point.clientX-lane.left)/screen,y:(point.clientY-page.top)/screen}};
+    return {pageIndex:hit.pageIndex,position:{x:(readingPointer(point).clientX-lane.left)/screen,y:(readingPointer(point).clientY-page.top)/screen}};
   }
   function cancel() {
     if(pending?.object){pending.stopHover?.();hidePicker?.();}
@@ -118,17 +169,17 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
       },operation.link?.id);
       return;
     }
-    const el=event.target.closest('.pdf-page'),hit=el?{pageIndex:Number(el.dataset.pageIndex)}:reader.notesHit(event.clientX,event.clientY);
+    const el=event.target.closest('.pdf-page'),hit=el?{pageIndex:Number(el.dataset.pageIndex)}:reader.notesHit(readingPointer(event).clientX,readingPointer(event).clientY);
     if(!hit)return;
     // Reject missing spread cells, even when the continuous notes board spans them.
     const clicked=reader.getPageClientRect(hit.pageIndex);
-    if(!clicked||event.clientY<clicked.top||event.clientY>clicked.bottom)return;
+    if(!clicked||readingPointer(event).clientY<clicked.top||readingPointer(event).clientY>clicked.bottom)return;
     const explicit=getJumpPage?.();
-    const target=Number.isInteger(explicit)?{pageIndex:explicit}:captureTopAnchor({pages:reader.pages,viewport:workspace.viewport.getBoundingClientRect(),stage:reader.stage.getBoundingClientRect(),unit:unit(),
+    const target=Number.isInteger(explicit)?{pageIndex:explicit}:captureTopAnchor({pages:reader.pages,viewport:readingBounds(workspace.viewport),stage:readingBounds(reader.stage),unit:unit(),
       side:reader.readingMode==='double'?reader.pages[hit.pageIndex].side:null});
     if(!target)return;
     const anchoredPage=reader.getPageClientRect(target.pageIndex);
-    target.y=(workspace.viewport.getBoundingClientRect().top-anchoredPage.top)/anchoredPage.height;
+    target.y=(readingBounds(workspace.viewport).top-anchoredPage.top)/anchoredPage.height;
     commitTarget(target);
   }
   function commitTarget(target){
@@ -148,8 +199,9 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
       return;
     }
     const note={id:crypto.randomUUID(),type:'link',...operation.source,target,description:'',createdAt:now,updatedAt:now};
-    note.cardSize=autoSize(note,true);
-    const g=geometry(note);note.position.x=clamp(note.position.x,0,g.points-note.cardSize.width);
+    note.cardSize=autoSize(note,{initial:true});
+    const g=geometry(note),box=paintedBox(note,g);
+    note.position={x:(box.left-g.lane.left)/g.screen,y:(box.top-g.page.top)/g.screen};
     cancel();getSelection()?.removeAllRanges();operation.session.notes.push(note);onCommit();render();
     onReturn(operation.session,note,operation.view);
   }
@@ -184,12 +236,17 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
     const current=edit;edit=null;
     if(current?.session===getSession()&&live(current.note)) {
       const note=current.note,value=input.value.trim();
-      if(value!==note.description){const font=geometry(note).fontSize;
-        const extra=linkDisplayHeight(note,font)-linkMinimumHeight(note,font);note.description=value;
-        note.cardSize.height=extra>0?explicitLinkHeight(note,linkMinimumHeight(note,font)+extra):linkCompactHeight(note);
-        note.updatedAt=new Date().toISOString();onCommit();render();}
+      const previousDescription=note.description??'';
+      if(value!==previousDescription){
+        const size=descriptionSize(note,value);
+        note.description=value;note.cardSize=size;
+        note.updatedAt=new Date().toISOString();onCommit();render();
+      }
     }
     if(dialog.open)dialog.close();
+  }
+  function descriptionSize(note,description){
+    return autoSize({...note,description},{width:note.cardSize.width,previousDescription:note.description||''});
   }
   dialog.querySelector('form').addEventListener('submit',event=>{event.preventDefault();if(event.submitter?.value==='save')saveDescription();else dialog.close();});
   dialog.addEventListener('cancel',event=>{event.preventDefault();if(!descriptionComposing)saveDescription();});
@@ -197,9 +254,11 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
   function fit(note,axis='both') {
     if(pending||isBlocked()||!live(note)||!completeEdit())return;
     cancelGesture();select(note);
-    const size=autoSize(note,false,axis==='height'?note.cardSize.width:undefined);
+    const size=autoSize(note,{width:axis==='height'?note.cardSize.width:undefined});
     if(axis==='width')size.height=note.cardSize.height;
-    const x=axis==='height'?note.position.x:clamp(note.position.x,0,geometry(note).points-size.width);
+    const g=geometry(note);
+    const x=axis==='height'||size.width===note.cardSize.width?note.position.x:
+      (paintedBox({...note,cardSize:size},g).left-g.lane.left)/g.screen;
     if(size.width===note.cardSize.width&&size.height===note.cardSize.height&&x===note.position.x)return;
     note.cardSize=size;note.position.x=x;note.updatedAt=new Date().toISOString();onCommit();render();
   }
@@ -237,15 +296,16 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
     node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!isBlocked())onNavigate(note);}});
     node.addEventListener('focus',()=>{if(!isBlocked()&&!workspace.cameraActive)select(note);});
     node.addEventListener('contextmenu',()=>select(note));
-    layer.append(node);nodes.set(note.id,{node,note});return node;
+    if(tabAnnotations)tabAnnotations.insert(layer,node,note);else layer.append(node);
+    nodes.set(note.id,{node,note});return node;
   }
   function render() {
     if(pending?.link&&!live(pending.link))cancel();
     if(workspace.cameraActive&&!workspace.cameraPreparing)return bottom();
-    const session=getSession(),ids=new Set(),boardRect=board.getBoundingClientRect(),u=unit();updateControls();
+    const session=getSession(),ids=new Set(),boardRect=readingBounds(board),u=unit();updateControls();
     const linkedFocus=session.notes.find(n=>n.id===session.selected)?.positionLinkId;
     const members=currentAiMembers(session.aiHistory);
-    const links=session.notes.filter(n=>n.type==='link');
+    const links=session.notes.filter(n=>n.type==='link'&&!tabAnnotations?.pending(n));
     targetIndex=links.some(n=>isObjectTarget(n.target))?indexObjectTargets(session.notes):null;
     try { for(const original of links) {
       ids.add(original.id);renderOne(original,boardRect,u,session,linkedFocus,members);
@@ -254,13 +314,12 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
     for(const [id,entry]of nodes)if(!ids.has(id)){entry.node.remove();nodes.delete(id);}
     return bottom();
   }
-  function renderOne(original,boardRect=board.getBoundingClientRect(),u=unit(),session=getSession(),linkedFocus=session.notes.find(n=>n.id===session.selected)?.positionLinkId,members=null,preview=null) {
+  function renderOne(original,boardRect=readingBounds(board),u=unit(),session=getSession(),linkedFocus=session.notes.find(n=>n.id===session.selected)?.positionLinkId,members=null,preview=null) {
       const note=preview||(gesture?.note===original?gesture.preview:original),g=geometry(note);if(!g)return;
       let entry=nodes.get(note.id);
       if(entry&&entry.note!==original){entry.node.remove();nodes.delete(note.id);entry=null;}
-      const node=entry?.node||createNode(original),width=Math.min(g.points,note.cardSize.width),height=linkDisplayHeight(note,g.fontSize);
-      const offset=clamp(note.position.x,0,g.points-width),left=g.lane.left+offset*g.screen;
-      Object.assign(node.style,{left:`${(left-boardRect.left)/u}px`,top:`${(g.page.top-boardRect.top)/u+note.position.y*g.scale}px`,width:`${width}px`,height:`${height}px`,fontSize:`${g.fontSize}px`,transform:`scale(${g.scale})`});
+      const node=entry?.node||createNode(original),box=paintedBox(note,g),width=box.width/g.screen,height=linkDisplayHeight(note,g.fontSize);
+      Object.assign(node.style,{left:`${(box.left-boardRect.left)/u}px`,top:`${(box.top-boardRect.top)/u}px`,width:`${width}px`,height:`${height}px`,fontSize:`${g.fontSize}px`,transform:`scale(${g.scale})`});
       node.style.setProperty('--link-hit-base',`${5/g.scale}px`);
       node.style.setProperty('--link-box-height',`${height}px`);node.style.setProperty('--link-box-width',`${width}px`);
       node.style.setProperty('--link-description-lines',String(Math.max(1,Math.floor((height-4)/(g.fontSize*1.25)+.001)-1)));
@@ -276,10 +335,10 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
     // Chromium rounds transformed hit regions more aggressively than their
     // painted bounds at overview zoom. Use the floating pointer coordinates,
     // not the browser's possibly neighbouring handle target or rounded click.
-    const box=node.getBoundingClientRect(),screen=reader.getPageScale(note.pageIndex)*unit();
+    const box=readingBounds(node),screen=reader.getPageScale(note.pageIndex)*unit();
     const hit=Math.min(5,12*screen,box.width/4,box.height/4);
-    const left=Math.abs(event.clientX-box.left),right=Math.abs(event.clientX-box.right);
-    const top=Math.abs(event.clientY-box.top),bottom=Math.abs(event.clientY-box.bottom);
+    const left=Math.abs(readingPointer(event).clientX-box.left),right=Math.abs(readingPointer(event).clientX-box.right);
+    const top=Math.abs(readingPointer(event).clientY-box.top),bottom=Math.abs(readingPointer(event).clientY-box.bottom);
     const x=Math.min(left,right)<=hit?(left<right?'w':'e'):'';
     const y=Math.min(top,bottom)<=hit?(top<bottom?'n':'s'):'';
     return y+x||'body';
@@ -288,14 +347,13 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
     if(event.button===0){delete node.dataset.suppressNextClick;node.dataset.pointerPart=pointerPart(event,note,node);}
     if(event.button!==0||pending||isBlocked()||!live(note)||!completeEdit())return;
     event.preventDefault();event.stopPropagation();select(note);
-    const g=geometry(note),box=node.getBoundingClientRect(),part=node.dataset.pointerPart;
+    const g=geometry(note),box=readingBounds(node),part=node.dataset.pointerPart;
     const direction=part==='body'?'':part,capture=direction?node.querySelector(`[data-direction="${direction}"]`):node;
-    gesture={note,node,capture,session:getSession(),pointer:event.pointerId,start:{x:event.clientX,y:event.clientY,box,g},direction,preview:structuredClone(note),changed:false,invalid:false};
-    if(!direction){
-      gesture.before=boardTransform(workspace);gesture.startPoint=event;
-      gesture.axis=axisGesture(event,applyMove);
-      gesture.untrack=workspace.trackObjectDrag(event,move,end);
-    }
+    gesture={note,node,capture,session:getSession(),pointer:event.pointerId,start:{x:readingPointer(event).clientX,y:readingPointer(event).clientY,box},direction,preview:{...note},changed:false};
+    gesture.before=boardTransform(workspace);gesture.startPoint=event;
+    if(!direction)gesture.axis=dragAxis(event,applyMove,[node],'link',box);
+    else gesture.magnet=dragAxis.resize?.(node,note,'link',()=>{if(gesture?.lastPoint)applyMove(gesture.lastPoint);});
+    gesture.untrack=workspace.trackObjectDrag(event,move,end,direction);
     capture.setPointerCapture(event.pointerId);
     node.addEventListener('pointermove',move);node.addEventListener('pointerup',end);node.addEventListener('pointercancel',cancelGesture);
     node.addEventListener('lostpointercapture',cancelGesture);
@@ -306,47 +364,52 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
   }
   function applyMove(event){
     const g=gesture;if(!g)return;
+    g.lastPoint=event;
     if(g.session!==getSession()){cancelGesture();return;}
-    const dx=event.clientX-g.start.x,dy=event.clientY-g.start.y;
-    if(!g.changed&&Math.hypot(dx,dy)<3){
-      if(g.direction)return;
-      const d=boardDragDelta(g.startPoint,event,g.before,boardTransform(workspace));
-      if(Math.hypot(d.x,d.y)*g.before.scale<3)return;
-    }
+    const transform=boardTransform(workspace);
+    const delta=boardDragDelta(g.startPoint,event,g.before,transform);
+    const dx=!g.direction||/[ew]/.test(g.direction)?delta.x:0;
+    const dy=!g.direction||/[ns]/.test(g.direction)?delta.y:0;
+    const travel=g.untrack.travel;
+    if(!g.changed&&!travel?.hasRawMotion&&Math.hypot(dx,dy)*g.before.scale<3)return;
     g.changed=true;
     if(g.direction){
-      const start=g.start.g,origin=g.note;
-      const box=resizeLinkBox({x:origin.position.x,y:origin.position.y,...origin.cardSize,height:linkDisplayHeight(origin,start.fontSize)},g.direction,dx/start.screen,dy/start.screen,start.points,linkMinimumHeight(origin,start.fontSize));
-      g.preview.position={x:box.x,y:box.y};
-      g.preview.cardSize={width:box.width,height:box.height<=linkMinimumHeight(origin,start.fontSize)?linkCompactHeight(origin):box.height};
+      const origin=g.note,live=geometry(origin),unit=live.screen,minHeight=linkMinimumHeight(origin,live.fontSize);
+      const paper=live.lane,anchors=boardControlLimits(paper,0,live.boardUnit);
+      const bounds={...anchors,bottom:paper.bottom};
+      const factor=transform.scale/g.before.scale;
+      const fixedBottom=transform.top+(g.start.box.bottom-g.before.top)*factor;
+      // Shrinking from the north must stop at the last valid top anchor
+      // without shifting the opposite edge when the result is painted.
+      const minimum=g.direction.includes('n')?Math.max(minHeight*unit,Math.min(paper.bottom,fixedBottom)-anchors.bottom):minHeight*unit;
+      const box=resizeOnSheet(g.start.box,g.startPoint,g.before,transform,{direction:g.direction,point:event,
+        bounds,paper,minWidth:Math.min(56,live.points)*unit,minHeight:minimum,maxHeight:1e6*unit,travel,snap:g.magnet?.project});
+      const x=(box.left-(transform.left+(g.start.box.left-g.before.left)*factor))/unit;
+      const y=(box.top-(transform.top+(g.start.box.top-g.before.top)*factor))/unit;
+      const dw=(box.width-g.start.box.width*factor)/unit,dh=(box.height-g.start.box.height*factor)/unit;
+      const tolerance=live.boardUnit/(32*unit);
+      g.preview.position={x:Math.abs(x)<=tolerance?origin.position.x:(box.left-live.lane.left)/unit,
+        y:Math.abs(y)<=tolerance?origin.position.y:(box.top-live.page.top)/unit};
+      const height=linkDisplayHeight(origin,live.fontSize)+dh;
+      g.preview.cardSize={width:Math.abs(dw)<=tolerance?origin.cardSize.width:box.width/unit,
+        height:Math.abs(dh)<=tolerance?origin.cardSize.height:height<=minHeight+.00001?linkCompactHeight(origin):height};
     }else{
-      const transform=boardTransform(workspace);
+      const raw=boardDragPoint(g.startPoint,event.unsnapped??event,g.before,transform);
       event=boardDragPoint(g.startPoint,event,g.before,transform);
-      const hit=reader.notesHit(event.clientX,event.clientY);g.invalid=!hit;
-      if(hit){
-        // The continuous board owns the drag. The reference page is selected
-        // by the box's top edge and may start below it in an inter-page gap.
-        const lane=reader.getNotesClientRect(hit.pageIndex);
-        const zoom=transform.scale/g.before.scale;
-        const top=clamp(event.clientY-(g.start.y-g.start.box.top)*zoom,lane.top,lane.bottom-g.start.box.height*zoom);
-        g.preview.pageIndex=reader.notesPageAt(top,hit.pageIndex);
-        const target=geometry(g.preview);
-        const pageRatio=g.preview.pageIndex===g.note.pageIndex?1:g.start.g.screen*zoom/target.screen;
-        g.preview.cardSize.width=Math.min(g.note.cardSize.width*pageRatio,target.points);
-        const compact=linkDisplayHeight(g.note,g.start.g.fontSize)===linkMinimumHeight(g.note,g.start.g.fontSize);
-        g.preview.cardSize.height=g.preview.pageIndex===g.note.pageIndex?g.note.cardSize.height:
-          compact?linkCompactHeight(g.note):g.note.cardSize.height*pageRatio;
-        const left=event.clientX-(g.start.x-g.start.box.left)*zoom;
-        g.preview.position={x:clamp((left-target.lane.left)/target.screen,0,target.points-g.preview.cardSize.width),
-          y:(top-target.page.top)/target.screen};
-      }
+      const hit=reader.notesHit(readingPointer(raw).clientX,readingPointer(raw).clientY);
+      const zoom=transform.scale/g.before.scale;
+      const left=readingPointer(event).clientX-(g.start.x-g.start.box.left)*zoom;
+      const top=readingPointer(event).clientY-(g.start.y-g.start.box.top)*zoom;
+      // Crossing the original PDF keeps the last notes lane until the
+      // pointer enters the other one. A release anywhere commits this preview.
+      Object.assign(g.preview,movedPlacement(g.note,left,top,hit?.pageIndex??g.preview.pageIndex));
     }
     schedule();
   }
   function end(event) {
     const g=gesture;if(!g||event.pointerId!==g.pointer)return;
-    if(g.changed)move(event);
-    const changed=g.changed&&!g.invalid&&g.session===getSession()&&live(g.note),patch=g.preview;
+    move(event);
+    const changed=g.changed&&g.session===getSession()&&live(g.note),patch=g.preview;
     cleanup();
     if(g.changed){g.node.dataset.suppressNextClick='true';g.node.dataset.stationaryClicks='0';}
     if(changed && (patch.pageIndex!==g.note.pageIndex || patch.position.x!==g.note.position.x || patch.position.y!==g.note.position.y || patch.cardSize.width!==g.note.cardSize.width || patch.cardSize.height!==g.note.cardSize.height)){
@@ -355,7 +418,7 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
     renderOne(g.note);onPreview?.(g.note);
   }
   function cleanup() {
-    cancelAnimationFrame(frame);frame=0;const g=gesture;gesture=null;if(!g)return;g.untrack?.();g.axis?.close();
+    cancelAnimationFrame(frame);frame=0;const g=gesture;gesture=null;if(!g)return;g.untrack?.();g.axis?.close();g.magnet?.close();
     g.node.removeEventListener('pointermove',move);g.node.removeEventListener('pointerup',end);g.node.removeEventListener('pointercancel',cancelGesture);g.node.removeEventListener('lostpointercapture',cancelGesture);
     if(g.capture.hasPointerCapture(g.pointer))g.capture.releasePointerCapture(g.pointer);
   }
@@ -369,8 +432,8 @@ export function createPositionLinks({workspace,reader,board,getSession,isBlocked
     try{for(const {node,note}of affected)updateLabel(node,note);}finally{targetIndex=null;}
   }
   window.addEventListener('blur',cancelGesture);
-  function reset(){cancel();cleanup();if(dialog.open)dialog.close();for(const {node}of nodes.values())node.remove();nodes.clear();}
-  return {blankAt,start,cancel,cancelGesture,reset,render,refreshTargetLabels,renderOne,renderPreview:(original,preview)=>renderOne(original,undefined,undefined,undefined,undefined,null,preview),geometry,updateControls,title,editDescription,fit,
+  function reset(){cancel();cleanup();if(dialog.open)dialog.close();layer.replaceChildren();nodes.clear();}
+  return {blankAt,start,cancel,cancelGesture,reset,render,refreshTargetLabels,renderOne,renderPreview:(original,preview)=>renderOne(original,undefined,undefined,undefined,undefined,null,preview),movedPlacement,nudge,updateControls,title,editDescription,descriptionSize,fit,
     highlight(id,selected,direct){const node=nodes.get(id)?.node;if(node){node.classList.toggle('selected',selected);node.classList.toggle('direct-target',direct);}},
     node:id=>nodes.get(id)?.node,
     get active(){return !!pending;},

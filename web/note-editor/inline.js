@@ -32,7 +32,15 @@ function styled(doc, editing, kind, open, contents, close, href = '') {
     if (close) n.append(syntax(doc, close));
     return n;
   }
-  if (kind === 'escape') return contents.textContent === '%' ? literal(doc, '\\%') : contents;
+  if (kind === 'escape') {
+    if (contents.textContent !== '%') return contents;
+    // Keep an escaped percent separate from a real %% comment delimiter,
+    // including after serialization and a subsequent reading-mode render.
+    const percent = doc.createElement('span');
+    percent.setAttribute('data-leafnote-literal', 'percent');
+    percent.append(contents);
+    return percent;
+  }
   if (kind === 'comment') {
     const f = doc.createDocumentFragment();
     f.append(open, contents, close);
@@ -124,6 +132,12 @@ export function inlineFragment(value, doc, editing = false) {
         underline = part.startsWith('_');
       const canEnd = start > 0 && !/[\r\n]/.test(value[start - 1]) && (!underline || !word(value[end]));
       if (top.mark === part && canEnd) {
+        // Keep both stars of a /* ... */ comment when reading pasted code.
+        if (top.commentStart && mark === '*' && value[end] === '/') {
+          unwind();
+          out().append(part);
+          continue;
+        }
         opened.pop();
         out().append(styled(doc, editing, kinds[part], part, top.out, part));
       } else if (
@@ -132,7 +146,11 @@ export function inlineFragment(value, doc, editing = false) {
         !/[\r\n]/.test(value[end]) &&
         (!underline || !word(value[start - 1]))
       ) {
-        opened.push({ mark: part, out: doc.createDocumentFragment() });
+        opened.push({
+          mark: part,
+          commentStart: mark === '*' && value[start - 1] === '/',
+          out: doc.createDocumentFragment()
+        });
       } else out().append(part);
     }
   }

@@ -11,19 +11,26 @@ export function createMinimap({reader,workspace,history,navigate,changeLayout,sa
 
   function dimensions() {
     const outlineWidth=area.classList.contains('outline-pinned')?outline.offsetWidth:0;
-    const gutter=gutters?.width??viewport.offsetWidth-viewport.clientWidth;
-    const bottom=gutters?.height??viewport.offsetHeight-viewport.clientHeight;
-    return {available:Math.max(0,area.clientWidth-outlineWidth-gutter),outlineWidth,gutter,bottom};
+    const canvasToPanel=workspace.ratio()/workspace.uiScale;
+    const vertical=(gutters?.width??viewport.offsetWidth-viewport.clientWidth)*canvasToPanel;
+    const horizontal=(gutters?.height??viewport.offsetHeight-viewport.clientHeight)*canvasToPanel;
+    // Rotating the native scrollport also rotates its two scrollbar gutters.
+    const q=workspace.rotation, right=[vertical,0,0,horizontal][q],left=[0,horizontal,vertical,0][q];
+    return {available:Math.max(0,area.clientWidth-outlineWidth-left-right),
+      outlineWidth:outlineWidth+left,gutter:right,bottom:[horizontal,vertical,0,0][q],top:[0,0,horizontal,vertical][q]};
   }
   function layout() {
     if(panel.hidden)return;
-    const {available,outlineWidth,gutter,bottom}=dimensions();
+    const {outlineWidth,gutter,bottom,top}=dimensions();
     const width=panelWidth(workspace.layoutReference.minimapPageWidth*2,config.widthRatio);
     dockedViewportWidth=workspace.baseWidth;
     panel.style.width=width+'px';
+    area.style.setProperty('--floating-map-width',width+'px');
+    workspace.setFloatingMap(config.side,config.pinned?0:width);
     panel.style.setProperty('--map-gutter',gutter+'px');
     panel.style.setProperty('--map-outline',outlineWidth+'px');
     panel.style.setProperty('--map-bottom',bottom+'px');
+    panel.style.setProperty('--map-top',top+'px');
     handle.setAttribute('aria-valuemin',(minWidthRatio*100).toFixed(2));
     handle.setAttribute('aria-valuemax',(maxWidthRatio*100).toFixed(2));
     handle.setAttribute('aria-valuenow',(config.widthRatio*100).toFixed(2));
@@ -35,7 +42,7 @@ export function createMinimap({reader,workspace,history,navigate,changeLayout,sa
     panel.dataset.side=config.side;panel.toggleAttribute('data-pinned',config.pinned);
     toggle.setAttribute('aria-pressed',String(active&&config.visible));
     for(const radio of options.querySelectorAll('input'))radio.checked=radio.value===(radio.name==='minimap-side'?config.side:config.pinned?'pinned':'floating');
-    if(panel.hidden)view.reset();else layout();
+    if(panel.hidden){workspace.setFloatingMap(config.side,0);view.reset();}else layout();
   }
   function change(values) {
     if(!active||blocked()||Object.entries(values).every(([k,v])=>config[k]===v))return;
@@ -61,7 +68,7 @@ export function createMinimap({reader,workspace,history,navigate,changeLayout,sa
     if(event.button!==0||blocked())return;
     const g=view.geometry();
     if(!g||!g.range)return;
-    const rect=track.getBoundingClientRect(),ui=workspace.ratio(),y=(event.clientY-rect.top)/ui;
+    const rect=track.getBoundingClientRect(),ui=workspace.uiScale,y=(event.clientY-rect.top)/ui;
     const onThumb=g.thumbRange>=1&&g.travel>0&&y>=g.slider&&y<=g.slider+g.height;
     if(!onThumb && y>=g.paperExtent)return;
     event.preventDefault();track.focus({preventScroll:true});
@@ -109,7 +116,7 @@ export function createMinimap({reader,workspace,history,navigate,changeLayout,sa
   }
   handle.addEventListener('pointerdown',event=>{
     if(event.button!==0||blocked())return;
-    const available=workspace.layoutReference.minimapPageWidth*2,rect=panel.getBoundingClientRect(),ui=workspace.ratio();
+    const available=workspace.layoutReference.minimapPageWidth*2,rect=panel.getBoundingClientRect(),ui=workspace.uiScale;
     const width=r=>panelWidth(available,r);
     if(available<=0)return;
     const edge=((config.side==='left'?rect.right:rect.left)-area.getBoundingClientRect().left)/ui;

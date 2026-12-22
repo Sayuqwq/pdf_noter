@@ -244,6 +244,12 @@ def _publish(backend, document_id, directory, prepared):
         with backend.db:
             backend.db.execute("UPDATE documents SET fingerprint=?,source_size=?,source_mtime_ns=? WHERE id=?",
                                (j["new"],stat.st_size,stat.st_mtime_ns,document_id))
+        # Retain the exact, verified output relationship after the temporary OCR job is retired.
+        if j["old"]!=j["new"]:
+            from note_sync_snapshot import local_lineage, remember_lineage
+            prior=local_lineage(backend.root,src,j["new"])
+            if not prior:
+                remember_lineage(backend.root,src,local_lineage(backend.root,src,j["old"])+[[j["old"],j["new"]]])
         pin_path=backend.root/"ai-style-references.json"
         if pin_path.exists():
             pins=json.loads(load_json(pin_path))

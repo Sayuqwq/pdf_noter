@@ -1,8 +1,84 @@
 {
   "locale": "en",
-  "revision": 140,
-  "version": "0.9.9",
+  "revision": 206,
+  "version": "1.1.22",
   "entries": {
+    "help.shortcuts.title": {
+      "hash": "174d4edafb65edce8109a2e41ee94c875a7ad92f106628700817752a01dfda8c",
+      "text": "Reading and annotation shortcuts"
+    },
+    "help.shortcuts.side": {
+      "hash": "8d4aad02643048fa7b4e610ed548c48f53f9f63a28467c195631fffe72a97f8e",
+      "text": "Mouse 4 / 5"
+    },
+    "help.shortcuts.drag": {
+      "hash": "415e900dedb0f33d222ba4d3105d0e597ca9ceaceb9183bdf9d4c5552a5dccbf",
+      "text": "Left drag"
+    },
+    "help.shortcuts.edge": {
+      "hash": "f099cd40775df8259fc652dce8bd778cd60bd83ccf5c2eb8f4dad311a3acede2",
+      "text": "Control edge"
+    },
+    "help.shortcuts.tab": {
+      "hash": "87659d2415075a556c149646eadf2a5d33f68b6bf480306df3c4a87d12c7e439",
+      "text": "PDF tab"
+    },
+    "help.shortcuts.history": {
+      "hash": "cc6e6333a4241ae4bbe024d7b583c35850265d2ade9b0a9ad91570c8bc983609",
+      "text": "Mouse 4 goes back and Mouse 5 goes forward. Click again during a jump to start the next jump from the previous destination."
+    },
+    "help.shortcuts.repeat": {
+      "hash": "60a601f41c30edf8c93a317dae837c2262a940ba7ab88f99a8bf23120c6fe957",
+      "text": "Hold a side button to keep going back or forward. Each jump takes 0.3 seconds, followed by a 0.5-second pause at the destination."
+    },
+    "help.shortcuts.highlightOrder": {
+      "hash": "a15364689ae333c41fae67efce9f88f5dc6cac0432c32d96515bba436bb9cb6e",
+      "text": "With a text highlight selected, select the previous or next highlight in document order."
+    },
+    "help.shortcuts.controlOrder": {
+      "hash": "2a1d641cd9778259c5871dbac16885d701f1e9ec0d6af76ffb5b5fb58bf63111",
+      "text": "With a control bound to a highlight selected, move to the control for the previous or next highlight. Highlights without a bound control are skipped."
+    },
+    "help.shortcuts.connection": {
+      "hash": "fc0108d756c9c567ee49855d692413275691873ac1e12ef20861699785e0aa7d",
+      "text": "Press C twice to jump between a bound mark and its control and select the other end. This works with highlights, regions, drawings and images."
+    },
+    "help.shortcuts.marquee": {
+      "hash": "19878efb4f07ad9447d9c6131e455c8f20cbf94a9f49a81463038e8b863e1797",
+      "text": "Drag downward from empty space on the notes board to select controls fully inside the box. Drag upward to include any control the box touches."
+    },
+    "help.shortcuts.add": {
+      "hash": "ab6e70508f809ece3fd23b0a40ce2b18be3cc239d55f7b97990beb8691031c1c",
+      "text": "Hold Shift and click a control to add or remove it. Hold Shift and drag a new box to add to the selection."
+    },
+    "help.shortcuts.subtract": {
+      "hash": "ca718a935dffcf5d421352749d3be4db8a1e909c6ce4159c3fe28b243fdfb53e",
+      "text": "Hold Shift, then hold Alt and drag a box to subtract the matching controls from the selection."
+    },
+    "help.shortcuts.axis": {
+      "hash": "04472e315fc18243e963ca9c7a7f0e06be27014cee9a422e92b9f878c25d8730",
+      "text": "Hold Shift while moving a control or group to constrain movement to one axis. Release it to move freely."
+    },
+    "help.shortcuts.nudge": {
+      "hash": "7b7be51f8c9ea0c950a630e39cd6afd1fa6a4a4a6c0ff1e1e0c46b05cddb0161",
+      "text": "Nudge by 1 pixel per press, or hold an arrow key to keep moving. For a group, arrows move the whole selection and Del deletes it."
+    },
+    "help.shortcuts.translation": {
+      "hash": "50046e9270af21bddd15582959449069b1fe56d696d83cc7fc2edf79af1423d9",
+      "text": "In translation overlay mode, hold either Alt key to see the original. In Hold Alt for translation mode, hold it to see the translation. Release to switch back."
+    },
+    "help.shortcuts.fit": {
+      "hash": "9987f651497d6e1966f339eaa58747e12a150688632069e6f5619d5fb156b6d9",
+      "text": "Double-click a side edge to fit the width, a top or bottom edge to fit the height, or the lower-right corner to fit both. Applies to note cards and links."
+    },
+    "help.shortcuts.saveTab": {
+      "hash": "a3ee5f4197f359365ec4fae16cf1d85321648fa81af0637e9443d4516d6d6005",
+      "text": "Double-click a PDF tab to save that document."
+    },
+    "help.shortcuts.cursor": {
+      "hash": "897f545eff5a92d9ddfad2a2e92b64ed95c78a404cddb5bc2b8e5f46be9cf51b",
+      "text": "Open the toolbar pointer menu to configure the popover separately for selected text and existing highlights."
+    },
     "ai-annotation-ops.ui.1": {
       "hash": "9cebfb4699b6e7a977e067c1f6dd0dd53ddf0a94900e072c5fd5a00f01e864b4",
       "text": "Invalid PDF page number."
@@ -136,8 +212,8 @@
       "text": "A human-created source mark is still bound to this control. The link was preserved."
     },
     "ai-annotation-ops.stageAnnotationOps.7": {
-      "hash": "de436e7a05c483d6e4720f739d1f61afc67df2b618d8ac52c98adc7f06181ec0",
-      "text": "Choose a text highlight, region, or linkable ink stroke as the source."
+      "hash": "e3bc9b5a2a55725408bb91c1adc46e02f920d9671389b6229cdc80f1237a1b3f",
+      "text": "Choose a text highlight, region, image, or linkable pen stroke as the source."
     },
     "ai-annotation-ops.stageAnnotationOps.8": {
       "hash": "049c96315459a326073d7cfd736c1e3d390543252a7e1420f96c2af153627354",
@@ -1084,8 +1160,8 @@
       "text": "Drag a rectangle on the page to annotate that region"
     },
     "app.setTool.3": {
-      "hash": "ab845c7456e11d33b7bfe147bb165e72fb22fb01bd8b258b710a4cdc0905eec9",
-      "text": "Draw freehand · Hold Shift and click to draw a polyline, then release to finish · Snaps gently to horizontal and vertical · Esc cancels"
+      "hash": "d1546206cce332e1a4a00d8bf0839cb8786b97481100ba927b3179f521a5d19a",
+      "text": "Draw freehand (B) · Hold Shift and click to draw a polyline, then release to finish · Snaps gently to horizontal and vertical · Esc cancels"
     },
     "app.setTool.4": {
       "hash": "e1402fdb27aa1410bee7cc24e97e37819b237b78777482d5d5cf526799a8e261",
@@ -1355,10 +1431,6 @@
       "hash": "7345ed45ce936fffac229d92ac568e989ea7714493c7668549b49fda288e23a4",
       "text": "Leave"
     },
-    "app.ui.41": {
-      "hash": "6bf254e73bded4edf7bf26f31c9b5996fa9be3c45230344e6c98c38dd5a00881",
-      "text": "A document is opening or the window is switching. Try exiting again shortly."
-    },
     "app.ui.42": {
       "hash": "5ebafc630f3b9e940f1a3f5162783e7bb00d0262516e6863be31c22a31ad6cb3",
       "text": "A note migration is still running. Finish or cancel it before exiting."
@@ -1394,14 +1466,6 @@
     "app.ui.50": {
       "hash": "822dfb2576834ca71431f45cbee2ceeb2489a58ab1b65a8b8d5166a419753219",
       "text": "The window did not close. Your content is safe. Try exiting again."
-    },
-    "app.openExplorerFile.2": {
-      "hash": "fdedb3b6cf00e3cc881698732b9f672d6b288eb5b6e2aaca24d9c781f039a6a7",
-      "text": "Opening {0}"
-    },
-    "app.resolveExplorerFile.1": {
-      "hash": "d6210c25b8d7aeda81126c4a65b5d5c3db7e36e0ab88c74113bc9491d00210f7",
-      "text": "Finish editing the current annotation before opening this PDF."
     },
     "app.startExplorerReceiver.1": {
       "hash": "b471015da903809c0e72793d62e995d535a1c784c9b0b34fc6c4117c04e00c69",
@@ -2091,6 +2155,10 @@
       "hash": "eba44824420038799571535f06bc7ec876a2c00c41368c9001359584d97ca70d",
       "text": "Dotted underline"
     },
+    "leaf-highlight.ui.12": {
+      "hash": "3978a356f89e996e3cae2849e6b2be472bca879b8e702c678bdee3f7181ed082",
+      "text": "Broken Line"
+    },
     "leaf-highlight.ui.6": {
       "hash": "b51f54be7e9f2805d17fca972774adc40c1c27b5dc81a956c5ba800d2d37aa0e",
       "text": "Wavy underline"
@@ -2238,10 +2306,6 @@
     "ocr-panel.sync.43": {
       "hash": "8a215ce4ea631f7a3932ef32a6bbc4b7c9e0926063b7c1b8438864a6d92b7cc2",
       "text": "Pages with no text detected: {0}"
-    },
-    "ocr-panel.refresh.2": {
-      "hash": "2b6a054db0931d3b9f59f6dc07e04252c5848968c64bcbb170be881ae86d685b",
-      "text": "OCR finished for “{0}”. The searchable copy is now open."
     },
     "ocr-panel.createOcrPanel.1": {
       "hash": "b1d84462d9e31d2ed4940cd49c21c97e0460072c489d480e7324b5feab1b2d38",
@@ -4768,8 +4832,8 @@
       "text": "Pen"
     },
     "index.html.44": {
-      "hash": "9debf0fbd1aebe9e0835265a89de88c91e92d0df06f10fb59f57d192031d7a1b",
-      "text": "Pen (P) · Hold Shift and click to draw a polyline, then release to finish · Snaps gently to horizontal and vertical"
+      "hash": "ea498b8fb7c213c708ed69eac3dbc0dbf234e74c674938e7b68d9bb914b74f43",
+      "text": "Pen (B) · Hold Shift and click to draw a polyline, then release to finish · Snaps gently to horizontal and vertical"
     },
     "index.html.45": {
       "hash": "2045869cfd4b89ce7c2d85929cdd7612f20a753c7cdbbbd4b5abad3d003b28f5",
@@ -5412,8 +5476,8 @@
       "text": "Reading position"
     },
     "index.html.201": {
-      "hash": "c50686752f0250d9057f7890c384be21b0727de28fbf5c5281278820ffb6d4a0",
-      "text": "Vertical and horizontal wheel scrolling, right-drag panning, and zooming create a history point about 1.5 seconds after stopping. Continuous actions form one step. Mouse buttons 4 and 5 restore both zoom levels and horizontal and vertical positions. Dragging the scrollbar or jumping to a page also adds a point. Scrolling within cards or tables does not. Enter a page in the toolbar and press Enter for a 0.5-second animated jump with scrolling temporarily locked. Reading history is separate from annotation undo."
+      "hash": "2a26f757a57f7bf9eb9d77cda58a4b970e606b951ca34c8f766c227dd7d5349f",
+      "text": "Vertical and horizontal wheel scrolling, right-drag panning, and zooming create a history point about 1.5 seconds after stopping. Continuous actions form one step. Mouse buttons 4 and 5 restore both zoom levels and horizontal and vertical positions. Dragging the scrollbar or jumping to a page also adds a point. Scrolling within cards or tables does not. Enter a page in the toolbar and press Enter for a 0.3-second animated jump with scrolling temporarily locked. Reading history is separate from annotation undo."
     },
     "index.html.202": {
       "hash": "3b20e67ab6691da14e1acd15d5a52dab5d7a18fbe94074a1faa45a3463e56194",
@@ -5900,12 +5964,12 @@
       "text": "The filename contains invalid Windows characters or a reserved name."
     },
     "document_files.recover_one.1": {
-      "hash": "e0a7f12d01b1f8ab1172d54905e969079c4dfe07cefa2bd1db6cd8e7edb716d2",
-      "text": "Recovery found another file with the same name. Keep both files and compare them:"
+      "hash": "07a77b32edf2582a109d1109888cbdcc756d203a963290b154e84c31b023694a",
+      "text": "Recovery found another file with the same name. Keep both files and compare them: {0}"
     },
     "document_files.change.1": {
-      "hash": "1b7651f744ac9c33873c8e2b4a1a4cb7ba244da976a3be2a42ef6424d7821e7b",
-      "text": "File operation failed. Check the destination, file locks, and available disk space:"
+      "hash": "3f6fd3283545e055408b2287862ee44e99b2db95c052e29a6d2748687604f3e2",
+      "text": "File operation failed. Check the destination, whether the file is in use, and the available disk space: {0}"
     },
     "document_files._change.1": {
       "hash": "5d7e6effad28c63564bfaf92383de31801d76a4e4cfef544974afa46223bd6f5",
@@ -5972,8 +6036,8 @@
       "text": "Could not set access permissions for the bundled browser."
     },
     "launcher.grant_browser_acl.2": {
-      "hash": "2c778e19eb17e85567fc887ef4561ae55663097f5827056ba658ab5f23f85942",
-      "text": "Could not set access permissions for the bundled browser:"
+      "hash": "12fb25152965ff0f5effdcdd7b8e42c203f36ecc518b96cf7d73c1f7be551e01",
+      "text": "Could not set access permissions for the bundled browser: {0}"
     },
     "launcher.staged_browser.1": {
       "hash": "c08f84fcb80802208a4fea27da71a4b6a428b7309ae34fdc5ec93d5f4567dd7a",
@@ -6027,10 +6091,6 @@
       "hash": "65f87bd86f9e426d678b542a698412d604d62790a831217067cdc1c64df094d8",
       "text": "Could not record the open tabs at exit: {0}"
     },
-    "native_windows.reveal_file.1": {
-      "hash": "2e058b3d3f3cb860e7d6ef6f7836dcf8353598b4419ba930b43519c2e7c7d4f5",
-      "text": "Showing a PDF in its folder requires Windows File Explorer."
-    },
     "ocr_component._manifest.1": {
       "hash": "cb2ea143638f5a1410dc56e427b3b134d1e45ce617e78e4dfd5fa007887303e5",
       "text": "This component does not match your PDF Noter version. Choose the corresponding OCR ZIP."
@@ -6060,8 +6120,8 @@
       "text": "The OCR component exceeds the size limit."
     },
     "ocr_component.install.4": {
-      "hash": "e51a867545e1c3e7ab1017915740507d4cea88301f73990932e8b0429b8bb605",
-      "text": "Damaged OCR component file:"
+      "hash": "1b19a3d49cc2ecd5fac13cfab123ae54a0631f8dd87beaa7178782b1d00d6abc",
+      "text": "Damaged OCR component file: {0}"
     },
     "ocr_jobs.fetch.1": {
       "hash": "0b9e29e41fd2ae8bafc806bf5c6fa40cdbf72e785e7c33b147ad407df207ed24",
@@ -6116,8 +6176,8 @@
       "text": "The original has changed. Version replacement stopped."
     },
     "ocr_jobs.worker.1": {
-      "hash": "4ee97a0e4d548cc02d5387905f8f569a94e4d53048fe04366c141feb91a124ce",
-      "text": "OCR did not finish. See"
+      "hash": "05fb425264de1093cf609d80b8b9a4d22ceaaf90232eb2058bd30511a9087ad7",
+      "text": "The OCR process did not finish. See {0}"
     },
     "ocr_jobs._command.1": {
       "hash": "3e7e4b5ad42fc3af845782ddb03b2abda32de5d083e323c9facdcc318c319e46",
@@ -6176,8 +6236,8 @@
       "text": "Close other programs using the PDF or its annotations."
     },
     "ocr_publish.publish.3": {
-      "hash": "d579c7df51e623df539b7cb471ac8ff65994a755ddd0777303cc927113fbb669",
-      "text": "Could not access a file during replacement:"
+      "hash": "a3529553b8367331af1a132791d319567352641d482980914e86d12928ba0882",
+      "text": "Could not access a file during the version switch: {0}"
     },
     "ocr_publish._publish.1": {
       "hash": "98bef46e144221654bd70cd43ecd9b3e1978886b63b781cfa437d684c403b32f",
@@ -6264,8 +6324,8 @@
       "text": "Invalid SVG dimensions."
     },
     "pdf_backend._add_vector.2": {
-      "hash": "3de105718962d52b09c816d695712d54839b951094dfb9f31bdf5d83650443ff",
-      "text": "Could not import SVG:"
+      "hash": "7ee2fca7e22f1c793cbfbb0912e3ac864eb3e7dea1272dc118e74cafceb8dafb",
+      "text": "Could not import SVG: {0}"
     },
     "pdf_backend.original_file_path.1": {
       "hash": "2b6866ebb7fadff99fd71f2de3d2f4fc78ba05736598b58acb2cb96d9051fb78",
@@ -6322,10 +6382,6 @@
     "server._route.3": {
       "hash": "c250e039728cc0ef5c6e02f26aa34f69da6f734365468f0160c1326484e7929c",
       "text": "Choose an offline OCR component ZIP."
-    },
-    "server._route.4": {
-      "hash": "199335612466ebbdb2983a02dc64df114bfad0a9cd391137cdd120bc0581fdea",
-      "text": "Could not install OCR components:"
     },
     "server._route.5": {
       "hash": "b18c837391f3b881eef0231de1999ba1648f9ebf8890748dc32744430d3b53af",
@@ -6680,8 +6736,8 @@
       "text": "The translation database does not match the current PDF."
     },
     "translation_store.database.3": {
-      "hash": "e922b8ca5eebdbd72b44347765666f5c8e9cf7bf83e20093fde53e6a6fadf734",
-      "text": "Could not access the translation database beside the PDF:"
+      "hash": "09b814ec6709c5aabee21f9c1c6a0a4fd5af459e97f4bf248cae75ff13943141",
+      "text": "Could not access the translation database next to the PDF: {0}"
     },
     "translation_store.job_row.1": {
       "hash": "3e3fac49a4e44a9c4491145197e57852e81e07ca0456b5f709b4c4da07684b1b",
@@ -6736,8 +6792,8 @@
       "text": "Submit exactly the full set of passage IDs in this batch together."
     },
     "translation_store.submit_batch.9": {
-      "hash": "6dc20b7a9b22c6f3904f02da9389d5211cb9e20ce08c21e32d43e59d123b50ff",
-      "text": "The translation is missing protected text or identifiers:"
+      "hash": "1067b1997e9da00068c8c0927970d79639c4b60ba50532d3397c47cac3cf99ec",
+      "text": "The translation is missing protected text or identifiers: {0}"
     },
     "translation_store._submit_reviewed.1": {
       "hash": "ced437f1dba94b46ef75a414f3436bad86aec21b2938183d885c3d8584a5328b",
@@ -6752,8 +6808,8 @@
       "text": "Use next to read this batch, then submit all outstanding passage IDs."
     },
     "translation_store._submit_reviewed.4": {
-      "hash": "22b0b2a201043e7879f5a95761b83c3eaa47e248226cc6b0bc69319a34155d73",
-      "text": "A previously accepted passage differs from the retry:"
+      "hash": "0ebfecbbd4cc05981c5651daa0b5fc338d97f5b639071689ea6f1b22bb055f77",
+      "text": "The accepted paragraph differs from the retried content: {0}"
     },
     "translation_store.page_results.1": {
       "hash": "eb2da1de3e0332a8a7d894d2c0e88e0e668b127f98ef3172d4b4cf4f72025d5e",
@@ -7343,10 +7399,6 @@
       "hash": "1309a3dd5486e4ff9ee2103ef38014119780af34536652fde4ad9487578dfc01",
       "text": "Browse releases by category"
     },
-    "agent_setup.prompt.1": {
-      "hash": "3c694d5a956aeea625b39800f99aa49df4aadfe09cf283213ba6ba87a0a473f1",
-      "text": "Set up PDF Noter for this Agent for the current user. Register it as pdf_noter. For the stdio command, use the absolute path {0} with no arguments. Merge the settings and preserve all other MCP connections, Skills, and rules. Use this client’s supported user-level MCP configuration, then reload the connection. Call get_setup_guide on the newly registered pdf_noter and follow its installation instructions to install the Skill in this client. Add only the returned line to the global rules. If you run setup again, update that same entry. I will specify the annotation style. Once configured, call complete_setup through a new connection from this client with the arguments {\"challenge\":\"{1}\"}. Confirm completion using the tool receipt."
-    },
     "agent_setup.guide.1": {
       "hash": "ccaac5afefd4187b23888d660905b218c71deeb39f657b693a1b854fcb7c8a79",
       "text": "Use the pdf-noter Skill and the pdf_noter MCP server when working with PDF Noter."
@@ -7387,17 +7439,13 @@
       "hash": "6b6ae2119d8bc95036cfafd8452e5e46abcfccb206e9e3aa2a035fe0a3ea9a61",
       "text": "Invalid external web link."
     },
-    "external_links.open_browser_url.2": {
-      "hash": "f2009a5e453e64a2cebe5fc04fcdb6fc2203795cb096675119ffca8fa27bceab",
-      "text": "Open external links in PDF Noter for Windows."
-    },
     "launcher.browser_cache_directory.1": {
       "hash": "5fd2237255d80cf1cd13a8c7661f2418887fde11de2dac7855878665887112ed",
       "text": "(ACLs unsupported)"
     },
     "launcher.browser_cache_directory.2": {
-      "hash": "f69cdb54daa702e26962acd0421b534909b086c6accfabec980b93a19aaa74aa",
-      "text": "Chromium’s sandbox needs a writable cache folder that supports Windows access controls. Set TEMP for the current user to a writable NTFS folder, then try again. Locations checked"
+      "hash": "9a739153d2276cc14d7ccb4ae9c166bb46ed8a3298f0b10c89e6f313dfb008f5",
+      "text": "Chromium’s sandbox needs a writable cache folder that supports Windows access controls. Set TEMP for the current user to a writable NTFS folder, then try again. Locations checked: {0}"
     },
     "native_windows._register_pdf_reader.1": {
       "hash": "52ab6bf686443aebba2d69e6c381629911f92bbc86a27716da8474a43435ad88",
@@ -7555,10 +7603,6 @@
       "hash": "37f611c6f04ece4d346f20d1dd462ee1d30805e4a4d258435ab40eb0902e48ee",
       "text": "First confirm that you want to open Windows default app settings."
     },
-    "server._route.23": {
-      "hash": "f07fce65f1513f03f55b1d5232c47dc9408d011c5129e50c67308026fc76e757",
-      "text": "Could not open Windows default app settings."
-    },
     "server._route.15": {
       "hash": "1c559c956043408a0b9b181e9e8878b6065ba526bd8a6a0eb972ea6619cdad2b",
       "text": "Open external links from the main PDF Noter desktop window."
@@ -7571,9 +7615,1977 @@
       "hash": "f21c4b89119538ec34d56996962e000f74cac3bbc0f621e38f8861a27cae33ee",
       "text": "External links are disabled."
     },
-    "server._route.18": {
-      "hash": "09d882117e88232f4a684efb38d5d03970ec8648ddbe589ee840bb11efc9c10d",
-      "text": "Could not open the external link."
+    "cursor.options": {
+      "hash": "88609a8ec7dcd3a003fa171a8dad475da8cc2397873489fc600dce187231521b",
+      "text": "Pointer options"
+    },
+    "cursor.hideMarkPopup": {
+      "hash": "7907d00edce720ef5754c902822c9c9a39470813514d816f5605a41db91a4e72",
+      "text": "Hide the annotation toolbar when selecting an existing mark"
+    },
+    "cursor.unboundControl": {
+      "hash": "422a230309c67303a31b79d77e4c67721b38d4054569332bbf1fc771611e5a24",
+      "text": "This control is not linked to a text highlight."
+    },
+    "search.replace.toggle": {
+      "hash": "f1db89d3cbb8557a6597912eaa963935c5a9919823de808df59149b5b12d86f8",
+      "text": "Replace…"
+    },
+    "search.replace.placeholder": {
+      "hash": "9ee7de64d14e245fb86cdec4242016034bb9595d642622f8a57fa36bde494be2",
+      "text": "Replace with…"
+    },
+    "search.replace.value": {
+      "hash": "7d37f059645bf210d081ffac012bd8d7c9a42b27ad323d7ec3c6e10183887e35",
+      "text": "Replace with"
+    },
+    "search.replace.next": {
+      "hash": "d5a64934ff1bba862a2fec3b27f884e7beda424f77493b6d9eb257637e83dab8",
+      "text": "Find next"
+    },
+    "search.replace.one": {
+      "hash": "131b13aa265996df5823e98d08c6e48659c1ff809eb97baefa528ce8e3b48021",
+      "text": "Replace"
+    },
+    "search.replace.all": {
+      "hash": "2357445f30da54fb82a693283834ff9ffe2a80255c52774a4f66cc827968f234",
+      "text": "Replace all"
+    },
+    "search.replace.requireObjects": {
+      "hash": "fd092107dfb933300f817d97dbe90882091a021733d1efc97cf305d70b58f7a1",
+      "text": "To replace text, uncheck PDF text and select notes or links."
+    },
+    "search.replace.locate": {
+      "hash": "53faf312a8c204e7f0cf2a2cbd200995360ad89de2cde25532071f5749f5dfe3",
+      "text": "Find the text to replace again."
+    },
+    "search.replace.stale": {
+      "hash": "da5b3f5c09d43ceb81f610302f040e29dc7046edf17a0e6cea2da5910091774c",
+      "text": "The text changed. Check the updated results."
+    },
+    "search.replace.count": {
+      "hash": "eb2b67a8d3e84bd05240ad35355e06762d2ca2b0984f4e1e3342fca102952761",
+      "text": "Replaced {0} matches"
+    },
+    "search.replace.skipped": {
+      "hash": "2b3ff70d2cd8f6bcc965d05b8531380758fee831045696e9bd015096c819ca6a",
+      "text": "Skipped {0} matches spanning text structures or unavailable for safe replacement"
+    },
+    "help.shortcuts.replace": {
+      "hash": "12c0544331ff3e9f2b5b65ded768c8ff8ff25192a8e1aff4aeb2bb629a4b6095",
+      "text": "Uncheck PDF text, then select notes or links to replace text in note bodies and link descriptions. Replace matches individually or replace all and undo the batch in one step."
+    },
+    "help.shortcuts.multiCaret": {
+      "hash": "a9d03e34c1252619ad2640c290c63210224ab51bfc9b3ab8ed5ae254c9d84ffd",
+      "text": "Double-click note text to edit at that position. Alt-click to add or remove carets. Esc returns to one caret, then closes the editor. Paste one line per caret to distribute lines in document order."
+    },
+    "help.shortcuts.selectCells": {
+      "hash": "4432caaf582ed5736fe4adceb5e1216c15083dddf689868f0becf64ea150d40e",
+      "text": "In a table, select the contents of each cell containing a caret."
+    },
+    "help.shortcuts.emptyIndent": {
+      "hash": "93a57c505c2a39b42a59de7007ea3dcdc87c3f464e386c6d678453e0ec7fa3f8",
+      "text": "On an empty line, remove the list marker, then one indentation level at a time, then join the preceding line."
+    },
+    "help.shortcuts.fieldCorner": {
+      "hash": "bcf87225127fbfa32d1d56b6ef4541dc6a5578a7e967c64492d1ab8057cf7979",
+      "text": "Editor corner"
+    },
+    "help.shortcuts.enlargeField": {
+      "hash": "8399cddf5e9f2cf36774ba5fca6b4d592d4e52d43896b1c4939a911a236de886",
+      "text": "Double-click the lower-right corner of the text field to expand it temporarily. Width and height grow independently toward 800 × 480 screen pixels as space allows. Larger dimensions are preserved. Reopening restores the reading size."
+    },
+    "ai-batches.dispatch.29": {
+      "hash": "0692320852b91327395704c9625adb369fb58faccd114a34033dc99190f2cb62",
+      "text": "No active batch was found for this tab."
+    },
+    "ai-batches.dispatch.30": {
+      "hash": "5450819f91fbe55ab1ba5682faf138feba635bbfa34ed50529c11fd8eaf9a47b",
+      "text": "Specify a page number to view the layout of the notes column."
+    },
+    "annotation-editor.createAnnotationEditor.70": {
+      "hash": "53b82eb13ce497489f409577d1e325b5d90c66de6a19e2e96dd192047bc1bca5",
+      "text": "Note card zoom"
+    },
+    "annotation-editor.createAnnotationEditor.71": {
+      "hash": "b762aec769a35fff251ab2891c32a7bc01fa6204cf09c38be2b15dafb55e7702",
+      "text": "Zoom"
+    },
+    "annotation-editor.createAnnotationEditor.72": {
+      "hash": "253c8936aa89ac92369aadeafd2865432eb740884d517cb9536f56b19e1d4909",
+      "text": "Note card zoom level {0} · {1}%"
+    },
+    "annotation-editor.createAnnotationEditor.73": {
+      "hash": "1d5dcbdd9f2ce56880c416045ee6b3724a29c9d1350d576723b129c47feac8a6",
+      "text": "Insert tab character"
+    },
+    "annotation-editor.createAnnotationEditor.74": {
+      "hash": "3fd0195859cd44f3e4c72253ea491813cff00783066ad6b3a154c077fd3a0236",
+      "text": "Locate image"
+    },
+    "app.installAiChanges.1": {
+      "hash": "1643fbc5261d280e1b1a082e389aa8c682af7feb0bf5a9f9e3ec0575aca98ba9",
+      "text": "Resolve the note sync conflicts first."
+    },
+    "app.addTabCommands.6": {
+      "hash": "db8916f891f37a46a6314b638ced3ccd602165ae7649e22e3f43084225a744e4",
+      "text": "Note sync settings"
+    },
+    "app.saveNow.4": {
+      "hash": "416effe67ad54e6789d31a1acbb333bd42a73d8aa687f13e813f5295b8c967ae",
+      "text": "This note has a sync conflict. Choose “Finish merge” to save it."
+    },
+    "app.syncReadingModeControls.2": {
+      "hash": "dce8e4ac1d65ab2c0d174e09c5df396f65e3a0886e01fc546be529f9d3bca040",
+      "text": "Clean reading, pages per row: {0}"
+    },
+    "app.closeTab.1": {
+      "hash": "13df1c1bf35c3a053d172b2a8acd92b0bc92580ce28094f34da132631d0308a9",
+      "text": "Sync changes are being applied. Wait a moment before closing this tab."
+    },
+    "app.align.1": {
+      "hash": "945f09db9885712ced3f42152062fc82b300ef3fef451946b1a564979ac002e4",
+      "text": "There isn’t enough room in the notes column for this arrangement."
+    },
+    "app.ui.2": {
+      "hash": "7f1d0cd98b6e1b59939c22827cb54744c3c0ec92349f4e9c85fdfc6851e29799",
+      "text": "Sync changes are being applied. Wait a moment before exiting."
+    },
+    "app.ui.3": {
+      "hash": "46bbef59f30106f3b381d228267c4d82ffcb1189396e31d472daa1ccf8dc1d40",
+      "text": "A window switch or file operation is in progress. Try exiting again shortly."
+    },
+    "context-menu.addContentCommands.18": {
+      "hash": "3bf80228de8cb64171a5a76ec78fed695ce0dd2402d034b7b08b752f2297f91c",
+      "text": "View original image"
+    },
+    "editor-images.embeddedFile.1": {
+      "hash": "c9660c8767621933d66aeefa63e527f13ca43d33c061a0b5ac88fc18c8c62f59",
+      "text": "The clipboard image is too large."
+    },
+    "editor-images.insert.1": {
+      "hash": "8e0bdcff0b6a166e2bd11fbc890a370adda39c2a832be0d84d82367014f17a40",
+      "text": "The insertion point has changed. Insert the image again."
+    },
+    "editor-images.insert.2": {
+      "hash": "49d50ad052605928f568a526283714898989a126c36511998c7a6cc9e3dd08ee",
+      "text": "Choose an insertion point in the annotation first."
+    },
+    "image-clipboard.cleanCaption.6": {
+      "hash": "6b523bddce7c92a7044cee40bf92a35c436a867e2c2b0be3ba29db00c05aecfe",
+      "text": "The note card on the clipboard has an invalid zoom level."
+    },
+    "note-sync-views.drawCommits.1": {
+      "hash": "bd3e9a242ecfa81c2c9643cf25887928f41ee898811d1d6dcade5cf14b58254c",
+      "text": "No local commits yet."
+    },
+    "note-sync-views.describe.1": {
+      "hash": "077a6d37719a0e21e68abe1bf3ec7b83cd05069cec86570c16de88640ffc519f",
+      "text": "Deleted"
+    },
+    "note-sync-views.manualFields.1": {
+      "hash": "014a11b33b8e27484b0b4b89761eff091b939d5802ce27e1abd1529509dc09b7",
+      "text": "Choose a starting version"
+    },
+    "note-sync-views.manualFields.2": {
+      "hash": "4fb8d27ef4c8a70c7e217c091d7a3f547fe77f8019b55fff582ec7dc0ae8bd6d",
+      "text": "Start with local"
+    },
+    "note-sync-views.manualFields.3": {
+      "hash": "df0edf53193249c492987be7fc3afb88b11cecc3438b3381f3311eeb535317ef",
+      "text": "Start with remote"
+    },
+    "note-sync-views.refresh.1": {
+      "hash": "5484805add5582525620268f16a2350dae4360cacc75a3ba98dd370dbeeb46fd",
+      "text": "Horizontal position"
+    },
+    "note-sync-views.refresh.2": {
+      "hash": "985aade0a01364fde717c98e4da1c08fbd139782ab6c3da1bca517ea17b94200",
+      "text": "Vertical position"
+    },
+    "note-sync-views.refresh.3": {
+      "hash": "2ddef0ebded3937a784a38d762728d5664c18d7d690326f2c3b0b80cbc300d3b",
+      "text": "Annotation text"
+    },
+    "note-sync-views.manualFields.4": {
+      "hash": "3108e77b47d4d8b2ccc49b94b255a7c1dc552b3e71afaf237e5c291af0276309",
+      "text": "Use edited version"
+    },
+    "note-sync-views.go.1": {
+      "hash": "8a94c4a1cdbd821ebbd32eff1549e6ae9ebcbc540dcd39c933d1ea2177d1ce5f",
+      "text": "Local"
+    },
+    "note-sync-views.go.2": {
+      "hash": "edca84b97c5d90b84b313c9ad357e4adc1c07b6b4a953d49c24982534a5ad3b0",
+      "text": "Remote"
+    },
+    "note-sync-views.go.3": {
+      "hash": "1b5d13007a179d7ad73ecfcc94d44f271afae390f512d453b127d2077f0fc456",
+      "text": "Use local"
+    },
+    "note-sync-views.go.4": {
+      "hash": "2c840370279057074958f6896e722f16f47a9709fb1654d5d9a47032a5711616",
+      "text": "Use remote"
+    },
+    "note-sync-views.go.5": {
+      "hash": "b2a4e4dce0b746fcf708fe88495226f318ecba4e10ba22a01688fb6a660dea0e",
+      "text": "Keep both"
+    },
+    "note-sync-views.go.6": {
+      "hash": "9d89b87efd04e1739582f320055428d92aac6bc25c5346abd6abec2170bc1968",
+      "text": "Merge manually"
+    },
+    "note-sync-views.changeText.1": {
+      "hash": "82bcebf456a0f522d9ace58a89812f5bdd71d7b67e0f50ee6e1767799094c108",
+      "text": "Annotations added"
+    },
+    "note-sync-views.changeText.2": {
+      "hash": "5e807b376ee84424eb4287c9836803b1b5a1f47c8c6fb45d8a48e6ea567ad482",
+      "text": "Annotations modified"
+    },
+    "note-sync-views.changeText.3": {
+      "hash": "1e242ad3c4a5cc394e2c42aa573841a1c1fd1aac555cdb21c7a06dbca0f38bbc",
+      "text": "Translation changes"
+    },
+    "note-sync-views.changeText.4": {
+      "hash": "06764fac60112eb744a3e3d510e38d191eba228fb673dd83fa671f01f7bf8cb1",
+      "text": "Source PDF changes"
+    },
+    "note-sync-views.changeText.5": {
+      "hash": "3808162610c9c7732d08ccddbc1067cffbaf28bd7386a38ba1337ca9f8c3216d",
+      "text": "AI history changes"
+    },
+    "note-sync-views.changeText.6": {
+      "hash": "e9ea7fa4bccff298b7e8afb130ebf382e028f483cf3d8e95ee975d89393c3f3b",
+      "text": "AI batches"
+    },
+    "note-sync-views.changeText.7": {
+      "hash": "c7225dbf105eeed5ba8d667dd1d85f7bbbc4c6befe31fb95ec976779c0c9b22e",
+      "text": "Attachments"
+    },
+    "note-sync-views.changeText.8": {
+      "hash": "0c0c4dcb33a36a3a7eed377e97f095e89271ed66c35c9ebaf28299fca018d590",
+      "text": "Page numbers"
+    },
+    "note-sync.ui.1": {
+      "hash": "1df98353fd7d031f73ebe2383271a2e8b6d704be2ce849e802b74757d3564ba4",
+      "text": "Experimental sync is off"
+    },
+    "note-sync.ui.2": {
+      "hash": "ab8e47e84200bb3537d0b4bfd867ca41d8c2c8d5a006a4172fdd3710089c7697",
+      "text": "No remote connected"
+    },
+    "note-sync.ui.3": {
+      "hash": "b073db9c0bd6f2edb13632e70fd7709039504a4eafca09b18aaa576c97b89a37",
+      "text": "Ready"
+    },
+    "note-sync.ui.4": {
+      "hash": "0e78362fde9af574b74579f1b05f72b8b077f2ab634a6f99a0ff169c96447f6a",
+      "text": "Remote changes received and waiting to be applied"
+    },
+    "note-sync.ui.5": {
+      "hash": "4347a40804412c7bff877de843b3787edf26e48e95f0cee0dc6ffd3b3052c571",
+      "text": "Conflicts need resolution"
+    },
+    "note-sync.ui.6": {
+      "hash": "336e8460fd284629b0712892b701d89a4293d9bad24c38ba51c55c74028413ef",
+      "text": "Sync failed"
+    },
+    "note-sync.ui.7": {
+      "hash": "1349183e28225a06750e310733f33382893662ac6916eb87bafc98837c65fab0",
+      "text": "Background task queued"
+    },
+    "note-sync.showSettings.1": {
+      "hash": "c2d73615e3cbbbac3f80e15579b51cf7a96fd74d9ba4d05996cf7ced667f6902",
+      "text": "Token saved. Leave blank to keep it."
+    },
+    "note-sync.showSettings.2": {
+      "hash": "861c5f8968c8c052287598d6085019094150467529fcb0c910219f02b6ab1570",
+      "text": "Paste the token generated by the server"
+    },
+    "note-sync.draw.1": {
+      "hash": "50f8ac633e0ceaec7f471ebb8fbe60ae137e11d07766d22aa7d9dfcb9baa4394",
+      "text": "Dismiss notification"
+    },
+    "note-sync.draw.2": {
+      "hash": "6e7dc6967048ac3f175d10ddc0ebb2c9d80fb1deeaade2ca4572d00bee70b171",
+      "text": "Sync update from {0}"
+    },
+    "note-sync.draw.3": {
+      "hash": "159cd00026c62ad70d0c7242184c827c565cf6d89f102adf9a7e6487deebba29",
+      "text": "Note sync"
+    },
+    "note-sync.saveSettings.1": {
+      "hash": "1bd91a7d0c53c93693523300ece2f5ee35f4643df383495723e944d6f056a720",
+      "text": "Saved"
+    },
+    "note-sync.editBinding.1": {
+      "hash": "804b3b7568eea20465f040547beba07e32bd11a920903b88caf749f41555f4db",
+      "text": "Leave blank to use the global remote"
+    },
+    "note-sync.createNoteSync.1": {
+      "hash": "cc696851b408cd799d4c428e7148cb59a483edfd1450d3ab1f90b929bdc7f6d6",
+      "text": "Finish your current edit before pushing."
+    },
+    "note-sync.createNoteSync.2": {
+      "hash": "28e7266b39a279b6f2d03f6d1f98785d2ea731ebea01f69e2786d34dfb3ebe2d",
+      "text": "Reading the remote directory…"
+    },
+    "note-sync.createNoteSync.3": {
+      "hash": "574f38abc83cece2f5771f05f548b9f1abfd62417842759ba4b167bc3bb6fc85",
+      "text": "No notes on the remote yet."
+    },
+    "note-sync.download.1": {
+      "hash": "b778e307964fb978f7deb01a76dcfb63f3c97b8ee695d9804e278dfc1dd4f016",
+      "text": "Note"
+    },
+    "note-sync.download.2": {
+      "hash": "d9e9330bab4f7a5a6c2f08ae064e6a1b2b370c0f4cacc57bca10eed392e05642",
+      "text": "Downloading {0}"
+    },
+    "note-sync.download.3": {
+      "hash": "81d8d7130d0277300f62cae986b9ba3e8423ee0855a1720c6d6eeb92d7323fb0",
+      "text": "The download is still in the background queue."
+    },
+    "ocr-panel.createOcrPanel.5": {
+      "hash": "978e275133d14c1c4f0dc2f157804b8b8cf9e65973d2e859778b896c1a963080",
+      "text": "Inspection"
+    },
+    "ocr-panel.createOcrPanel.6": {
+      "hash": "d11889af0ebe220bc40b5e07d05ea5adab9828108bea0072a54a5ef01a2af13c",
+      "text": "Recognition"
+    },
+    "ocr-panel.createOcrPanel.7": {
+      "hash": "41b0af8c5c9fbd4067ca2883c8e9b70ed7919910fa20f7ec015f68c1d22c3196",
+      "text": "Verification"
+    },
+    "ocr-panel.describe.1": {
+      "hash": "8296078cbf7fde2c4fb136cf82f3958ef9e380acef1add717376abd37995631d",
+      "text": "OCR added no text"
+    },
+    "ocr-panel.describe.2": {
+      "hash": "01535a63a304ebbf2dfd69f6a8c4dddd4a998d934b16fa8a27b89647f95b4273",
+      "text": "· Pages kept unchanged after a processing failure: {0}"
+    },
+    "ocr-panel.sync.2": {
+      "hash": "dd59c7b600af55df56b78c98e9cfeb8b9d880442d79cb51218d28786bf38dba7",
+      "text": "Could not inspect these pages: {0}."
+    },
+    "ocr-panel.sync.3": {
+      "hash": "0081c3d9980f6405b2118b518d054e0e80c4110d47fafaabe465b1c01ee6c984",
+      "text": "Page {0} · {1} failed. Original page retained · {2}"
+    },
+    "ocr-panel.sync.5": {
+      "hash": "e99a6717b6917534c1c18542e6402fcdc19a69d5c2922b017dba4a9cc9968d98",
+      "text": "Processing"
+    },
+    "ocr-panel.refresh.1": {
+      "hash": "93f824e53c56661765abf0eee3d0fb343da09f67f60edcb76e64499acc7ac15c",
+      "text": "“{0}” · {1}. The searchable version is now active. {2}"
+    },
+    "ocr-panel.refresh.3": {
+      "hash": "c6064fc07ae2eea5f6db9426314a8ee939461484907fab9cdb574f9d851e30cf",
+      "text": "Open the OCR window for the page-by-page report."
+    },
+    "original-image-viewer.open.1": {
+      "hash": "982c592255a69101f3182f2d692f42a292f7541d9a2d4e4f7503e01224b6b483",
+      "text": "Could not open the original image."
+    },
+    "pdf-open.ui.1": {
+      "hash": "e1cfcbb06d7cdf756454b67129f6fb4902858768d4dfbad807823adefa1d4e1e",
+      "text": "Waiting to load"
+    },
+    "pdf-open.ui.2": {
+      "hash": "bf22b6a052308578b97170695471c084411eac82c22667afb3d793b7a433428c",
+      "text": "Starting the loading process"
+    },
+    "pdf-open.ui.3": {
+      "hash": "21f6ee5e82dcb2783939fb3b9cbe68c75891ca9b2dc09fac0edafe58003335b1",
+      "text": "Reading PDF"
+    },
+    "pdf-open.ui.4": {
+      "hash": "b72e9fb4da0ba509cb42350f61d730f45f084fb84b436cc94deff9ec6b202335",
+      "text": "Verifying file"
+    },
+    "pdf-open.ui.5": {
+      "hash": "6421291e629f69762b4b4f90737ca86966f616ed1aec2f629b8753e467993a00",
+      "text": "Parsing PDF"
+    },
+    "pdf-open.ui.6": {
+      "hash": "0e625b1be6b3b6e7224f8fa1d7d98e447e15cef344c5fa7edd5376136a05d66e",
+      "text": "Reading pages"
+    },
+    "pdf-open.ui.7": {
+      "hash": "28a3519d9e7390cc14c372a2794802e335ab2ae09f38b4c19121e09ca12db1a7",
+      "text": "Reading annotations"
+    },
+    "pdf-open.ui.8": {
+      "hash": "04520ce7563c5a770945c9a9eec33579f8bf10a1880eb32d4b71a4f9da7bc227",
+      "text": "Reading outline"
+    },
+    "pdf-open.ui.9": {
+      "hash": "48bb796777f58c6bf881357e1228ba25b41299aaf752cb854d38d6edb5332c91",
+      "text": "Checking for drafts"
+    },
+    "pdf-open.ui.10": {
+      "hash": "b2761c73715ba71025167433c34e53ccd7c89ac27d57693bde2e1a86d3c4d888",
+      "text": "Receiving document"
+    },
+    "pdf-open.ui.11": {
+      "hash": "a92271e30c983961907ca01cac69043a28b0d03b3b535232e975b2af795c619d",
+      "text": "Preparing tab"
+    },
+    "search-replace.rewrite.1": {
+      "hash": "6de69613c8c5c38c9de1505327a9e69f59f37875a757b751a20c63dda349f819",
+      "text": "Annotation Markdown source must be 200000 characters or fewer."
+    },
+    "search-replace.rewrite.2": {
+      "hash": "5c0ee542edba28a525dd848157beefea83ea8b5440dfaa8be24e48d02dd30cac",
+      "text": "Link descriptions must be 2000 characters or fewer."
+    },
+    "translation-panel.sync.6": {
+      "hash": "47e4877088cd1106945e6835d817412e74d6dbb5fcfc291e63644dc6650c573c",
+      "text": "Compressing…"
+    },
+    "translation-panel.sync.7": {
+      "hash": "6e85db7d53fa6388874dd596bba35ea9d58b7c0504b53b729d6c9703b593b663",
+      "text": "Compress this translation"
+    },
+    "translation-panel.transfer.1": {
+      "hash": "5d284e686dbde3a81e75bebface6d53ff616c14e7a75656660b594e3d1ea401f",
+      "text": "Translation size: {0} → {1} MiB"
+    },
+    "translation-panel.transfer.2": {
+      "hash": "93360e1d9b6fce8623066ab09e6c9401a9e8c5997de2276439a3e93aea14cf34",
+      "text": ". Database space has yet to be reclaimed. Try compressing again later."
+    },
+    "release.1.1.22.title": {
+      "hash": "1217ba7fc705d6c04096a42302568f219f343dde623a1f356900d510a03fca5f",
+      "text": "Text selection, copying, and highlights follow PDF character boundaries"
+    },
+    "release.1.1.22.change.0": {
+      "hash": "2190f81529af0dde78689f8b784e8efb6677773779fd9afdc40e9f4aa8b520f2",
+      "text": "Drag selection now uses character widths from the PDF to determine both endpoints. Dragging past a period at the end of a line no longer makes the selection jump back or adds a space when copying. Selections across words preserve their original spacing."
+    },
+    "release.1.1.22.change.1": {
+      "hash": "e703f8141975c86ed9ac9270cdfdbf2ea4eddd6de8c189812d8c8f3d96dd951b",
+      "text": "Double-click a word and keep dragging to extend the selection one word at a time. You can also click at the start and Shift-click at the end to select the text between them."
+    },
+    "release.1.1.22.change.2": {
+      "hash": "8dfba4314a6381eefb0fa20111de197db8f1f59ef6f9a45c6f151d8cfe2f1f90",
+      "text": "Text selections, annotation excerpts, and both highlight handles now use the same character boundaries. This improves selection when dragging backward, selecting tightly spaced lines, and working with rotated pages or translated text."
+    },
+    "release.1.1.22.change.3": {
+      "hash": "4deff552f4b14c72a1dfad4f03f2f437a1debf109183418834d77385c200da88",
+      "text": "Selecting text within a PDF paragraph now skips separate margin notes that interrupt it. Copying across pages preserves the page breaks."
+    },
+    "release.1.1.21.title": {
+      "hash": "b25c5319c36f69db37e52c233d1f5df7127e65848f9a8f25c467e9a82913b531",
+      "text": "Smoother pen strokes at low zoom and less layout work after erasing"
+    },
+    "release.1.1.21.change.0": {
+      "hash": "e9d9e2fcfa33988a51751e173b72e50189e5ba01e1d46fc3caf99d6e2b8a8b27",
+      "text": "The pen shortcut is now B. At low zoom, freehand drawing smooths the pixel steps along the mouse path before fitting a Bézier curve. Start points, endpoints, and sharp reversals are preserved. Saved strokes and Shift polylines keep their original shape."
+    },
+    "release.1.1.21.change.1": {
+      "hash": "219c013e7d13b4aeeeb6fe6edf2329bc23e1a09efb251e0b079a2d1199ea9d9b",
+      "text": "Releasing the eraser now updates only the affected strokes and their note cards. This reduces duplicate work on undo history and drafts while retaining whole-stroke undo and partial erasing."
+    },
+    "release.1.1.20.title": {
+      "hash": "30d47431a6e65651ad287b7730725829f68404663e26f7ac551eefbe1dfc1ecb",
+      "text": "Faster tab switching loads the PDF first, then annotations in view"
+    },
+    "release.1.1.20.change.0": {
+      "hash": "f52305442f010ac1ef66dfe353f93a7f8a96fb2956aaee13e63753f5dff2d869",
+      "text": "When you return to a heavily annotated PDF, the last page you read appears first, followed by visible highlights, note cards, images, and links. Recently viewed cards are reused if their content is unchanged. Controls farther away load in batches when the reader is idle."
+    },
+    "release.1.1.20.change.1": {
+      "hash": "99ec68fa212fbb4a3aa57ffcbf639e0fac3797171acb3c9f56ab93c5fdbfeeb9",
+      "text": "Switching tabs in quick succession cancels pending work for the previous pages. Jumps from the annotation list, search results, or object links display the target first. You can select, edit, and save while loading continues."
+    },
+    "release.1.1.19.title": {
+      "hash": "024f1e9551a313f76f5e0b5d072473e1f4bb66363b15acc1f2a103a118e04de1",
+      "text": "Five zoom levels for each note card"
+    },
+    "release.1.1.19.change.0": {
+      "hash": "5592569c4637503d486fdb0ecd13212c4070f1416bcd4667a0d9393e5a146112",
+      "text": "Double-click a note card and choose zoom level 1–5 in the editor: 60%, 80%, 100%, 120%, or 140%. Level 3 keeps the original size. Text, images, tables, page numbers, dates, excerpts, and the active text box scale together."
+    },
+    "release.1.1.19.change.1": {
+      "hash": "35bc66e9268bdb232a500ecc295fef0f83b7cc5cc1d3a139c9c0331844950258",
+      "text": "A card that would extend past the notes page wraps to fit the available width. Returning to the original zoom level restores its width. Each card keeps its zoom level after you save and reopen the PDF."
+    },
+    "release.1.1.19.change.2": {
+      "hash": "bf367b36219f6226fad81041758aa205b63395e7fef1efb6b36aca7521d3fd1e",
+      "text": "At high zoom, you can double-click the bottom-right corner to expand the text box temporarily, even if the editor toolbar is offscreen."
+    },
+    "release.1.1.18.title": {
+      "hash": "644963e8851cbcb885927f66fb03b9eedadaa63961926a96870c48a0d43cb89b",
+      "text": "AI annotations can find free space and adjust placement and size"
+    },
+    "release.1.1.18.change.0": {
+      "hash": "c4ee8f5d43d62639f610a7770280959427c5ea208a196f25e91c974fd3004464",
+      "text": "The AI can inspect note cards, links, and images on the destination page, including objects moved from or extending from other pages. Before submitting a batch, it can preview overlaps and adjust the objects’ positions and sizes."
+    },
+    "release.1.1.18.change.1": {
+      "hash": "f9c88d7813da9311d83353e1a613599a3e5ec40445147aec5c973d846a78c072",
+      "text": "New note cards no longer receive a random offset. They appear at the specified coordinates or, when no position is specified, at the source anchor. Existing notes stay where they are."
+    },
+    "release.1.1.17.title": {
+      "hash": "0703fc153d5dcc3587d94f54f3b3d58e1cf8a9603f3f288a6b6c273d4d7286fe",
+      "text": "Insert tabs in annotations and preserve formatting when pasting code"
+    },
+    "release.1.1.17.change.0": {
+      "hash": "81124250faca7717cd68aeb92bfb2030431d2e4f436acd1aec287081d4a5c7e6",
+      "text": "Click “Tab” at the bottom of the annotation editor to insert a tab character at the caret. Multiple carets and undo are supported. The Tab key still indents text or moves between table cells."
+    },
+    "release.1.1.17.change.1": {
+      "hash": "4bd9b6bcd4dc82c7313727201ea827de2b9f120821f16f085efd89faeb4a9cf3",
+      "text": "When pasting plain text, only Markdown tables with vertical bars and a separator row are converted to tables. Consecutive tabs and /* … */ comment markers in code are preserved. You can still paste tables directly from web pages."
+    },
+    "release.1.1.16.title": {
+      "hash": "7022714004df53e6860e6a72787b7570c74d1f523819d84e287d867e9594aabc",
+      "text": "Fix long pauses during GPU queries and speed up the return to Recent PDFs"
+    },
+    "release.1.1.16.change.0": {
+      "hash": "2ef32f61e61469f437fc7912caa835535cb759a9329b395b1b6f176690d0879f",
+      "text": "On Windows, the built-in browser no longer collects WebGPU support statistics. This prevents GPU queries from freezing the display for more than ten seconds. Hardware compositing stays enabled."
+    },
+    "release.1.1.16.change.1": {
+      "hash": "3e0c85cc6459098ab6ce9ab2422dfa1a2065f5a64fbacead51cd83c08a5f5cea",
+      "text": "Clicking “PDF Noter” or “Recent” reuses the existing rows and cover images. Switching views keeps unsaved indicators on background tabs and avoids repeated annotation checks."
+    },
+    "release.1.1.16.change.2": {
+      "hash": "95c9c3dbf9cf238ddc00d2890851fe7b9889de8672e30ee65fa2f70aca68597e",
+      "text": "Long documents create highlight, region, and ink layers only for pages near your reading position. Returning to a PDF lays out note cards at their saved widths."
+    },
+    "release.1.1.16.change.3": {
+      "hash": "7b487e8ad798d92cfec7a838320eeac335a4f675a58c686e4484001ef59ed4b3",
+      "text": "Fixed an issue where opening a PDF immediately after startup or reconnection created a tab but left the home page on screen."
+    },
+    "release.1.1.16.change.4": {
+      "hash": "0f181c17de6d25b6b914f06dc44aa198d079596942578ab2a1ce98047ff3283a",
+      "text": "Stall logs distinguish rendering, GPU queries, submission waits, and actual thread execution time. They also record available system memory."
+    },
+    "release.1.1.15.title": {
+      "hash": "ad33cafd97461a301df5ee0165c1f01c42a4ef75262cfd3cf8b1bdf97ac09c37",
+      "text": "Background PDF loading with progress and cancellation for each file"
+    },
+    "release.1.1.15.change.0": {
+      "hash": "aeaa5a23e8ecc991e5152418944651542f25cdbc96ab3f2c5c8833055729dd8d",
+      "text": "Open PDFs from File Explorer, Recent PDFs, restored tabs, or the file picker to see each file’s loading progress in the bottom-right corner. Cancel stops only that file."
+    },
+    "release.1.1.15.change.1": {
+      "hash": "ed456510ef2bfb08e78666368ac25444a6a142f01c81ede9c91564dabaf6c5b2",
+      "text": "Up to two PDFs can load at once. You can read and edit other tabs while you wait. A slow file that finishes loading won’t take focus from a tab you selected later."
+    },
+    "release.1.1.14.title": {
+      "hash": "87ca52783421044caba8864913cf2e448466860598965595d6b4e2ba3182ea09",
+      "text": "Dismiss the drop prompt as soon as a file leaves the reader"
+    },
+    "release.1.1.14.change.0": {
+      "hash": "2a11a1638eb9d1cf0ea2d5a0e5cd4f3d1d3608b66c84712d67dd7cbcc8c96838",
+      "text": "Dragging an image or PDF from File Explorer over the reader shows a prompt to add it. The prompt disappears as soon as you drag the file out, cancel the drag, or drop the file."
+    },
+    "release.1.1.13.title": {
+      "hash": "5999508a1f62405780660dedbf93487d92be917e2564039c01fe2e5c227063d1",
+      "text": "Paste images at the caret in annotation text"
+    },
+    "release.1.1.13.change.0": {
+      "hash": "f5896b618f0255717c5b528174594834cbec806d3db57f0d4c8e7d78b0c5bdf1",
+      "text": "In the editor, press Ctrl+V, right-click and choose Paste, or select a file with “Image” to insert an image between words. Inserted images are saved with the annotation and support undo and redo."
+    },
+    "release.1.1.12.title": {
+      "hash": "aa8c0d3f3aac327284cc7b7974b5f43b57c0077fd777568185a0459e44acd011",
+      "text": "Capture Windows reader stalls from the start"
+    },
+    "release.1.1.12.change.0": {
+      "hash": "b2683ce583b330cdc8762a200404d5ade6cf2a2961fe030d554efcbcf620a7fe",
+      "text": "A rolling trace starts with the reader. If foreground input stalls, the local log saves render, compositing, and GPU submission times from before and after the input, along with the graphics adapter the browser actually used."
+    },
+    "release.1.1.11.title": {
+      "hash": "d5156bd17832f44ca210034f0073f852c0544f90899bd7bc5c7194b1d9567b46",
+      "text": "Keep the last line visible when opening the annotation editor"
+    },
+    "release.1.1.11.change.0": {
+      "hash": "78e172ad6367b5e90c6373027df54ea27921f79ae031b6e47c356896e01024ed",
+      "text": "Double-clicking text or a list item opens the editor at a height based on the caret position. If expanded inline code or bold markers wrap onto an extra line, the editor grows to fit within the available window height."
+    },
+    "release.1.1.10.title": {
+      "hash": "4e2ef3f6455b9143011b6eed30c5bae10f61e813f68800fd8b65d9c3d1be8ec8",
+      "text": "Select overlapping regions, highlights, and ink annotations"
+    },
+    "release.1.1.10.change.0": {
+      "hash": "e4c8858fd5f5b58c49702d811d42af730a5369ab14fe95071fc4eec0dac08516",
+      "text": "Click where annotations overlap and choose any of them from the list, including text highlights covered by a region and pen strokes that cross text."
+    },
+    "release.1.1.9.title": {
+      "hash": "3b0d4101f7f64807fb5251e6d91b7a100c2e1b826f5c9b9a5d59095a1a18d40c",
+      "text": "Use a power-saving GPU for compositing on dual-GPU computers"
+    },
+    "release.1.1.9.change.0": {
+      "hash": "05322a3d7ec4713a9ed4dab315741679f7ae26b7ee5bae201a2199746b9ed4e7",
+      "text": "If the first interaction after an idle period stalls on a dual-GPU computer, Windows graphics compatibility settings can select the power-saving GPU for PDF Noter alone. This choice is retained when the browser cache moves."
+    },
+    "release.1.1.8.title": {
+      "hash": "7365664e4b58d971edee0d3d2942843098b4c6df00307ee5cb2e22fd3b170930",
+      "text": "Reduce pauses when returning to the reader window"
+    },
+    "release.1.1.8.change.0": {
+      "hash": "b5aac57d5199c3e4b193513ecbf0b99ae8823c59bca75cca0e8cdb20c31fbf5d",
+      "text": "The toolbar reuses control widths already calculated by the browser. Changing focus skips repeated measurements. The toolbar adjusts when the window width, interface zoom, or button dimensions change."
+    },
+    "release.1.1.7.title": {
+      "hash": "5fd3c56924f084dff914ee9be669cf3ca76282b7e977b8e48c545ebe6ebd2fcf",
+      "text": "Preserve leading and trailing spaces in searches"
+    },
+    "release.1.1.7.change.0": {
+      "hash": "be1654993daf76e896e79161ab1943384e6b044602ee6743575d2e609ff0e27c",
+      "text": "Searches in PDF text, note cards, and link descriptions match leading and trailing spaces exactly as entered. Highlighting and replacement include those spaces, and phrases can still span lines."
+    },
+    "release.1.1.6.title": {
+      "hash": "cd151d72f9d29dec5933d9b6567bd4622ddc89d5f7e9a77da7e6df10ef5e20ac",
+      "text": "Fix PDF switching and handle partial OCR failures"
+    },
+    "release.1.1.6.change.0": {
+      "hash": "7c15b26310723bf7c64031193641c486eedbce6255628b1585533ef1a12df9be",
+      "text": "After you scroll through a long document, switching tabs or opening another PDF clears link hover states for pages that have been unloaded."
+    },
+    "release.1.1.6.change.1": {
+      "hash": "19fac80433c6411b42bb03da207427379cc1715603f309e4a62f0d710fe2f128",
+      "text": "Fixed false OCR verification failures for adjacent repeated text. If a page fails, OCR keeps the original page and continues with the others. The page-by-page report lists each failed page, the stage, and the reason."
+    },
+    "release.1.1.5.title": {
+      "hash": "86fe930c583dbdb5ef9745533f739c0b74e2a32060fdfa28476035abf3b72400",
+      "text": "Keep the high-performance GPU preference with PDF Noter’s browser"
+    },
+    "release.1.1.5.change.0": {
+      "hash": "0202053cca4efdc4e5ce3989ef96094130e9874435608a0019d72929d50bf0c9",
+      "text": "At each startup on Windows, PDF Noter sets the high-performance GPU preference for the bundled browser’s actual path. The dedicated GPU remains preferred even after the cache directory changes."
+    },
+    "release.1.1.4.title": {
+      "hash": "e3e0bbd603990063b701134edc000e0b7937223621542209d03f6cc34293ef46",
+      "text": "Fix the display freezing about two minutes after startup"
+    },
+    "release.1.1.4.change.0": {
+      "hash": "c96aefe0506cf96e91dcbeb790ee648cd7f49b5dd7ac54017147ec93afd0dbaf",
+      "text": "On Windows, the graphics process now starts when the window needs it. This avoids a GPU statistics query that could tie up the main graphics thread about two minutes after the browser opened."
+    },
+    "release.1.1.3.title": {
+      "hash": "789df867ecd9af0188c352c1755d6e27a5f390a35c796acceb6dae447a300492",
+      "text": "Reduce full-page style recalculation during zoom"
+    },
+    "release.1.1.3.change.0": {
+      "hash": "9ad7a2db56a8290affc9b9c36877fd820856ee1f5cdbeef0d865c7b9f5834d01",
+      "text": "When zoom starts or ends, only page numbers, status labels, and overlays on blank pages are updated. Thousands of unrelated on-screen elements no longer need their styles recalculated."
+    },
+    "release.1.1.3.change.1": {
+      "hash": "ce8f375909b90a5370c5fa6b9455741e79eeddcbb8c3362d026003e6218e91d2",
+      "text": "When input in the active reader window on Windows keeps waiting for the display to update, a short trace records how frames progress through Chromium to help diagnose multi-second stalls."
+    },
+    "release.1.1.2.title": {
+      "hash": "03c6920b4fb564d268b5a6af04f806a0a57593cb848ce6084f03faafd9fd2566",
+      "text": "Shorter pauses on the first zoom in annotated documents"
+    },
+    "release.1.1.2.change.0": {
+      "hash": "c67bf9c6d48cfa4108ef5510d0568e8b3a0f35c377985c1d79426b92a86f35c1",
+      "text": "When zooming makes the horizontal scrollbar appear or disappear, the same zoom gesture continues. This avoids repeatedly finishing the zoom and laying out pages and annotations again."
+    },
+    "release.1.1.2.change.1": {
+      "hash": "f2d8357df9e5bfdc6c09abf4257320aed3e374946b30c378fc98dc61510915b7",
+      "text": "Windows display compatibility mode rasterizes tiles on worker threads and keeps GPU compositing enabled. This reduces slow frames the first time you zoom in an annotated document."
+    },
+    "release.1.1.1.title": {
+      "hash": "0ae198d3e0d3497512b0f63db123ff7dac271d8e42f47943c29f9666b3cb9019",
+      "text": "Zoom and note card sizing in long documents"
+    },
+    "release.1.1.1.change.0": {
+      "hash": "49137180fec23c5911c0f0a69f2df0918e445e698420ae0793260282c6b4e578",
+      "text": "Long documents load page display layers by visible row. Continuous zooming requires less style and layout work while preserving page positions, selections, and decoded images."
+    },
+    "release.1.1.1.change.1": {
+      "hash": "50c657a4f5182d28b78e7168db36afc2914e812e01014606bf94da1e04ba11a4",
+      "text": "Fixed occasional sizing failures when double-clicking a note card edge or corner on later pages of a long document at a fractional zoom level."
+    },
+    "release.1.1.0.title": {
+      "hash": "c1c5d78a9c7c4aeff98d74ef2edbb38f570efffe7747dc2504c83d77130ffc98",
+      "text": "Connectivity · Experimental personal note sync"
+    },
+    "release.1.1.0.change.0": {
+      "hash": "680925c94eb1b98b5d56e32b5d22df4a126412217c2855c6defcbdfe66d5de3a",
+      "text": "Connect your Raspberry Pi under Settings → Experimental features. Right-click a PDF tab to set its remote note path. Use the toolbar to view the Git commit tree and fetch, pull, or push manually."
+    },
+    "release.1.1.0.change.1": {
+      "hash": "0a7ca8334a5b36b1e8c068b8df0ce5249303a2fc59f1d1a2fd125a7298f93216",
+      "text": "You can pull automatically when opening a note and push in the background when closing it. Incoming changes show the source device and a summary. Annotations, images, AI versions, and completed translations sync with the note."
+    },
+    "release.1.1.0.change.2": {
+      "hash": "8831d8bbe2db225d8ac046109b25d1c0e0dfcf43fff7c41a84ff7c8ffee705bb",
+      "text": "If both sides change the same content, compare each conflict in the upper-right corner, jump to it, and choose which version to keep. Resolution progress is saved with the note, and other tabs remain editable."
+    },
+    "release.1.1.0.change.3": {
+      "hash": "82e0c9ddcbc25f4c0789ba092098439c696a09ac6ec68b0c344b8d2edab23edd",
+      "text": "Note cards again have five resize handles. The left edge and both left corners no longer resize the card. Use the drag strip on the left to move it."
+    },
+    "release.1.0.0.title": {
+      "hash": "22488db4583e537aaf07755b6ae54c6e3d81540d46af1fd4b9800f6afb92e647",
+      "text": "Connectivity · Linux x86-64 desktop edition"
+    },
+    "release.1.0.0.change.0": {
+      "hash": "b53554432eaa940a9ee496b08b77f97f8e2f90d57640959adf5c35e92cae3310",
+      "text": "The portable Linux package includes a browser and PDF engine for local reading, annotations, and Agent connections. OCR is currently unavailable on Linux."
+    },
+    "release.0.10.14.title": {
+      "hash": "af5d403ebcfdcb1e3915e6efbbfec93af9b9c59b74ced40a00649295b4be095b",
+      "text": "Keep region annotation handles a fixed size during zoom"
+    },
+    "release.0.10.14.change.0": {
+      "hash": "63d09821b318d1b86d8e18310a384802150cb5cdf89d3f5342be96620c0e88d3",
+      "text": "When a region is selected, all eight resize handles stay at 12 pixels during wheel zoom and animated jumps. Their drag targets stay aligned with the display."
+    },
+    "release.0.10.13.title": {
+      "hash": "4ccc441a032cd1a9b0e640e5ea2d5f95d30fc512f42623e843e86d4083e69ceb",
+      "text": "Fix page jumps when switching between Ctrl+wheel zoom and scrolling"
+    },
+    "release.0.10.13.change.0": {
+      "hash": "89aa5b460713d3e2953c94b9f4813f6ac6ec3d44e7d3a394d04889d48629c920",
+      "text": "When you zoom with Ctrl and the wheel in a long document, the scrollbar tracks the page under the pointer frame by frame. Releasing Ctrl to scroll or zooming while right-dragging continues from the current view."
+    },
+    "release.0.10.12.title": {
+      "hash": "e40f1863a3edb94b8ba6689fa3f4bab84ae6ed2c84f60ea5fe30614990818bfa",
+      "text": "Count search matches correctly across line breaks and split words"
+    },
+    "release.0.10.12.change.0": {
+      "hash": "6d2b3fc3b2127d29c20e856045da1b6d2685d60566c1ec690317a04ecd7fdaf3",
+      "text": "A sentence that wraps or contains a word split at the end of a line now counts as one match when searching the original PDF. Selecting it highlights all matching lines. Each separate occurrence still gets its own result."
+    },
+    "release.0.10.11.title": {
+      "hash": "18d76d3ada0d694bba5d45ce1bae20d3a9b95f6ebe3cfef9563e8e069dca4454",
+      "text": "Consistent corner page numbers in multipage clean reading"
+    },
+    "release.0.10.11.change.0": {
+      "hash": "bb8ea65546cfa847e707fe9b2598a25eea79f087fe5121303ec6afae37ccbff7",
+      "text": "When the pointer hovers over a page, the page number in the upper-right corner uses consistent sizing and margins. It appears slightly larger in a three-column layout and stays the same size when zooming in on a sixteen-column layout."
+    },
+    "release.0.10.10.title": {
+      "hash": "2b30383a3bf8f72d47cbd83a4a1a9c5e1fcfe304f8929950ca8feb70d6422a6b",
+      "text": "The rotation dial label turns with the view"
+    },
+    "release.0.10.10.change.0": {
+      "hash": "43ce4a5ad46ea3991970b6998dc44e91a63d7db56ad3f31566246659ef0e6a07",
+      "text": "Drag the dial or select a direction and the “回転” label turns with the view. Reset returns the text to its upright position."
+    },
+    "release.0.10.9.title": {
+      "hash": "71332aa38cbb3301134646ac4201ab3eb2b5727e473105cec3036ba4b7972736",
+      "text": "Windows display compatibility mode"
+    },
+    "release.0.10.9.change.0": {
+      "hash": "6aa9e12a287d2f55b3c8bcd6bc289010e2d58731eac359590de5ed995d2dfe1b",
+      "text": "On computers that still experience occasional multi-second stalls with DirectComposition disabled, you can enable Chromium software compositing. The startup log records which display mode was used."
+    },
+    "release.0.10.8.title": {
+      "hash": "bfe1fc9fb8728ba72c3b134e053aaa9ee5412f9bcd0e1a9e0df3ae33352afa48",
+      "text": "Select text beyond the editor, toggle snapping, and zoom multipage views"
+    },
+    "release.0.10.8.change.0": {
+      "hash": "3320d4e251a072108d354fdd30192a2d53924877708d7c3d23b5e35e3651e478",
+      "text": "Dragging from inside a dialog and releasing outside keeps it open. You can finish selecting annotation text outside the editor, and formatting buttons apply to the full selection."
+    },
+    "release.0.10.8.change.1": {
+      "hash": "559469197159fc71ed45b48ea6515120989fb114ca3899363bdadd141d91426d",
+      "text": "Click the toolbar magnet or press A twice to toggle snapping. The setting is remembered after restart."
+    },
+    "release.0.10.8.change.2": {
+      "hash": "ce6629a61d423268f5df3510c06529e0d556e73e90311c3d9682562049e9f3a9",
+      "text": "In multipage clean reading, the zoom range adjusts to the number of pages per row. You can also show pages without gaps for each document. Highlight range handles are temporarily hidden while you select PDF text."
+    },
+    "release.0.10.7.title": {
+      "hash": "c068d29735c47336b215138fe2cd94aa1d2334944d9a6a0048eb63536cee5dc4",
+      "text": "Rotate the reading view"
+    },
+    "release.0.10.7.change.0": {
+      "hash": "6703b822fff67433514ecf9281a8adb725563fa5f83fed189b26aebfedc9d4cf",
+      "text": "Drag the “回転” dial in the View menu or click a direction to rotate the entire canvas to any of four right-angle orientations. Use the bottom-right control to reset it."
+    },
+    "release.0.10.7.change.1": {
+      "hash": "15434850f7cf46863bf9d8a6be2b85ffd57cc0a19abc4ffe337c2d2a46d2e62f",
+      "text": "Each open tab remembers its own orientation. The original PDF, translation, and annotations rotate together while the outline and minimap stay upright. Use a side mouse button to return to a previous reading orientation."
+    },
+    "release.0.10.6.title": {
+      "hash": "1bce198b6027aeb3acc337bca0456091754e4cdc497271f7f398c98b1b6d7bdd",
+      "text": "Fix double-click expansion in the annotation editor"
+    },
+    "release.0.10.6.change.0": {
+      "hash": "3250b1bb7be691de6c6db17163c02c8a3b6847382d7a2aeb8b4fd6cbfaf7447d",
+      "text": "Double-click the bottom-right corner of the text box to expand it, even if the pointer moves slightly. Its width and height grow independently to 800 × 480 screen pixels. Dimensions already larger than this stay as they are."
+    },
+    "release.0.10.6.change.1": {
+      "hash": "bd3936810c4056ac60275cf5ef25449c70290a32c9b29f2ca69d73449ccdecbd",
+      "text": "Opening a flowchart from an annotation places the caret at the start of its source code."
+    },
+    "release.0.10.5.title": {
+      "hash": "fcec06fdc687f6cf1fa3de996be8a4a0a336172bef2f2d16871fc0b62913b5d6",
+      "text": "Shorter pauses between repeated jumps with the side mouse buttons"
+    },
+    "release.0.10.5.change.0": {
+      "hash": "74473e9ddf4b33bf1172bfa5de930df84eba59e7f7c3953a0a37cb1752bb8779",
+      "text": "Hold mouse button 4 or 5 to move backward or forward through reading history. Each transition lasts 0.3 seconds, followed by a 0.5-second pause before the next jump."
+    },
+    "release.0.10.4.title": {
+      "hash": "5c8f658de66751f111e3c295234e572b0b0aa28c0a99031656314a32ea4692ff",
+      "text": "Multiple carets in annotations and snapping while resizing"
+    },
+    "release.0.10.4.change.0": {
+      "hash": "0150db2eed7a900a175c1b3b40f251988793a03b5e16e3235ebd868a1ac678e6",
+      "text": "Double-click annotation text or a table to edit at that point. Double-click a flowchart to edit from the start of its source, or double-click the bottom-right corner of the editor to expand it temporarily to 800 × 480 screen pixels."
+    },
+    "release.0.10.4.change.1": {
+      "hash": "8e3aabca8ba08f936bdcfa6cd5a2bc3bdc43ebfe4b52275a33da98ee89aab51d",
+      "text": "Alt-click while editing to add or remove carets. Multiple carets support Chinese input, pasting separate lines, and a single undo. In a table, Ctrl+A selects the contents of each cell that contains a caret."
+    },
+    "release.0.10.4.change.2": {
+      "hash": "6da6bbe6c3388512389250cb4fa078543eec6959c096885776d41bf8a33b226f",
+      "text": "On an empty line, Backspace first removes the list marker, then reduces indentation one level at a time, and finally joins the line to the one above."
+    },
+    "release.0.10.4.change.3": {
+      "hash": "44fc6353f0167e07c0f6aaac01eab14893504692d5d0b628c4c50983d63d35a6",
+      "text": "Hold A while resizing note cards, links, images, or regions to align nearby edges or leave a 1-pixel gap. Dragging image corners preserves the aspect ratio. Release A to resize freely."
+    },
+    "release.0.10.3.title": {
+      "hash": "db52eb969e6471b96c546166a6042ee251c8af63b4fe18ce2aeca910da1b4ac0",
+      "text": "Keep the reading page visible behind the original image"
+    },
+    "release.0.10.3.change.0": {
+      "hash": "386f4f97ed854f7588b5820fe934caad31733af4cb517e5f0ac1dab383e23c4c",
+      "text": "When viewing an original image, a white overlay at 30% opacity lets you see the page behind it. Transparent areas within the image appear on a white background."
+    },
+    "release.0.10.2.title": {
+      "hash": "5e2a63042ac0593cbaf9adfa16a148f3a412585b6f5a9a947d673c1b08d11bba",
+      "text": "Reorder the paragraph formatting buttons in the annotation editor"
+    },
+    "release.0.10.2.change.0": {
+      "hash": "a0261ba11ed5213a2cf4e634ae02c9eae9612408d8aa6c1bb4429a610b0c42b0",
+      "text": "The paragraph formatting buttons in the annotation editor now appear in this order from left to right: H2, H3, and Body text."
+    },
+    "release.0.10.1.title": {
+      "hash": "49e85ceb0acccc2447deaf50d0c647f1d66e58f3e33ff01864a70faf6839c94c",
+      "text": "Find and replace in annotation text and link descriptions"
+    },
+    "release.0.10.1.change.0": {
+      "hash": "f6e1747915c19451f8d18f0e95752b38bbf27973f9f3fd12555114808aa40a4b",
+      "text": "Press Ctrl+H to open Replace. Clear “PDF source” and select note cards or links to find the next match, replace matches one at a time, or replace them all. For links, only descriptions you wrote are searched."
+    },
+    "release.0.10.1.change.1": {
+      "hash": "89bf68e76afccdd5910c0e59140d04fadf85d4e961dfa4591a8fba89fa78d0c2",
+      "text": "Replacement uses the current page range, case, and whole-word settings. Leave the replacement blank to delete matching text. Replace all scans every eligible annotation. A single undo restores the text and AI ownership for the whole batch. A count shows how many matches spanning paragraphs or cells were skipped."
+    },
+    "release.0.10.1.change.2": {
+      "hash": "9869cfd72c8fcfcf4f6468808ee80a476cfa436ec627888334105a989e839520",
+      "text": "In the portable Windows edition, use F3 for the next match and Shift+F3 for the previous one."
+    },
+    "release.0.10.0.title": {
+      "hash": "da2fbb29e411e08fca5d38c508fff6738791dbd381a1f89a279b6fa9d5b240ff",
+      "text": "Jump between annotation endpoints and use reading shortcuts"
+    },
+    "release.0.10.0.change.0": {
+      "hash": "834571dc04a2a688196dfb7fb29d24d46c4b510389078d90865b061edb35eb2a",
+      "text": "Page jumps, outline navigation, search jumps, and history navigation with side mouse buttons now animate in 0.3 seconds. In the mouse tool menu, you can independently show a pop-up on text selection or hide it when selecting an existing mark."
+    },
+    "release.0.10.0.change.1": {
+      "hash": "d0971220e0d409c5fbc632e5692dc4561b6ed7fe6b99c5a655331b23e6572c14",
+      "text": "Select a note card or link to bring its connector to the front and trace it to the source. Press C twice to jump between the linked ends. Use Ctrl with the up or down arrow to browse text highlights or their linked controls in reading order."
+    },
+    "release.0.10.0.change.2": {
+      "hash": "5d065bf96f4c9aa94ef053f6da8c210ef2552d3d0ca1ffa3e12d5aba79eb3555",
+      "text": "Help under “…” in the toolbar now covers multiple selection, snapping, fitting to content, temporary translation, and side mouse buttons. Keycap badges distinguish repeated presses from keys you hold down."
+    },
+    "release.0.9.36.title": {
+      "hash": "f38551b2e7e18261f22c8620bfc1ff5979253fef2a39840338432f8095971dd9",
+      "text": "Show 1 to 16 pages per row in clean reading"
+    },
+    "release.0.9.36.change.0": {
+      "hash": "4453a7bf8b68090f6989ca7505d4914732db0d57633357e0dc4c75d19c661df3",
+      "text": "Turn on Clean reading in View options and choose 1 to 16 pages per row for each PDF. Each row fits the available width, the minimap follows the column count, and you can still zoom and jump to a page."
+    },
+    "release.0.9.36.change.1": {
+      "hash": "d5227fa33dabba019d3d1f25c5e5add62070dd18228352884e1ad84ebdd0704f",
+      "text": "Leaving clean reading restores the annotation view’s layout and zoom. Reopening the PDF restores the selected number of columns."
+    },
+    "release.0.9.35.title": {
+      "hash": "46e1395b6cc2652ff952d6df9ebbd529943a47b2dd510d6ba83c1dd88a6b9736",
+      "text": "Align, distribute, and snap multiple controls"
+    },
+    "release.0.9.35.change.0": {
+      "hash": "36cd2ec44e7f22753f59073fe9cbbbcd0d5affabcdecfacd5eec3e2d01df0106",
+      "text": "Select several controls in the notes area to open a small toolbar in the upper-right corner. Align their edges, center them horizontally, or distribute them vertically with 1-pixel gaps or evenly spaced top edges. Undo any arrangement in one step."
+    },
+    "release.0.9.35.change.1": {
+      "hash": "b6aa1acd18991cf37fef025606429b39a732eed36aec48e28e63cdcc6dcf3f2f",
+      "text": "Hold A while dragging a control or a group selection to snap to nearby edges or leave a 1-pixel gap. Guides show where the selection will snap. Release A to drag freely."
+    },
+    "release.0.9.34.title": {
+      "hash": "275357f7898cfcd5afa3829a6d5bf420d703bc3cb867606ca7c0af6a4c8d70af",
+      "text": "Nudge selected controls beyond the viewport with the arrow keys"
+    },
+    "release.0.9.34.change.0": {
+      "hash": "0589b978f92b9a1fc7a8e361f650473d3bba5be700d2deb0b8baf49266fad4dc",
+      "text": "If part of a selection extends beyond any edge of the window, use the arrow keys to keep nudging the group in that direction or bring it back. Hold an arrow key to keep moving the group with its spacing intact until it reaches the notes column boundary."
+    },
+    "release.0.9.34.change.1": {
+      "hash": "0649d07347834c271e417e4e70ccb7e28b1ff4ff05c45611bd9bce4acfb62313",
+      "text": "After a selected image moves to another page, nudging it in a different direction uses the new page as its reference and keeps its position within the group."
+    },
+    "release.0.9.33.title": {
+      "hash": "93213b17dd660a8b35e11e9fe722a7a747a61324a9ba92458a89f484979b65f7",
+      "text": "Links and note cards share the same drag boundaries"
+    },
+    "release.0.9.33.change.0": {
+      "hash": "f06ed4c5d6aa779fb07ae4dbd583e942f8e736f7c6c4e45fe11766778e9cff40",
+      "text": "Page links and object links keep the same left and right margins as note cards. If you drag past the notes column, you can still move along the other axis. Releasing outside the column keeps the last position."
+    },
+    "release.0.9.33.change.1": {
+      "hash": "b97173d8f42c65b33418061250a591be768a9addc0a2f4718684cbdd76129cc5",
+      "text": "In two-page view, links stay on their original side as you drag across the PDF and only switch sides when they enter the opposite notes column. Older links that touch the edge automatically display a margin when opened."
+    },
+    "release.0.9.32.title": {
+      "hash": "82ea9b359d0964c073bf45acababd0d0ca2b785a29f13a1e52dd5f3c6f395e35",
+      "text": "Locate the source while editing and view original images"
+    },
+    "release.0.9.32.change.0": {
+      "hash": "d9dfe8aff080b009e4da068b53429ab63fcbd75ff56a534d674cc668e9dd4dfc",
+      "text": "Click Locate source in the editor to jump to the source while keeping your text, selection, and temporary editor size. You can scroll or right-drag the page while resizing the text box."
+    },
+    "release.0.9.32.change.1": {
+      "hash": "85a35d63dedc3233cb7dafd096e0ec77d1216c5368b3b169403a930b0ab0e56d",
+      "text": "When the editor reaches its scroll limit, the wheel scrolls the document. Continuous scrolling follows the actual input distance."
+    },
+    "release.0.9.32.change.2": {
+      "hash": "ed3a5865eb8f59194fb3a78e2f25f221b2458c96ad2bdb62a85a05f0096b245c",
+      "text": "Right-click an image on the PDF or notes page and choose View original image. Use the wheel to zoom, right-drag to pan, and press Esc or double-click to exit. The blue handles at either end of a highlight are now hollow circles."
+    },
+    "release.0.9.31.title": {
+      "hash": "bb25b91d94640da42227151bac69db9d28c9ff77a99fa4f83c683042e5401a47",
+      "text": "Scroll source excerpt pop-ups like the main document"
+    },
+    "release.0.9.31.change.0": {
+      "hash": "a447610be4b5143d24cd592507681206cabfab2c8f737252b8a98424c116aa14",
+      "text": "Scroll up or down over a note card’s expanded source excerpt with the same smooth scrolling as in the main document. When you drag to select excerpt text, the pop-up stays open until you release the mouse."
+    },
+    "release.0.9.30.title": {
+      "hash": "cc8cf63e40333ebcbcd5702703588b9273fadd788eff2591a79c3cdc664ffbed",
+      "text": "Reverse edge resizing and resize the editor in eight directions"
+    },
+    "release.0.9.30.change.0": {
+      "hash": "31a4da6a215fbe3d2d9310f3ce59ced12a11612ec3990b456d5b01aa3e6a9014",
+      "text": "After resizing against a boundary, reverse the drag to retract the opposite edge by the distance it extended. Once it returns to its starting position, keep dragging to move the handle away from the boundary."
+    },
+    "release.0.9.30.change.1": {
+      "hash": "17a692dbf2997797e76c00e25c0681495ae656482654da00ae5f811ecdf66b8d",
+      "text": "Drag any of the four edges or four corners to resize the text area in the annotation editor. Closing the editor clears its temporary size and position. Reopening it aligns the text area with the note card again."
+    },
+    "release.0.9.29.title": {
+      "hash": "b52bee36327635b995888a9d35f7b6e9b7a9a5e177f61e5faab35676e0c17e1a",
+      "text": "Keep resizing controls at the edge of the notes area"
+    },
+    "release.0.9.29.change.0": {
+      "hash": "a061cbffd0c112eb5e7e0911f38e2be44222c23d67ee4ae89dd62d77f4496d53",
+      "text": "Drag an edge or corner more than 200 pixels past the notes area boundary to hold the edge there and keep extending the opposite side. At the physical edge of the screen, continuing to move the mouse outward takes effect immediately."
+    },
+    "release.0.9.29.change.1": {
+      "hash": "e5f04cefd7992b9390f9be34528f45237cdb88944270af1d56f1c866bcf89d1a",
+      "text": "Note cards, links, images, and regions support resizing from all four edges and corners. You can still move a note card using the handle on its left."
+    },
+    "release.0.9.28.title": {
+      "hash": "de75cf4524effce5d2d5db8a6939a5c42c6537ecfe1c88fbba187caf165185f6",
+      "text": "Stop the entire selection when one control reaches a boundary"
+    },
+    "release.0.9.28.change.0": {
+      "hash": "afc0854d2ef47b7495488ffb2ea94026f80107a18e1e67877d6db0d935a3d76c",
+      "text": "Use the arrow keys to nudge the group by its bounding box. When any control reaches the visible canvas or notes page boundary, the whole group stops with its spacing intact. Press the opposite arrow key to move it back immediately."
+    },
+    "release.0.9.27.title": {
+      "hash": "ba55c7952b38688b684e52fd487a9dcbcfc5541d00953b96ae4dcc2c95e18d94",
+      "text": "Fit link height to its description"
+    },
+    "release.0.9.27.change.0": {
+      "hash": "f1e1dc3744af4d4b2cdbc9d4357d1ee10fbb6433738cdf288dc605a5724a2b34",
+      "text": "Saving a page or object link description counts the lines at its current width and adjusts the height as you add or remove text. It leaves 1 layout pixel at the bottom, just like double-clicking the border to fit the height."
+    },
+    "release.0.9.27.change.1": {
+      "hash": "adeb41e351540bb4898574c8ea7c7b8dfba5eb8942625355692c7c3da114e589",
+      "text": "Any extra space you left manually is preserved after editing. AI auto-layout and annotations imported from BookxNote use the same bottom margin."
+    },
+    "release.0.9.26.title": {
+      "hash": "914c227439df145aef45460578192a209c20182f7696f8b126aeee92bf5eb8f0",
+      "text": "Edit annotation text in place"
+    },
+    "release.0.9.26.change.0": {
+      "hash": "130a5a5cecf440cd83d103a3562e2db7a160b174bfdcb1ca6f20ddd2e0b63ef9",
+      "text": "Double-click a note card to open the editor in place, preserving the text’s width, height, line wrapping, and scroll position."
+    },
+    "release.0.9.26.change.1": {
+      "hash": "d5d91d6386414b6632865a458ab87a57089976a4b4049449bd364027fb1d5b7b",
+      "text": "Drag the title bar or left edge to move the editor. The note stays in its original position when you close the editor, and the editor aligns with it the next time you open it."
+    },
+    "release.0.9.25.title": {
+      "hash": "64866f2adf22ed199f70be0a0f0691f6421d3ab710ee7d4fa4225ea258522821",
+      "text": "Selection outlines and range handles for multiline highlights"
+    },
+    "release.0.9.25.change.0": {
+      "hash": "de028e8a0708f8c30e8638d19d45641ab7aa6ecfbc3cc3acd22727926796298b",
+      "text": "Selecting a multiline highlight combines intersecting line boxes into a single rounded outline. Separate text runs keep separate outlines."
+    },
+    "release.0.9.25.change.1": {
+      "hash": "5dc9e9214c9e1d9e2eaf14854e2eb2cba7e689f8949bbc0c9384f9fdd96c7a65",
+      "text": "Fixed missing range handles on existing highlights when vertical margin text falls between lines of body text. Dragging either end keeps the other fixed, and the excerpt contains only the selected body text."
+    },
+    "release.0.9.24.title": {
+      "hash": "f2f1383884d747584bf74b23a55fef6a4b074fa6456558feef076fbc718f3dc9",
+      "text": "Smaller wavy underlines"
+    },
+    "release.0.9.24.change.0": {
+      "hash": "ffa02ddcb9a1249a45179017a2148463fcf888b0bb25b3fc50f266c21a190307",
+      "text": "Wavy underlines in text annotations now use 66% of their previous wavelength, height, and stroke width. Existing wavy underlines use the new proportions too."
+    },
+    "release.0.9.23.title": {
+      "hash": "c4ebff546f577cc0f86fd79f2632ca72e5983c9754e14113c7e6e912bbc94aea",
+      "text": "Denser dashed underlines"
+    },
+    "release.0.9.23.change.0": {
+      "hash": "bece0c14fe0cb97491b9a5f20431a19bf6373489a91279ce9d82c9c458590a05",
+      "text": "Dashed underlines now have twice the density used in @153, with equal-length dashes and gaps. Adjusting a highlight range keeps the spacing constant and clips only the ends. Existing dashed annotations use the new style automatically."
+    },
+    "release.0.9.23.change.1": {
+      "hash": "d62ad1423289c4ff14d270d63a82c80edbb08ec8d3c22a707242fc6ae564e93e",
+      "text": "The style buttons show six dots for a dotted underline and two long dashes for a dashed underline."
+    },
+    "release.0.9.22.title": {
+      "hash": "92ade9cd1bd2f9735531841bb23330c52309e43cc0b9572857d0a7f6f5fe5b03",
+      "text": "Dashed underlines and a full first dot"
+    },
+    "release.0.9.22.change.0": {
+      "hash": "4e161504d87964d04f9ed4ba3f775d433cc5ec6deeabd43a7d6c2d6ba8f80202",
+      "text": "Text highlights now offer a dashed underline with equal-length dashes and gaps. Dotted underlines start with a full dot, including on existing annotations."
+    },
+    "release.0.9.21.title": {
+      "hash": "795272504fbbff9cf9e284cb2dc7450ff9e4d4c5a9c4cc255de0a39a439dcb85",
+      "text": "Relink and unlink image annotations"
+    },
+    "release.0.9.21.change.0": {
+      "hash": "cc71c9775108e790209aeb6d7f6058b03f5e6f199b3932cc71b27e9c1258e3f4",
+      "text": "Select or right-click an image on a PDF or notes page to relink it to a note card or link control. Unlinking leaves the image and its former card or link in place. Both actions support undo and redo."
+    },
+    "release.0.9.20.title": {
+      "hash": "409d8fb38f137b4693d3024f8adaf3fbdd4c51e27df42204c2e58a27f4025767",
+      "text": "Render PDF and annotation text at the reading zoom across page boundaries"
+    },
+    "release.0.9.20.change.0": {
+      "hash": "f6c62ce0f1f3b6f2da810a62f44974276b94b37391587fecb63ae611a8533047",
+      "text": "Fixed blurred or jagged text on one page when the viewport straddled two pages, which previously cleared only after scrolling away and back. PDF pages and annotation controls now render separately, preserving the layout of note cards and links."
+    },
+    "release.0.9.19.title": {
+      "hash": "7b9c8abe3a70b4fc6830106e788fa11deddb9389628da1b3150041eefeceb2e6",
+      "text": "Sharper text across page boundaries"
+    },
+    "release.0.9.19.change.0": {
+      "hash": "d4fbf227b3ece85dfd1ed909a7b2c6c135ce656b540143cf8aae4764e1afd04c",
+      "text": "When two pages are visible at their boundary, text rendered at screen resolution retains its native pixels. After zooming or switching tabs, sharp tiles that are already available appear first."
+    },
+    "release.0.9.18.title": {
+      "hash": "489fa4b357e600b4858aed429768db6d5fbf3e9b788f3a06e9bd6753b93703d6",
+      "text": "Update when reopening immediately after closing"
+    },
+    "release.0.9.18.change.0": {
+      "hash": "740f9ea6e417f03771f8e79cceac80ea255aa22652995d0b4a1c81e2d2fbaabd",
+      "text": "If you reopen PDF Noter while the old window is finishing up, the queued update takes effect during that same launch. PDFs opened by double-clicking in File Explorer also go to the new window."
+    },
+    "release.0.9.17.title": {
+      "hash": "39a36e69be6601d48e615198e5f9e47343f57d4b8ca24b72bfb925527971fd22",
+      "text": "Anonymous mode hides PDF names from the window title and tabs"
+    },
+    "release.0.9.17.change.0": {
+      "hash": "34dd94baed9a1effeae0707878b6c0a8263d19670c970d5811cc86ed035633bb",
+      "text": "Turn on Anonymous mode under Settings → General to show only the app name in the window title and leave PDF tab names blank. This applies to all documents and persists after restart."
+    },
+    "release.0.9.16.title": {
+      "hash": "3a08f21d1a44bb5b5569516a4548a6b83741ac9a623b35ffdb39fa61dc913863",
+      "text": "Move the view while resizing controls or adjusting a highlight range"
+    },
+    "release.0.9.16.change.0": {
+      "hash": "b4f736ecccf1eb0e92c0a6dc236945a2fc170626bb40f3ad48c663c72ebb87e0",
+      "text": "While holding a resize handle on a note card, link, image, or region annotation, you can scroll, hold the right mouse button to pan, or use Ctrl and the wheel to zoom. When you release the left button, a single undo restores the original size."
+    },
+    "release.0.9.16.change.1": {
+      "hash": "3f0d9a2e3453a3b6642aa29fb2e838d8ce2232d8057a06949afe33bc9a919364",
+      "text": "You can also move the view while adjusting either end of a text highlight. The other end stays on its original character."
+    },
+    "release.0.9.15.title": {
+      "hash": "d0386c67bb47c3616cb7bf6a8a32e0a77313b75c7e40444e9b5e52067eefd372",
+      "text": "Smoother freehand strokes when zoomed in"
+    },
+    "release.0.9.15.change.0": {
+      "hash": "1dfc2c7c410441a259850f1fcde3aab7d9c8b1f3f3af186fb2db03a6e24c8a63",
+      "text": "The freehand pen selects Bézier control points along slowly drawn diagonals and curves. Strokes drawn at low zoom follow the same vector curve when magnified or reopened after saving. Shift lines keep their clicked vertices."
+    },
+    "release.0.9.14.title": {
+      "hash": "5917f13a33cf8a567de847dc62bed9a93f9b36a1c0ee05f1618c852c3c2ebda6",
+      "text": "Bottom margin for note cards after editing"
+    },
+    "release.0.9.14.change.0": {
+      "hash": "ba143a2591b31a60fc9f5b80857e9ed80f939e603026d4949abf504f9be9c15a",
+      "text": "Closing the text editor resizes the note card to fit its content, leaving 1 layout pixel at the bottom just like double-clicking the border to fit. Repeated edits do not accumulate extra space."
+    },
+    "release.0.9.13.title": {
+      "hash": "3a8a513b9b20aa449126b02fdd0ab0ea4a4954e777ae7edc9e63e00c2650cbc1",
+      "text": "Interface scaling across monitors and pinned outlines"
+    },
+    "release.0.9.13.change.0": {
+      "hash": "5a7bdc063f4b1f2ea7997b71adc136ea4c21daed2e4f0a07befb1cd5901139aa",
+      "text": "When you move a window between Windows displays at 100% and 150% scaling, the outline, minimap, and Recent PDFs list scale with the toolbar. The translation panel stays aligned with its button. The PDF and annotations keep their original page dimensions."
+    },
+    "release.0.9.13.change.1": {
+      "hash": "1870b18cdee012a8581f447b14dcba0e3ce6f62cf34fa41c6323c18df2238baf",
+      "text": "After you close a pinned outline, it stays closed when you switch PDF tabs, return to the original tab, or visit Recent PDFs. Click the outline button again to reopen it in its previous pinned position."
+    },
+    "release.0.9.12.title": {
+      "hash": "ccba43010858b4b8aba318d0bc267838cbc8a48dfbc2974eff824a4b2b5d338b",
+      "text": "Source excerpt pop-ups and double-clicking a tab to save"
+    },
+    "release.0.9.12.change.0": {
+      "hash": "12cd92b348ceaaf5f6110d0583a4c4fca291005bfacf705369dcb51b3c0d6ac8",
+      "text": "When you move the pointer out of a note card’s source excerpt pop-up but stay within 32 pixels of its edge, the pop-up remains open for 1.2 seconds. Move back to keep reading or move farther away to dismiss it immediately. It also stays open while you drag to select an excerpt."
+    },
+    "release.0.9.12.change.1": {
+      "hash": "3ac33e10cb56101291adf240ab3e878cbac6f1496d5035a3aafeb637356f4f2b",
+      "text": "Double-click a PDF tab name to save that document’s annotations. This uses the same save and conflict handling as Ctrl+S."
+    },
+    "release.0.9.11.title": {
+      "hash": "30685ed830b1bd8adb5dee2b7e1307b28f4e0adf947db7c6401f835055e06388",
+      "text": "Smaller AI-translated copies"
+    },
+    "release.0.9.11.change.0": {
+      "hash": "9280054fe66dc6a0f16aadc92ad7d55285b643ebb61f459dfb040623cac61ff9",
+      "text": "New translations render translated text page by page and share fonts across the book. Use “Compress this translation” in the translation panel to shrink an existing translation and reclaim database space without retranslating it. Exporting an older translation also optimizes the copy’s size."
+    },
+    "release.0.9.10.title": {
+      "hash": "b46ff0ac834fd4650cdb7411161fb94044533a00ccccceb8c317282f56e0adbd",
+      "text": "Load the translation in the current view first"
+    },
+    "release.0.9.10.change.0": {
+      "hash": "c0c6a7b03a43366d2a75bed323af7c7bbc37855f3a59d7642327fd09f1ecfc60",
+      "text": "Opening a translation midway through a document or holding Alt to view it for the first time loads the pages in front of you first. In-place replacement, Compare on the left, and the temporary translation view all create page layers for the current viewport."
+    },
+    "index.html.250": {
+      "hash": "4f980d1113765ae4b91883c08c66829a9a71bd847033cca702b35b23c7be71d0",
+      "text": "Drop to add files"
+    },
+    "index.html.251": {
+      "hash": "f51fc519fe8133e910cbd231369bca6ba51598ee26705b7d508a16b1ab3faddb",
+      "text": "Snap to edges"
+    },
+    "index.html.252": {
+      "hash": "1318d2ae05170057ae94855d40621dbffc26cf031dd6318c42d475bf75248a87",
+      "text": "Snap to edges (press A twice)"
+    },
+    "index.html.253": {
+      "hash": "133facff8e2605aa9fc4a523b6922bae50743b79d01ed9e40b840fc5780d8a78",
+      "text": "Note sync and commit tree"
+    },
+    "index.html.254": {
+      "hash": "3e5942c4ffcf6a4eb4706dd000a30d42aad89fb3f9342e48f84b1690815ffd66",
+      "text": "Remote connected"
+    },
+    "index.html.255": {
+      "hash": "637ee8c80fed56d0debb0f38065001434caf9663a0b8f76ac1d407de0b51c349",
+      "text": "Pages per row"
+    },
+    "index.html.256": {
+      "hash": "4d26956b059bb53556e1d43051a3be031cc3f6df4e9b7c1d720b4afdf19146ab",
+      "text": "Follow single- or two-page view"
+    },
+    "index.html.257": {
+      "hash": "20c4983fb05e8cf160590842dd8de45f228300075e08cbd14d5ae7a95af73583",
+      "text": "Show pages without gaps"
+    },
+    "index.html.258": {
+      "hash": "810f37be85c552daba899a4dd16ff355da06a57d8e2a5151a4c0de03bf181154",
+      "text": "Rotate view"
+    },
+    "index.html.259": {
+      "hash": "1a29624ccf84b900e1468da6fe8446228c79956135806fd3c578282461d21be2",
+      "text": "No rotation"
+    },
+    "index.html.260": {
+      "hash": "e1fac986c7a2198a7c81a50bc9f548891c24eec0e614f3892e392985cf3338a6",
+      "text": "90° clockwise"
+    },
+    "index.html.261": {
+      "hash": "cfdd07a386bde35c7e4224fccf19736136f0cf4207b254238fa1cca69501e226",
+      "text": "Rotate 180°"
+    },
+    "index.html.262": {
+      "hash": "3236890dff172cd956e9fb8b6c5099502b7368862c8cd3f4eaa1826cdbd46d3b",
+      "text": "90° counterclockwise"
+    },
+    "index.html.263": {
+      "hash": "cb5d682bac3d1a2d0012ad9d472f38630b60b4f2849d99b2ae3b4d109a962d87",
+      "text": "Reset"
+    },
+    "index.html.264": {
+      "hash": "2130e4692f4b999c309d3b6e5a5d3a002dc74bb9737074c7807539802d6c78f3",
+      "text": "Browse remote notes"
+    },
+    "index.html.265": {
+      "hash": "8503a85970c570105cb9d84db4a65c8cb13d7f339dea54c5270b2a51f6ba8690",
+      "text": "Align and distribute selection"
+    },
+    "index.html.266": {
+      "hash": "2bd74486069f0a3e2761d985183487342d040181b64432b07f7d08b12e5d02f8",
+      "text": "Align left"
+    },
+    "index.html.267": {
+      "hash": "331c711e0660cc4881b5d26c0de6acce56a80a8343e66d0151387852b41505fb",
+      "text": "Align right"
+    },
+    "index.html.268": {
+      "hash": "885e6d1908cb73fb07b01bd56975488624a18e9f43c81db112829b599253b144",
+      "text": "Center horizontally"
+    },
+    "index.html.269": {
+      "hash": "505fe02ba7f0e86420e2f6596318d9623c712787df390b5112f800d4048e6ca7",
+      "text": "Align top"
+    },
+    "index.html.270": {
+      "hash": "1cd0ce7addaae9197af5b991d229c64d361587850a4feb797744f6631027a8ac",
+      "text": "Align bottom"
+    },
+    "index.html.271": {
+      "hash": "06f6fa0b57994fad3f41a448a23cd4918bd9aa434adad21e8818380e63b356e5",
+      "text": "Distribute vertically with 1-pixel gaps"
+    },
+    "index.html.272": {
+      "hash": "e6bec0eeb7754cbc827086b613a5a0e61b3bcc3e2ce8b7c291ad3d6bd252d34e",
+      "text": "Space top edges evenly"
+    },
+    "index.html.273": {
+      "hash": "4c322f4b7d921c0fc50f269d3335f054c9730e9a81f0d5ba2ce22507de21a361",
+      "text": "Experimental features"
+    },
+    "index.html.274": {
+      "hash": "4ac8ce01998f15e7c23a25b628cf2d28951e0abc925dfcb81d3e69fb80d7961e",
+      "text": "Anonymous mode (hide PDF names in the window title and tabs)"
+    },
+    "index.html.275": {
+      "hash": "1448162373c2bd67cc6b8c1c14718c4a68dc060c3af9336e15776015a593d4d2",
+      "text": "Enable personal note sync (experimental)"
+    },
+    "index.html.276": {
+      "hash": "63d9ef904e5a6f11d46fc933d5f0365058dc4224825e80e01c7eccc8af154e6a",
+      "text": "Default remote URL"
+    },
+    "index.html.277": {
+      "hash": "8bce336f71ac4ab686f98f5cfe6edf671ac1cf0d5c48dfa6ae9c181474dc3363",
+      "text": "Authentication token for this remote"
+    },
+    "index.html.278": {
+      "hash": "a904f05de468f5d7eaaa67b927d83ae530e3002f2a7b937e52a8c030a659c2b1",
+      "text": "This device’s name"
+    },
+    "index.html.279": {
+      "hash": "3395212f282a7a27307d5ce49c16bff556bfb5696f704a57355eb4592aa10191",
+      "text": "Pull when opening a note and push when closing it"
+    },
+    "index.html.280": {
+      "hash": "91a92469fb35a2f3d8d3535b0f5f5c12a0777b18713f0a907917bb026385712a",
+      "text": "Save sync settings"
+    },
+    "help.shortcuts.snapToggle": {
+      "hash": "08a87820210017c340c48f2a97096fd6162484998362618bfe6dff435c79cdb8",
+      "text": "Press A twice or click the toolbar magnet to toggle snapping. When you drag a control or group selection, or resize a control, you can snap to nearby edges or leave a 1-pixel gap."
+    },
+    "index.html.281": {
+      "hash": "91dba0b7968a1a75bd89bfbe81f53d6b2f136b770f2dc05e2aa8dd97c15ae87f",
+      "text": "Connect this note to a remote"
+    },
+    "index.html.282": {
+      "hash": "94e133997003233c7d6278e1928c3ecbcb5cd50c5718ae49992186b83bbb84cb",
+      "text": "Remote URL"
+    },
+    "index.html.283": {
+      "hash": "02e9a57c892207f3929fb559a536dd5fdfb6102b0dd1a9b0b05b851c8bafdd1b",
+      "text": "Leave blank to use the global settings"
+    },
+    "index.html.284": {
+      "hash": "f20cb7f36782d33b2c3650e639b71dcadd1f7de161ee879895c05419a2ca055b",
+      "text": "Remote note path"
+    },
+    "index.html.285": {
+      "hash": "5c6ddf4c5ba0fa0e9a0fdc45c19930ba280a1f3f0b4476b03d986a06f636142f",
+      "text": "/Bookshelf/Linux/System Programming"
+    },
+    "index.html.286": {
+      "hash": "93008e60575f3e5ddaaa0eecd54f94ec2c164d92f42a374b825fc971451f9a75",
+      "text": "Save note settings"
+    },
+    "index.html.287": {
+      "hash": "08f941648c17bad827455783601b1ec807ebe339b78b82f87d45f4db8366e127",
+      "text": "Fetch"
+    },
+    "index.html.288": {
+      "hash": "480fdeca92929517e4b6bcd244ff2bbf2f96694d362ede694bf5c9e8d58d8eac",
+      "text": "Pull"
+    },
+    "index.html.289": {
+      "hash": "1af126795536e8ccc994acd5c7b37dc8bfb58d4f57eaadc5a80917485551b648",
+      "text": "Push"
+    },
+    "index.html.290": {
+      "hash": "32b89cbd84065daf82924181bda5b8654e3eaa659810eecf6c9d4bce83e6d637",
+      "text": "Commit tree"
+    },
+    "index.html.291": {
+      "hash": "b60b859f2cea6c15c4386fd8ad82da624017c3026cf3432dbe69c9ebb9e9cab1",
+      "text": "Remote notes"
+    },
+    "index.html.292": {
+      "hash": "9763cffbc7a510807a7635fb676a05b232538e586e5947535fd7f1e4d5c4f912",
+      "text": "Note sync conflict"
+    },
+    "index.html.293": {
+      "hash": "22a3f7f5a1528d9fd475c8c8f0e18ea8ff7f91a6884afe0fb882b07dd278cffb",
+      "text": "Resolve sync conflicts"
+    },
+    "index.html.294": {
+      "hash": "7a1f0149e52dc9dc569e0f287cfd4a466be057b5bddcbcf6835054eac03d0bc5",
+      "text": "Conflicts"
+    },
+    "index.html.295": {
+      "hash": "b88f02974ea01f4a6f9e23173d497ba4667ae316980487cf6e387182b89780ce",
+      "text": "Previous"
+    },
+    "index.html.296": {
+      "hash": "f8baad25a05174807b7290a0c483e54faeb042198a2f6406ccea33fda1fd0f89",
+      "text": "Next"
+    },
+    "index.html.297": {
+      "hash": "36b46857d0546a521a14df514cd78a08d9f8c2d52970f312d2bd062198d99d6d",
+      "text": "Finish merge"
+    },
+    "index.html.298": {
+      "hash": "52d8912eb5654c2403c69f8f93a3c8e3a7d1fe532590d5353e3f7b99020746be",
+      "text": "Sync changes"
+    },
+    "agent_setup.prompt.2": {
+      "hash": "149dc70df147d9048fd35891ca085fc83043c94cd1963fb2b17e62d772867239",
+      "text": "/usr/bin/flatpak with arguments run --command=PDFNoterMCP io.github.Sayuqwq.PDFNoter"
+    },
+    "agent_setup.prompt.3": {
+      "hash": "c312694bb1b8509a0b3f51bade5c04a671f5f14659d71790a4c9468d5d0cc304",
+      "text": ", with no arguments"
+    },
+    "agent_setup.prompt.4": {
+      "hash": "4a8a230341ad6ec08908740cdf1b0d8e5782614d3a089edc006b88c1fe756704",
+      "text": "Set up PDF Noter for this Agent for the current user. Register it as pdf_noter. For the stdio command, use the absolute path {0}. Merge the settings and preserve all other MCP connections, Skills, and rules. Use this client’s supported user-level MCP configuration, then reload the connection. Call get_setup_guide on the newly registered pdf_noter and follow its installation instructions to install the Skill in this client. Add only the returned line to the global rules. If you run setup again, update that same entry. I will specify the annotation style. Once configured, call complete_setup through a new connection from this client with the arguments {\"challenge\":\"{1}\"}. Confirm completion using the tool receipt."
+    },
+    "external_links.open_browser_url.3": {
+      "hash": "e762da1e7a630e4e2fb5861a6cc89071fc6d2ff7b6457fb678fe9a14ee4678b0",
+      "text": "Could not find {0}"
+    },
+    "external_links.open_browser_url.4": {
+      "hash": "c4e4fe85eded52fb9a1f6ad03f8bb571d64eae20237e1d759394b865fce5ed81",
+      "text": "Unsupported local link type."
+    },
+    "note_sync_apply._hash.1": {
+      "hash": "14a3c0c33cbf3b9803ca4942894cf82ecf88c41affefe55eba065cacec5760bd",
+      "text": "The sync target cannot be a symbolic link."
+    },
+    "note_sync_apply._install.1": {
+      "hash": "26c0a96dc9ec8d7fd17e622cd83a52f3eb325e48da6ca1f31c441046426912a8",
+      "text": "A local file changed while sync changes were being applied. Both versions have been kept."
+    },
+    "note_sync_apply._install.2": {
+      "hash": "2f3771461f115584b19a31394a2e543ace994e27ee6ba7b51f83f816ecf0aea0",
+      "text": "The file changed before it could be replaced."
+    },
+    "note_sync_apply._complete.1": {
+      "hash": "34fc50791d43edd497fe53abd7bdf8df117c5c3fecaa349438de3edf235dc171",
+      "text": "The source PDF for this sync operation was replaced. Keep and check the existing files."
+    },
+    "note_sync_apply._complete.2": {
+      "hash": "a2ed7e8c323d103bdabcc7e71690d352e1bc8dba7eed41f8ff59d1072776c7c8",
+      "text": "The note changed during sync recovery."
+    },
+    "note_sync_apply._complete.3": {
+      "hash": "54af67e9fafb92d5d98a1276440b8e6ebae171ba344335fdd2b19198d88d67a1",
+      "text": "A published translation changed during sync."
+    },
+    "note_sync_apply._complete.4": {
+      "hash": "5ffad3b02bd28acd9068570de33fc696e5b7edeff882c81de650180264d3e7f8",
+      "text": "Invalid backup path for the version switch."
+    },
+    "note_sync_apply.recover_apply.1": {
+      "hash": "2ac3d18c41c06be7b01388f66ed3d9de0c168146dcec53226a60907d3c841480",
+      "text": "Invalid local sync transaction."
+    },
+    "note_sync_apply.apply_tree.1": {
+      "hash": "88116bd939124c81dcfe3a438af5dfdead934e332df69df3266d2565155e44d2",
+      "text": "Invalid destination PDF path."
+    },
+    "note_sync_apply.apply_tree.2": {
+      "hash": "64552af8d9fd23072017b98225c5d39cd8c99103525ad29ef99650e7e2598b4a",
+      "text": "Another sync transaction is being applied."
+    },
+    "note_sync_apply.apply_tree.3": {
+      "hash": "9d68a8a48b904965d7484294aa4408f56c1f90be8701b633e19718d2261716b8",
+      "text": "The destination’s source PDF has just changed."
+    },
+    "note_sync_apply.apply_tree.4": {
+      "hash": "626110a17ab8f7b9b115a6a85548b896f9011061e8e9f38a31c0de7a502baa58",
+      "text": "Local notes changed after the merge. Fetch them again."
+    },
+    "note_sync_apply.apply_tree.5": {
+      "hash": "29dbb35dba9056899272fbb4749a05594f96c03fbd1cca871d186da92a73ed86",
+      "text": "Confirm the current snapshot before overwriting existing notes."
+    },
+    "note_sync_apply.apply_tree.6": {
+      "hash": "6503918638ec391e00fdb04d5ba63d6929232e736486776e441cc88a32c528d3",
+      "text": "This PDF cannot be overwritten because it is not part of this OCR version switch."
+    },
+    "note_sync_apply.apply_tree.7": {
+      "hash": "c61b682b673dc09d0da832b463bb4b8ed6b9290221f50d6af0b21a5f23a86352",
+      "text": "The destination is missing the source PDF or already contains associated files. Import cannot proceed safely."
+    },
+    "note_sync_apply.apply_tree.8": {
+      "hash": "c793787c6ec1c761f7ab90cc2e356b4fab45c97eeed8215ee7aa1f0c98d27c87",
+      "text": "A file awaiting application failed verification."
+    },
+    "note_sync_client.settings.1": {
+      "hash": "01c54bd7d46af89e865cd3c5b2c218e17476ae0cd7a1e275c5037820142fc26c",
+      "text": "This setting must be on or off."
+    },
+    "note_sync_client.settings.2": {
+      "hash": "dbec0e1c05d843794a20fba023d38fd32dd9282a2a3e34333a53102a3c781857",
+      "text": "Invalid device name."
+    },
+    "note_sync_client.settings.3": {
+      "hash": "60c7e18f81f2c7fb87fbe31642c08fd45910bdd3e69c0d6965c09a86cfb19e0f",
+      "text": "Enter the service address first."
+    },
+    "note_sync_client._rebind.1": {
+      "hash": "b642549bb242af4eaaf697ccf42e260014a11e58f2c0142fbaebe277d96251f2",
+      "text": "Resolve this note’s sync conflicts before changing the remote."
+    },
+    "note_sync_client.binding.1": {
+      "hash": "59ccca3b7b37931189b3106c21d5f2ed508beb589d24c5f8795fe81bb9f949ab",
+      "text": "The remote connection setting must be on or off."
+    },
+    "note_sync_client.job.1": {
+      "hash": "d53304d2c10518ce8f4a12b4dacfb80a4e7453d3b2c78462b9ceefb189e2bd43",
+      "text": "Sync task not found."
+    },
+    "note_sync_client.action.1": {
+      "hash": "ba4ec7d72b67d1244a4a6172086da181c2f1af35900db51dd105b91e17cd781d",
+      "text": "Unknown sync command."
+    },
+    "note_sync_client.action.2": {
+      "hash": "a1891bb89f9cbaa9a0a7d7cf43d3216caa68279a2e658ce9ad32e3b3f3122ae6",
+      "text": "Enable experimental note sync and configure a valid remote."
+    },
+    "note_sync_client.action.3": {
+      "hash": "d0505874907f1a1d27681b932c92c2e0b61319bd87adb9e14d15161d585538d3",
+      "text": "Finish resolving this note’s conflicts first."
+    },
+    "note_sync_client.action.4": {
+      "hash": "d75ae9a9cb39cfbef88a1b625160f57d3eaa9d7cd324342f30000b4d6cd4195d",
+      "text": "Save your local changes before pushing."
+    },
+    "note_sync_client.remote_tree.1": {
+      "hash": "7d3a4d74b4627c71417c4f7e2b9e4ee69bceddf41ca8a9ea0aa5b1e092d9f063",
+      "text": "Enable experimental note sync first."
+    },
+    "note_sync_client.download.1": {
+      "hash": "6061e800f9dbef41f90d899f38d84b91adec23c802289c861a277e2091b2ac99",
+      "text": "Enable experimental note sync and set up a token first."
+    },
+    "note_sync_client.download.2": {
+      "hash": "b3ccbdb5c42d0eafe26f53b5ccac224bf8e57d8877aa4af190cf340a097dd523",
+      "text": "Choose a valid PDF file path."
+    },
+    "note_sync_client.adopt_download.1": {
+      "hash": "3f87afcd482f65841f83b9f4bae75d5b3ff03df8c6be1f9a7867a257a1a7273d",
+      "text": "The download request does not match the current note."
+    },
+    "note_sync_client.adopt_download.2": {
+      "hash": "60f582629a30d920b7ed073ac341863602e24ef4337ec3b78d652e81792997f7",
+      "text": "The current note already has a different remote or an unresolved conflict."
+    },
+    "note_sync_client.adopt_download.3": {
+      "hash": "6a88e17778371e5db26b6bd9ea3f6408e97663c83a88ab09a34ec75d64beee96",
+      "text": "Another note is already using this download request."
+    },
+    "note_sync_client.decide.1": {
+      "hash": "b631283b603c93e2c5deb439ebb2da1d4bd4e79a8aaa7fce35b32b738542f12f",
+      "text": "No conflicts to resolve."
+    },
+    "note_sync_client.decide.2": {
+      "hash": "ede6e0d1e97f90c9e1fdf2cb8a31207853a8a73b7155312166c503132eb7050e",
+      "text": "The conflict resolution session has changed."
+    },
+    "note_sync_client.decide.3": {
+      "hash": "b79a887abe8273ec898ee7253849149d50e4347ae8ac4b1afa4b1060e35ac346",
+      "text": "This resolution is unavailable for this conflict."
+    },
+    "note_sync_client.decide.4": {
+      "hash": "bd8c704a23f7e0f3be53efcfde8689879b372dbd7bae78f0c88d3a19a54d2322",
+      "text": "Invalid content for a manual merge."
+    },
+    "note_sync_client._apply.1": {
+      "hash": "a4f8f78703cef6392c029fa8bed8bf4ee1ae232805187ec914a60c2a82a4be4f",
+      "text": "The linked remote has changed."
+    },
+    "note_sync_client._apply.2": {
+      "hash": "97caf3e4ebe10d19090f26072d13a962b64cac8d71cf826ec77304c320a90d22",
+      "text": "The versions changed during conflict resolution. Your choices were kept wherever they still apply. Review them before finishing."
+    },
+    "note_sync_client._apply.3": {
+      "hash": "ddf97bb1effd92b0a63c4b24e2a14d2be2e5bdc4df0b586e9d32720c7c3fd77d",
+      "text": "Invalid document identity."
+    },
+    "note_sync_client._apply.4": {
+      "hash": "c4f428ed9beb5ba4cdf182f28c04803b1df4c71c68f39de32bf24c40c4a36554",
+      "text": "Remote notes merged."
+    },
+    "note_sync_client._pin_conflict.1": {
+      "hash": "e527d5cd93461dfb77d4eaa8fc8091b6987614aceef9d944bb240055311b448f",
+      "text": "Keep the local note as it was before the conflict"
+    },
+    "note_sync_client.check_related.1": {
+      "hash": "406a2267fd45a771455f243efaa95384b4ca8395677547b423f78cf3555a4181",
+      "text": "The source PDF hash or page geometry does not match."
+    },
+    "note_sync_client.check_related.2": {
+      "hash": "b62a1a8ac51841b3ff6258d25ad697f2c4c2cf42d3c35237b70b9005cb986252",
+      "text": "The source PDF hashes differ and the PDFs share no common OCR ancestor."
+    },
+    "note_sync_editions.capture_editions.1": {
+      "hash": "629001f7f285e49429fad3235c8a55aaeb7758acfe86326de04bbddf21df4143",
+      "text": "The translation is missing a chunk."
+    },
+    "note_sync_editions.capture_editions.2": {
+      "hash": "d9e63ad013d4c8d0ed4f5325c466ebf321e2fdd8d2f8d532f4b7869108972d4b",
+      "text": "The published translation content failed verification."
+    },
+    "note_sync_editions.validate_meta.1": {
+      "hash": "d01968c60b324e540760d01e2ea7413766e90a025d9a46bf881f14b87182e476",
+      "text": "Invalid published translation."
+    },
+    "note_sync_editions.validate_meta.2": {
+      "hash": "3ee73980405db38694cfaca580eae2d58d8eedf702d964aacc31707d1e8dd8ce",
+      "text": "Invalid translation processing record."
+    },
+    "note_sync_editions.validate_meta.3": {
+      "hash": "bcabf73824a7d2024bcb6753fd4282da20db39790bb5e65d78938dba80d57442",
+      "text": "Invalid translation source."
+    },
+    "note_sync_editions.apply_editions.1": {
+      "hash": "870ce09409d39ff59cbcad24be5e17164ea6504294984f4ab55b2880f907fe55",
+      "text": "A translation job is unfinished for this language pair. Finish or cancel it first."
+    },
+    "note_sync_git.base_url.1": {
+      "hash": "d0aa6afc19948ae988a0e85a947bb0f1b411c94f5cbd23f85cfa46b2b9003349",
+      "text": "Enter a valid HTTP(S) service address."
+    },
+    "note_sync_git.origin.1": {
+      "hash": "8f8e1a7f4cf6c6248ac84d25b628a8e49ff07d3b466baf34204f6993f14d5665",
+      "text": "Invalid service port."
+    },
+    "note_sync_git.note_path.1": {
+      "hash": "f9da7ca956dedc4d08a8450cb119851c721381894e5e9af87622dfdf24396e4c",
+      "text": "The note path must start with /."
+    },
+    "note_sync_git.note_path.2": {
+      "hash": "d9f307739d60c5167fa66223b451a3c528be71c9113a85d0374280a372cf558c",
+      "text": "The note path contains an invalid directory."
+    },
+    "note_sync_git.resource_url.1": {
+      "hash": "b8db282ad63da64ea3fa56c8cbca0e34c7f0b204027a1cece03106dd3f74967c",
+      "text": "The server returned an unexpected Git URL."
+    },
+    "note_sync_git.__init__.1": {
+      "hash": "52ed9d89ab2eca89c9e7a80048a22b195cb3274d69cb2de440fe67176b3531b3",
+      "text": "Configure an access token for this service address first."
+    },
+    "note_sync_git.request.1": {
+      "hash": "54d7ebfe33abe0513e1c0d4bc52bd8d7107440c4fb8c78e07da99b79b58402bf",
+      "text": "The service directory is too large."
+    },
+    "note_sync_git.request.2": {
+      "hash": "a1ebd48ee384ca6ae1f063bba7f68c0390fec0969453c34990b2bdb5bd4cca1a",
+      "text": "Sync authentication failed. Check the token for this address."
+    },
+    "note_sync_git.request.3": {
+      "hash": "8f51a75ab6eab4b775aaec1739d5389443fe670d5925a8c8dfaa468eb8199028",
+      "text": "The service denied access."
+    },
+    "note_sync_git.request.4": {
+      "hash": "c4d2e7ff531969cd7cb88d3e52c6b151f0e19a411374b594c79f09a906886781",
+      "text": "This note path does not exist on the remote."
+    },
+    "note_sync_git.request.5": {
+      "hash": "ff6e9962ba2232942a05a93e2ec599596bfedbeca2201f7f9c4ded698c8e0558",
+      "text": "This remote path is already linked to another PDF."
+    },
+    "note_sync_git.request.6": {
+      "hash": "eed2207e1c143ebf4de8e94aecbc049b5da154db4ccd126d64e1af4cc011f176",
+      "text": "The note service request failed."
+    },
+    "note_sync_git.request.7": {
+      "hash": "6eb1b74b38360eb3f7baf77372f012dc99a1865d80f6abd85f693620dc33c978",
+      "text": "Could not connect to the note service."
+    },
+    "note_sync_git.executable.1": {
+      "hash": "8f852c2a157a76271cfaf80ac04f70da88512cb2745bb678fcc48f43525dc4f8",
+      "text": "Could not find the bundled Git executable."
+    },
+    "note_sync_git.oid.1": {
+      "hash": "14b973efd3dc612ac12a5d35f38e119d653812541a6d675c74910007a4d8b886",
+      "text": "Invalid Git commit ID."
+    },
+    "note_sync_git.run.1": {
+      "hash": "f060430a10374c65636a6c3944123fc50a23ca66d9d0ae46bc4659f4962ae481",
+      "text": "The Git operation timed out or could not start."
+    },
+    "note_sync_git.run.2": {
+      "hash": "13e700aaf1d1e140de6560beea249517dd40519f948289af9f22ded5abce4b6d",
+      "text": "Another device pushed a new commit first. Fetch again."
+    },
+    "note_sync_git.run.3": {
+      "hash": "78d6ce030b86153e74ddaf7dd7249446dbe2229394fd3b49c0ed545e3d17f1e8",
+      "text": "Git authentication failed."
+    },
+    "note_sync_git.run.4": {
+      "hash": "05c9f5dce6398fade3906f572fd63566cd326e7a83e4f80f8d1a870fb3c27eb9",
+      "text": "The server rejected this commit. Check the PDF identity and branch."
+    },
+    "note_sync_git.run.5": {
+      "hash": "f4a14f7705268c3e66c7256536cd8346c795f88ad7f2190e4164d1fdf6228a3e",
+      "text": "Git operation failed: {0}"
+    },
+    "note_sync_git.materialize.1": {
+      "hash": "05bb1f0aa5b709e2ac212a7bc0ba806462844cc7cc96cf74fe69bcfbff5b0425",
+      "text": "The Git snapshot directory is not empty."
+    },
+    "note_sync_git.materialize.2": {
+      "hash": "28f9c69a34fcc0eaf3fa50ad217345cfe994735772ab0eaa4526722f56858edb",
+      "text": "The remote note contains an invalid Git file."
+    },
+    "note_sync_git.materialize.3": {
+      "hash": "26209bb70d2de65ef4f4894e702a6e586e015bb8ada819bc066aae4786280207",
+      "text": "The remote note exceeds the size limit."
+    },
+    "note_sync_git.materialize.4": {
+      "hash": "fa142e3f0dfa6839f6406d3072816b019ca06dc2c25c00e219d8514e97e9be41",
+      "text": "Insufficient local disk space."
+    },
+    "note_sync_git.materialize.5": {
+      "hash": "60ebe3c79f8f0529ecb31f45386aa6e40d6fc2719597891577ed3413c1b273e0",
+      "text": "The remote snapshot directory does not match the Git tree."
+    },
+    "note_sync_git.materialize.6": {
+      "hash": "77656073b9a565310168b01ca6c3d37c82c44547d9bfd8b035d9d3c730a203a2",
+      "text": "A remote snapshot file is missing."
+    },
+    "note_sync_merge._manual.1": {
+      "hash": "d931090abc0245c0f138ba9d274efc35617e8302ae34ca4deda149182a80e086",
+      "text": "You can edit only the fields marked as editable for this conflict."
+    },
+    "note_sync_merge._manual.2": {
+      "hash": "2e44187c9eb25c582ca5f2bf25fe1c2cfff34dad05060ed8043ba99d8740efbb",
+      "text": "Manually edited annotation content must be text."
+    },
+    "note_sync_merge.choose.1": {
+      "hash": "8c39009ce25d2aac785cc4818c2f507df79e38c963db020c294d540d77b58232",
+      "text": "This operation is unavailable for this conflict."
+    },
+    "note_sync_merge.choose.2": {
+      "hash": "ebb85316a3d03f2b0c2574bb62e1d5965ad8f8b528ffb905739de81d3a916ec8",
+      "text": "Choose a starting version for the manual edit."
+    },
+    "note_sync_merge._merge.1": {
+      "hash": "413c029fc5cdb42ac7b6b5cf6d8c8ffc44bff3475f1229277ac6b991660f313d",
+      "text": "The page geometry differs between copies of the same source PDF."
+    },
+    "note_sync_merge._merge.2": {
+      "hash": "4c5f60919c4da567faf423225f3ace0bffa8d2d0f37982c56a5b2da27b90235c",
+      "text": "The OCR versions of the source PDF have different origins."
+    },
+    "note_sync_merge._merge.3": {
+      "hash": "ee664f6c021222701c174585c5e398c5ae4dd04e1d449cb249777f8b436655d8",
+      "text": "The source PDFs differ or their OCR page geometry is incompatible. The existing files have been kept."
+    },
+    "note_sync_merge._merge.4": {
+      "hash": "570b2499fc748dca27dc3acabe8b9432f7fd9a7f156ac6973e58b5d9b2e64249",
+      "text": "Both devices ran OCR independently."
+    },
+    "note_sync_merge._merge.5": {
+      "hash": "e0e53172cfb535727df221c5eccd7f16924edc5d032d1fbd17288c900e5a90be",
+      "text": "The remote path is linked to a different source PDF."
+    },
+    "note_sync_merge._merge.6": {
+      "hash": "dd35a7d1875546480be6e6f4f7a087570216f9f1e2cf65ac04c20fafcee3cfac",
+      "text": "AI batch and linked objects"
+    },
+    "note_sync_merge._merge.7": {
+      "hash": "280de4be9ccefc9acc953b1c1cb076d2034690f9bb4b2befb968c637f34a05e2",
+      "text": "Linked controls"
+    },
+    "note_sync_merge._merge.8": {
+      "hash": "396b929c11d197f7732c8b8ab058dc018dfb636b15341c3efa9bdf9c8da16f2c",
+      "text": "Copied linked objects have duplicate IDs."
+    },
+    "note_sync_merge._merge.9": {
+      "hash": "1d971991a01c73fd8ad44b4db8df9e79da52a5996f5a19930d66a082f77b60cf",
+      "text": "Control stacking order"
+    },
+    "note_sync_merge._merge.10": {
+      "hash": "ed5a385d3af6d549f760dbce1b5f139f28453b2737006ded095912d18ba04ec7",
+      "text": "Translation {0}"
+    },
+    "note_sync_merge.resolve_merge.1": {
+      "hash": "15d804118ff30994f2a46464d0e78fcfaa7a252b664b6ae2eacde7c0aafc7dca",
+      "text": "There are still conflicts to resolve."
+    },
+    "note_sync_routes.route.1": {
+      "hash": "2700a4bb104dadba50e6e5c519951ac4736099e6cd6bb0a9d34a735d89a5c44c",
+      "text": "Configure sync in the PDF Noter desktop window."
+    },
+    "note_sync_routes.route.2": {
+      "hash": "d32268f838bf8681ac0d902d502f90d622f9208acdf9c48f9ec342ca847c40ac",
+      "text": "Invalid sync request format."
+    },
+    "note_sync_routes.route.3": {
+      "hash": "54b301bbf08354a62363916eb8f9e601a0810cd500ad31e2577053baf78f94ca",
+      "text": "Sync operation not found."
+    },
+    "note_sync_routes.route.4": {
+      "hash": "29435d74eede649ce30b70a14cbf199716f4d99d72aebccc460c34a6cee0b9aa",
+      "text": "Unsupported sync request."
+    },
+    "note_sync_routes._locate.1": {
+      "hash": "ec564f4a4ff1c7ff16dd4d12cd8851eb19abaa84340de7ddcc7eb52a12670669",
+      "text": "Check the source PDF signature and the experimental sync settings."
+    },
+    "note_sync_snapshot._geometry.1": {
+      "hash": "a40cca6788d6fdad2e44931cc96811670d2bda3d1448bed9619eacdc54f0e38c",
+      "text": "A valid, unencrypted source PDF is required."
+    },
+    "note_sync_snapshot.validate.1": {
+      "hash": "a485ce4dbc47c392988f46586d39b1c7ea3a6d1adfea04c0daed1c47fc8d2324",
+      "text": "Unknown note sync format or source PDF identifier."
+    },
+    "note_sync_snapshot.validate.2": {
+      "hash": "bee8cfac1c9c823c0d73479870fe9769618a1678300b73255fc356d3c9e4f236",
+      "text": "Invalid OCR version history."
+    },
+    "note_sync_snapshot.validate.3": {
+      "hash": "c70a137acecd44b22ddc7061bd1fabc60aaab2fc20136fc15eafda94cc6e3a7c",
+      "text": "OCR version history contains a gap."
+    },
+    "note_sync_snapshot.validate.4": {
+      "hash": "6c4b4662ad73d5c9adb78b31c8fed930d0229c3f4bad6edb5afe17b291cd7df9",
+      "text": "The OCR version history does not match the source PDF."
+    },
+    "note_sync_snapshot.validate.5": {
+      "hash": "3c8a9cecefd8a3d51386729f235b52a72b368eef580700fc998da4bc96d2fd4e",
+      "text": "The notes do not match the image reference manifest."
+    },
+    "note_sync_snapshot.validate.6": {
+      "hash": "9dc48a2c48dabe90b693a91d1166387e975334e3bfb300b70e7e1f41739535eb",
+      "text": "The note exceeds the local storage limit."
+    },
+    "note_sync_snapshot._empty_tree.1": {
+      "hash": "6e94a0853b8ef09822c82973555fae5694f9c7afc72d1b3ffb5a2a250e3417e9",
+      "text": "Sync requires an empty staging directory for its exclusive use."
+    },
+    "note_sync_snapshot._read.1": {
+      "hash": "adf6147ea7e768406e2cc9decacfd93d4180fbe37da4c1762059ade321b2abf9",
+      "text": "The sync snapshot is missing a valid {0}."
+    },
+    "note_sync_snapshot._check_asset.1": {
+      "hash": "2fb657f2e51ec7219863a2261114c61fd50667c0fcddc17882d2293a5dd78304",
+      "text": "The synced SVG does not match the verified static content."
+    },
+    "note_sync_snapshot.load_tree.1": {
+      "hash": "52699aa818c473e40d39c08f8ff134c20dc08dd3738cdf20560967650de02c10",
+      "text": "Invalid sync tree."
+    },
+    "note_sync_snapshot.load_tree.2": {
+      "hash": "4f6f27de6a6569affdf434a70c44af7aeb878cc4b1fa0d6b01f76a1591b81e26",
+      "text": "The sync tree contains a linked directory."
+    },
+    "note_sync_snapshot.load_tree.3": {
+      "hash": "2903a40e7268f6cfc9ac9989e46b51c9ed8ee2fc9a684f851a92e179bce4660c",
+      "text": "Invalid annotation order or ID."
+    },
+    "note_sync_snapshot.load_tree.4": {
+      "hash": "27c2d92c5e9a8d5df0864f315348097b9231a49e58e1ed9c5a8e4f4bf1b6cfe7",
+      "text": "An annotation ID does not match the manifest."
+    },
+    "note_sync_snapshot.load_tree.5": {
+      "hash": "d676b0dd03a41fd27f6e21d354be88f563516a403e89a2a9fea72267d58d56ba",
+      "text": "The number of annotation images exceeds the local limit."
+    },
+    "note_sync_snapshot.load_tree.6": {
+      "hash": "aba26c850c41ffd2578efafcc3ddf8db67d3ab3e1b57d42d1bc471b3ded89b7a",
+      "text": "Sync file missing or verification failed: {0}"
+    },
+    "note_sync_snapshot.load_tree.7": {
+      "hash": "53acd4b84f10486a6114135350d39b16fe895074e72fbefda442c33a16f6228d",
+      "text": "Annotation images and records together exceed the local 1 GiB limit."
+    },
+    "note_sync_snapshot.load_tree.8": {
+      "hash": "45ddc062e3c2c4e6eb313869580eeb76f062d298567e55ef8c847ba6f61f88d4",
+      "text": "Incorrect translation length."
+    },
+    "note_sync_snapshot.load_tree.9": {
+      "hash": "f5a995ce50347ce34cae5f8d79cef118b3559974c2fe5a690de77da1bebaad11",
+      "text": "The source PDF page count or geometry does not match."
+    },
+    "note_sync_snapshot.load_tree.10": {
+      "hash": "ce6624f096c70e4d7effe5e3f3e3bf98e825dfdffe5e75831144401e988e90f0",
+      "text": "The translated pages’ geometry does not match the source PDF."
+    },
+    "note_sync_snapshot.load_tree.11": {
+      "hash": "c9079c4e555fcfbe5d4b29210713a3e0db619fc21855b2e75581914e8670b0b7",
+      "text": "The sync tree contains an undeclared directory."
+    },
+    "note_sync_snapshot.load_tree.12": {
+      "hash": "84bd619dd4420b5e531eae47d3acd8942678fae9490c47415b7a4c30cc31cee7",
+      "text": "The sync tree contains an undeclared file."
+    },
+    "note_sync_snapshot.write_tree.1": {
+      "hash": "41dc048f1f0ffb2e9b1f70d46b829d93f17096c816028721fe03759100b7dba8",
+      "text": "Could not retrieve the content needed for the merge: {0}"
+    },
+    "note_sync_snapshot.remember_lineage.1": {
+      "hash": "e58ea1723eb4f83818c0fb0d0e097c3d3f65f40aa59b816aab442b5b5043514e",
+      "text": "Invalid OCR version fingerprint."
+    },
+    "note_sync_snapshot.capture.1": {
+      "hash": "fabc6c6e4bbcd4437a46d836c19a2132e792d6e2764fe4febb3b5374d11683d2",
+      "text": "The source PDF just changed. Take a new snapshot."
+    },
+    "note_sync_snapshot._capture_locked.1": {
+      "hash": "9f326b6eb5c9537a5c3be9d2f4123e706fb6c3682d6f20d2b5ef3507e2515f1b",
+      "text": "The local PDF’s SHA-256 has changed."
+    },
+    "note_sync_snapshot._capture_locked.2": {
+      "hash": "fb10e4b0e9c17bd54b89f396ec1c60674230595e707177db2579609910338725",
+      "text": "Annotation image verification failed."
+    },
+    "note_sync_snapshot._capture_locked.3": {
+      "hash": "22d783f5d5331e9af6143a6e8a83d6b60610e32da5f915dc7fb332612f16cd87",
+      "text": "The source PDF changed while the snapshot was being created."
+    },
+    "note_sync_snapshot.refresh.1": {
+      "hash": "83f29e71bc8d9e3faf601d1ce6a2332bd07b4ad45f68c10cfa374b65a843f76b",
+      "text": "The linked document has changed. This tab cannot be refreshed."
+    },
+    "note_sync_store.put_token.1": {
+      "hash": "da90d0dfc4a90922cb1702ed6f9cbb1a09884ad587d91aea429a1d85d8ad6150",
+      "text": "The token contains invalid characters."
+    },
+    "note_sync_store._protect.1": {
+      "hash": "ace4cf66011b8eca979d71f050bd4981d86215ca4df3d90cdc7e0abd157493a2",
+      "text": "Windows cannot access this user’s sync credentials."
+    },
+    "note_sync_worker.ensure_worker.1": {
+      "hash": "b93c15ea3184130f7dc8cd403bd93021aedff297e6f6163a1dfab737a8ba1bb9",
+      "text": "Could not start the background sync process."
+    },
+    "note_sync_worker._lookup.1": {
+      "hash": "fb0eb36b22add4aab84019bbba739c793fe341fc9fa0d580684a7f502e0b3e01",
+      "text": "The note path returned by the server does not match."
+    },
+    "note_sync_worker.run.1": {
+      "hash": "187fa2563811e5c774b06bb465ea48d7830de686517278afc663fde7ebe7e79e",
+      "text": "The source PDF hashes differ. The pull was stopped."
+    },
+    "note_sync_worker.run.2": {
+      "hash": "144d76f8b5ed79cfe079d395bb878709524505435fba2385d9ffbc8c9f29f74b",
+      "text": "The source PDF identity does not match the one at the remote path."
+    },
+    "note_sync_worker.run.3": {
+      "hash": "0af2e3e4d951811c471aafbefde222d2f4edaa9eefb65db1cfe90f78d998a0e5",
+      "text": "Save note {0}"
+    },
+    "note_sync_worker.run.4": {
+      "hash": "9d0399b4d93b12b4fa0bff7cbc770e162dc8450a24c412c1801b48b79d7d757a",
+      "text": "Merge device commit {0}"
+    },
+    "note_sync_worker.run.5": {
+      "hash": "8809a9b2a578b232ebba3955b1b2f7905551e51c4e97f7005b41fe5c5436a15c",
+      "text": "Merge note {0}"
+    },
+    "note_sync_worker._download.1": {
+      "hash": "0652787a42bd82fd597e1ac06ab157b79ac1d89ec277ae149d38650e20dd2464",
+      "text": "The remote has no published notes yet."
+    },
+    "note_sync_worker._download.2": {
+      "hash": "d9c0271becbbe7e9eaa062d8620f75c5740594b5fc86f1a9d394c9c34ffb7902",
+      "text": "The local PDF hash does not match the remote source PDF."
+    },
+    "pdf_backend._open_document.8": {
+      "hash": "8513c7989fd6c83dfa92c4db4c6abb7c27ffc3ff1ee32464d637f2f0050792e4",
+      "text": "The PDF changed while loading. Reopen it."
+    },
+    "pdf_backend._restore_asset.2": {
+      "hash": "6f6a70dc57b439a0e881d616d3a81e4b1002a3d5a113cd8b1b23979d60577ccb",
+      "text": "Invalid PNG image asset."
+    },
+    "pdf_open.run.1": {
+      "hash": "340d889443636179dd30383ee087a048153b87060220d149c3be7ab44d95cb87",
+      "text": "A loading task already exists."
+    },
+    "pdf_open._read.1": {
+      "hash": "591bbb2985813fabeedfdcf19f131a665fb2ecaa6024fcada1e5ea0e7e6b08c4",
+      "text": "The PDF loading process exited unexpectedly. Try again."
+    },
+    "server._route.24": {
+      "hash": "8ac2b7a2b238755cffca7802fe7cc4584b9b7ef26f478195fdd64004a2b9da3c",
+      "text": "This note has sync conflicts. Finish the merge first."
+    },
+    "server._reader_route.1": {
+      "hash": "951c83f9700d2d8cd736fe2852aec4fbd8f5588a3db5bbf060eca2ee860729de",
+      "text": "This feature is currently unavailable on Linux."
+    },
+    "server._reader_route.2": {
+      "hash": "495134c1bde03acc992b38f467a6fc2d64f141bae581612ab836d298d488a5e4",
+      "text": "Invalid resize direction."
+    },
+    "server._reader_route.3": {
+      "hash": "44fa77b0ec222125c9d121b84054642f6572a38ad1630e7eead531b1e02f9288",
+      "text": "Could not open Windows default app settings. {0}"
+    },
+    "server._reader_route.4": {
+      "hash": "230a320b6be5c4f5478394e78828543e843e8ab9b995277970406c72dc1f295f",
+      "text": "Could not open the external link. {0}"
+    },
+    "server._reader_route.5": {
+      "hash": "2df22edcb125fe445cda27b45613b14d92a88b70f1b7df1c80720b076faa75dd",
+      "text": "Invalid clipboard path."
+    },
+    "server._reader_route.6": {
+      "hash": "86a53c347c357da06ff55f5b279e9b059f8c78d01f0999c5cd06340f3b40978e",
+      "text": "Could not install the OCR component: {0}"
+    },
+    "translation_export._store_smaller_body.1": {
+      "hash": "7b1d90d158776eccd4a9ae08f7b1a6c1c9b3ec2bf2c3ef6328d500f3b9ae7fe2",
+      "text": "The translation changed during compression. Select it again."
+    },
+    "translation_export.download.2": {
+      "hash": "6ad55671ce8a0d46db07d3ac490fe9c84b460d1788ce4d8290ed6890344319f3",
+      "text": "This task has no file to download."
     }
   }
 }

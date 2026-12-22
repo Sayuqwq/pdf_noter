@@ -1,5 +1,6 @@
 """Loopback-only HTTP bridge for PDF Noter. Run: python server.py"""
 import argparse
+from contextlib import nullcontext
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -44,12 +45,16 @@ class LocalServer(ThreadingHTTPServer):
         self.instance_id = instance_id
         self.owner_pid = owner_pid
         self.desktop_access = ticket(owner_token, "desktop-input") if owner_token and owner_pid and instance_id else None
+        self.linux_desktop = sys.platform.startswith("linux") and bool(self.desktop_access)
         # A script that starts its own service may provision its client before navigation.
         # The desktop always issues fresh, separate credentials on each launch.
         supplied = os.environ.get("PDF_NOTER_AUTOMATION_TOKEN", "") if not self.desktop_access else ""
         self.automation_access = supplied if re.fullmatch(r"[0-9a-f]{64}", supplied) else secrets.token_hex(32)
         self.picker_lock = threading.Lock()
+        self.resize_motion_lock = threading.Lock()
         self.shutdown_requested = threading.Event()
+        from pdf_open import PdfOpens
+        self.pdf_opens = PdfOpens(backend.root, self.shutdown_requested)
         self.shell_open = ShellOpenInbox(owner_token if owner_pid and instance_id else None)
         from bookx_jobs import BookxJobs
         self.bookx = BookxJobs(backend)
@@ -62,14 +67,25 @@ class LocalServer(ThreadingHTTPServer):
         self.web_root = Path(web_root).resolve()
         from translation_jobs import TranslationJobs
         self.translations = TranslationJobs(backend)
-        from ocr_jobs import OcrJobs
-        self.ocr = OcrJobs(backend,self.translations)
+        self.ocr = None
+        self.updates = None
+        if not self.linux_desktop:
+            from ocr_jobs import OcrJobs
+            from release_updates import ReleaseUpdates
+            self.ocr = OcrJobs(backend,self.translations)
+            self.updates = ReleaseUpdates(backend.root, desktop=bool(self.desktop_access))
         self.ai = AiBridge(backend, self.web_root, owner_token if owner_pid and instance_id else None,
                            self.translations)
+        from note_sync_client import NoteSyncClient
+        from note_sync_snapshot import use_pdf_executor
+        from note_sync_routes import recover_indexes
+        with use_pdf_executor(backend._call):
+            recover_indexes(backend)
+        self.note_sync = NoteSyncClient(backend.root)
+        self.sync_write_locks = [threading.RLock() for _ in range(64)]
+        self.ai.sync_locked = self.note_sync.is_locked
         from agent_setup import AgentSetup
         self.ai.setup = AgentSetup(backend.root, self.web_root)
-        from release_updates import ReleaseUpdates
-        self.updates = ReleaseUpdates(backend.root, desktop=bool(self.desktop_access))
         self.translations.resolve_handle = self.ai.session
         self.connections = threading.BoundedSemaphore(32)
         super().__init__(address, Handler)
@@ -87,7 +103,8 @@ class LocalServer(ThreadingHTTPServer):
                 probe = create_pan_probe(diagnostics_owner)
                 desktop_probe = desktop_frame_probe()
             self.diagnostics = InteractionDiagnostics(backend.root, backend.worker_stall, probe, desktop_probe)
-        self.picker_broker.prewarm()
+        if not self.linux_desktop:
+            self.picker_broker.prewarm()
 
     def reader_role(self, credential):
         if isinstance(credential, str) and credential.isascii():
@@ -102,8 +119,10 @@ class LocalServer(ThreadingHTTPServer):
         if self.diagnostics:
             self.diagnostics.close()
         self.ai.close()
-        self.updates.close()
-        self.ocr.close()
+        if self.updates is not None:
+            self.updates.close()
+        if self.ocr is not None:
+            self.ocr.close()
         self.translations.close()
         self.shell_open.close()
         self.searches.close()
@@ -314,7 +333,31 @@ class Handler(BaseHTTPRequestHandler):
         backend = self.server.backend
         parsed = urlsplit(self.path)
         path = unquote(parsed.path)
+        if path.startswith("/api/sync/") or re.fullmatch(r"/api/documents/[a-f0-9]{64}/sync/[^/]+", path):
+            from note_sync_routes import route
+            from note_sync_snapshot import use_pdf_executor
+            with use_pdf_executor(backend._call):
+                return route(self, path, mutation)
+        write = re.fullmatch(r"/api/documents/([a-f0-9]{64})/(?:annotations|rename|ocr/(?:start|resume|publish)|translations/(?:prepare|import))", path)
+        if mutation and write:
+            document_id = write[1]
+            lock = self.server.sync_write_locks[int(document_id[:2], 16) % 64]
+            with lock:
+                if self.server.note_sync.is_locked(document_id):
+                    raise ApiError("此笔记有同步冲突，请先完成合并。", 423)
+                return self._reader_route(mutation, backend, parsed, path)
+        return self._reader_route(mutation, backend, parsed, path)
+
+    def _reader_route(self, mutation, backend, parsed, path):
         query = parse_qs(parsed.query)
+        load = re.fullmatch(r"/api/open/([a-f0-9]{32})(/cancel)?", path)
+        if load and bool(load[2]) == mutation:
+            if mutation:
+                self._body_json()
+            return self._json(self.server.pdf_opens.status(load[1], cancel=mutation))
+        if self.server.linux_desktop:
+            if path.startswith("/api/updates/") or re.fullmatch(r"/api/(?:ocr/.*|documents/[a-f0-9]{64}/ocr(?:/.*)?)", path):
+                raise ApiError("Linux 版暂不提供此功能。", 501)
         if not mutation:
             if path == "/api/window/access":
                 return self._json({"role": self.server.reader_role(self.headers.get("X-Pdf-Noter-Access"))})
@@ -379,7 +422,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(backend.outline(match[1]))
             match = re.fullmatch(r"/api/documents/([a-f0-9]{64})/cover", path)
             if match:
-                image = backend.cover(match[1])
+                image = self.server.pdf_opens.run(secrets.token_hex(16), {"cover": match[1]}, self._request_disconnected)
                 self._headers(200, "image/png", len(image))
                 self.wfile.write(image)
                 return
@@ -446,6 +489,15 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError("无法请求正常关闭窗口。", 409)
                 return self._json({"requested":True})
             return self._json(self.server.updates.command(action, body))
+        if path == "/api/diagnostics/frame-stall":
+            if os.name != "nt" or self.server.reader_role(self.headers.get("X-Pdf-Noter-Access")) != "desktop":
+                raise ApiError("此操作需要页笺桌面主窗口。", 403)
+            body = self._body_json(128)
+            if body != {} and not (isinstance(body, dict) and set(body) == {"recovered"} and body["recovered"] is True):
+                raise ApiError("无效的诊断事件")
+            from browser_frame_probe import signal_stall
+            signal_stall(self.server.instance_id, recovered=bool(body))
+            return self._json({"accepted": True})
         if path == "/api/diagnostics/events":
             if self.server.reader_role(self.headers.get("X-Pdf-Noter-Access")) != "desktop" or not self.server.diagnostics:
                 raise ApiError("此操作需要页笺桌面主窗口。", 403)
@@ -455,6 +507,40 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"accepted": True})
         if path in ("/api/ai/call", "/api/ai/window/next", "/api/ai/window/result"):
             return self._json(self.server.ai.route(path[len("/api/ai/"):], self._body_json()))
+        if path == "/api/window/file-drag-hover":
+            if os.name != "nt" or self.server.reader_role(self.headers.get("X-Pdf-Noter-Access")) != "desktop":
+                raise ApiError("此操作需要页笺桌面主窗口。", 403)
+            from native_windows import file_drag_over_window
+            owner = self.server.picker_owner()
+            return self._json(bool(owner and file_drag_over_window(owner[0])))
+        if path == "/api/window/resize-motion":
+            if os.name != "nt" or self.server.reader_role(self.headers.get("X-Pdf-Noter-Access")) != "desktop":
+                raise ApiError("此操作需要页笺桌面主窗口。", 403)
+            direction = self._body_json(128).get("direction")
+            if direction not in ("n", "ne", "e", "se", "s", "sw", "w", "nw"):
+                raise ApiError("无效的拉伸方向")
+            if not self.server.resize_motion_lock.acquire(timeout=.15):
+                return self._json(None, 409)
+            try:
+                owner = self.server.picker_owner()
+                from resize_motion import edge_motion
+                stream = edge_motion(owner[0], direction, lambda: self.server.shutdown_requested.is_set() or self._request_disconnected())
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-ndjson")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.close_connection = True
+                try:
+                    for sample in stream:
+                        self.wfile.write((json.dumps(sample)+"\n").encode("ascii"))
+                        self.wfile.flush()
+                finally:
+                    stream.close()
+            finally:
+                self.server.resize_motion_lock.release()
+            return
         if path == "/api/window/open-files":
             return self._json(self.server.shell_open.publish(self._body_json()))
         if path == "/api/window/default-pdf":
@@ -489,8 +575,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True})
         if path == "/api/window/clipboard-images":
             from clipboard_files import import_files, read_file_list
-            self.server.shell_open.authorize_clipboard(self._body_json(1024))
-            paths = read_file_list(self.server.picker_owner)
+            body = self._body_json(131072 if self.server.linux_desktop else 1024)
+            if self.server.linux_desktop:
+                if self.server.reader_role(self.headers.get("X-Pdf-Noter-Access")) != "desktop":
+                    raise ApiError("此操作需要页笺桌面主窗口。", 403)
+                paths = body.pop("paths", [])
+                if not isinstance(paths,list) or len(paths)>2048 or not all(isinstance(p,str) and Path(p).is_absolute() for p in paths):
+                    raise ApiError("无效的剪贴板路径。")
+                paths = [Path(p) for p in paths]
+            self.server.shell_open.authorize_clipboard(body)
+            if not self.server.linux_desktop:
+                paths = read_file_list(self.server.picker_owner)
             return self._json(import_files(backend, paths, self.MAX_ASSET, browser_preview=query.get('preview') == ['browser']))
         if path == "/api/window/open-files/next":
             return self._json(self.server.shell_open.receive(self._body_json()))
@@ -530,9 +625,10 @@ class Handler(BaseHTTPRequestHandler):
                 uploaded.unlink(missing_ok=True)
         match = re.fullmatch(r"/api/documents/([a-f0-9]{64})/translations/([a-f0-9]{32})/exports", path)
         if match:
-            if self._body_json(256) != {}:
+            body = self._body_json(256)
+            if body not in ({}, {'mode':'compact'}):
                 raise ApiError("Invalid export parameters")
-            return self._json(self.server.translations.exports.start(*match.groups()))
+            return self._json(self.server.translations.exports.start(*match.groups(), mode=body.get('mode','export')))
         match = re.fullmatch(r"/api/documents/([a-f0-9]{64})/translations/(prepare|pause|cancel)", path)
         if match:
             body = self._body_json(8192)
@@ -641,11 +737,24 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/open":
             body = self._body_json()
-            if not isinstance(body.get("path"), str) or not body["path"].strip():
+            if "recentId" in body:
+                if ("loadId" not in body or not isinstance(body["recentId"], str)
+                        or not re.fullmatch(r"[a-f0-9]{64}", body["recentId"])):
+                    raise ApiError("Invalid document ID")
+            elif not isinstance(body.get("path"), str) or not body["path"].strip():
                 raise ApiError("PDF path is required")
             document_id = body.get("documentId")
             if document_id is not None and (not isinstance(document_id, str) or not re.fullmatch(r"[a-f0-9]{64}", document_id)):
                 raise ApiError("Invalid document ID")
+            if "loadId" in body:
+                key = body["loadId"]
+                if not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{32}", key):
+                    raise ApiError("Invalid PDF load ID")
+                fields = {k: body[k] for k in ("path", "documentId", "checkMoves", "recentId") if k in body}
+                data = self.server.pdf_opens.run(key, fields, self._request_disconnected)
+                self._headers(200, "application/json; charset=utf-8", len(data))
+                self.wfile.write(data)
+                return
             return self._json(backend.open_document(body["path"], legacy_id=document_id, check_moves=body.get("checkMoves") is True))
         match = re.fullmatch(r"/api/documents/([a-f0-9]{64})/(rename|save-copy)", path)
         if match:
@@ -658,8 +767,8 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(request,str) or not re.fullmatch(r"[a-f0-9]{32}",request):
                 raise ApiError("缺少文件操作编号。")
             ocr, translations = self.server.ocr, self.server.translations
-            with ocr.lock, translations.lock:
-                if (ocr.jobs.get(doc, {}).get("state") in BUSY or doc in translations.imports
+            with (ocr.lock if ocr else nullcontext()), translations.lock:
+                if ((ocr and ocr.jobs.get(doc, {}).get("state") in BUSY) or doc in translations.imports
                         or (mode == 'rename' and doc in translations.running)):
                     raise ApiError("请先结束或暂停这份 PDF 的 OCR 或翻译任务。",409)
                 result = backend._call(change,backend,doc,mode,body.get("destination"),body.get("revision"),

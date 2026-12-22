@@ -1,3 +1,4 @@
+import {readingBounds,readingPointer} from './view-rotation.js';
 // Flatten reading cards at overview size. A ready miniature contains the real
 // typeset card; active controls always use the original DOM. Only nearby cards
 // enter the idle queue. A card owns its pixels until its content or size changes.
@@ -282,7 +283,7 @@ export function createCardPreviews(board,{scale,inRange,viewport,sheet,available
   function revealPointer(){
     pointerFrame=0;
     if(!pointer||!board.hasAttribute('data-overview'))return;
-    const rect=sheet.getBoundingClientRect(),unit=rect.width/sheet.offsetWidth;
+    const rect=readingBounds(sheet),unit=rect.width/sheet.offsetWidth;
     if(!unit)return;
     const x=(pointer.clientX-rect.left)/unit,y=(pointer.clientY-rect.top)/unit,margin=8/unit;
     const next=new Set();
@@ -296,7 +297,7 @@ export function createCardPreviews(board,{scale,inRange,viewport,sheet,available
   }
   viewport.addEventListener('pointermove',event=>{
     if(event.buttons||!board.hasAttribute('data-overview'))return;
-    board.removeAttribute('data-keyboard');pointer={clientX:event.clientX,clientY:event.clientY};
+    board.removeAttribute('data-keyboard');pointer={clientX:readingPointer(event).clientX,clientY:readingPointer(event).clientY};
     if(!pointerFrame)pointerFrame=requestAnimationFrame(revealPointer);
   },{passive:true});
   viewport.addEventListener('pointerleave',clearPointer);

@@ -1,6 +1,7 @@
+import {readingBounds,readingFragments} from './view-rotation.js';
 import {projectSearchText} from './search-object-text.js';
 
-const fields={body:'.card-body',title:'.position-link-title',description:'.position-link-description',lines:'.position-link-lines'};
+const fields={body:'.card-body',description:'.position-link-description'};
 const control='.note-card,.position-link';
 const normal='pdf-noter-search',current='pdf-noter-search-current';
 
@@ -94,6 +95,9 @@ export function createObjectSearchMarks(board,nodeFor,onPick) {
     }
   },true);
   function reveal(index){
+    // A result can mount its own control synchronously in the navigation
+    // command, before the board's MutationObserver has seen the insertion.
+    if(!ranges.has(index)&&results?.[index]?.field)refresh(results[index].noteId);
     const range=ranges.get(index);
     if(!range)return;
     // Move only nested content scrollports. scrollIntoView would also move the
@@ -104,7 +108,7 @@ export function createObjectSearchMarks(board,nodeFor,onPick) {
     for(const [port,vertical] of [[field.closest('.table-scroll'),false],[field.closest('.card-scroll'),true],
       [link,false],[link?.parentElement,true]]){
       if(!port)continue;
-      const r=range.getClientRects()[0],clip=port.getBoundingClientRect();
+      const r=readingFragments(range)[0],clip=readingBounds(port);
       if(!r||!clip.height||!clip.width)continue;
       if(vertical)port.scrollTop+=(r.top<clip.top?r.top-clip.top:Math.max(0,r.bottom-clip.bottom))*port.offsetHeight/clip.height;
       else port.scrollLeft+=(r.left<clip.left?r.left-clip.left:Math.max(0,r.right-clip.right))*port.offsetWidth/clip.width;

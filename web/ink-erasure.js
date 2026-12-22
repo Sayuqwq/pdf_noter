@@ -1,3 +1,5 @@
+import {bezierPathData} from './pen-path.js';
+
 // Ink geometry is in rotated-page points; persisted path points are normalized.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const TILE_PIXELS = 512;
@@ -31,6 +33,11 @@ function pathsFor(records, size, defaultWidth = 2) {
     }
     const path = points.length ? { points, width, color: record.color } : null;
     if (path) {
+      const knots = record.bezierKnots;
+      if (Array.isArray(knots) && knots.length >= 3 && knots.length <= 100_000 &&
+          knots.every(p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && v >= 0 && v <= 1))) {
+        path.d = bezierPathData(knots, size);
+      }
       path.inside = points.every(([x, y]) => x >= 0 && y >= 0 && x <= size.width && y <= size.height);
       paths.push(path);
     }
@@ -106,6 +113,19 @@ function whollyCovered(path, erasures) {
   }));
 }
 
+// A round cap or join with half a PDF point of untouched interior is at
+// least four pixels across at the coverage test's lowest resolution. A
+// witness proves that the stroke survives without painting the whole path.
+function hasVisibleSample(path,erasures,size){
+  if(path.width<1)return false;
+  const points=path.points;
+  for(const p of [points[0],points.at(-1),points[points.length>>1]]){
+    if(p[0]<.5||p[1]<.5||p[0]>size.width-.5||p[1]>size.height-.5)continue;
+    if(!erasures.some(mask=>segments(mask,(a,b)=>pointDistanceSquared(p,a,b)<=(mask.width/2+.5)**2)))return true;
+  }
+  return false;
+}
+
 /** Broad phase only: prior erasures are deliberately ignored. */
 export function inkBroadHit(note, geometry, points, diameter) {
   const size = pageSize(geometry);
@@ -152,7 +172,10 @@ function visiblePixels(strokes, erasures, size, probes = null) {
     // already checks the visible intersection. Keep the inexpensive probe
     // coverage shortcut so a sweep wholly inside an old hole is a no-op.
     if (probes) probes = probes.filter(path => !whollyCovered(path, erasures));
-    else strokes = strokes.filter(path => !whollyCovered(path, erasures));
+    else {
+      if(strokes.some(path=>hasVisibleSample(path,erasures,size)))return true;
+      strokes = strokes.filter(path => !whollyCovered(path, erasures));
+    }
   }
   const region = probes ? intersection(bounds(strokes, size), bounds(probes, size)) : bounds(strokes, size);
   if (!region) return false;
@@ -235,6 +258,8 @@ function pathAttributes(path, color) {
     { points: path.points.map(point => `${point[0]},${point[1]}`).join(' '), stroke: color, 'stroke-width': path.width, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
 }
 function svgPath(doc, path, color) {
+  if (path.d) return svgElement(doc, 'path', {d: path.d, stroke: color, 'stroke-width': path.width,
+    fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
   return svgElement(doc, path.points.length === 1 ? 'circle' : 'polyline', pathAttributes(path, color));
 }
 

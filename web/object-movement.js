@@ -1,19 +1,21 @@
+import {readingPointer,toReading} from './view-rotation.js';
 /** Project the latest raw pointer relative to its original grab point. */
 export function axisGesture(start, onChange) {
-  const origin = {clientX:start.clientX, clientY:start.clientY};
-  let raw = origin, shift = start.shiftKey, axis = 'x';
+  const origin = readingPointer(start);
+  let raw = start, shift = start.shiftKey, axis = 'x';
   function current() {
-    const dx = Math.abs(raw.clientX-origin.clientX), dy = Math.abs(raw.clientY-origin.clientY);
+    const point=readingPointer(raw);
+    const dx = Math.abs(point.clientX-origin.clientX), dy = Math.abs(point.clientY-origin.clientY);
     if(dx!==dy) axis = dx>dy?'x':'y';
-    return {clientX:shift&&axis==='y'?origin.clientX:raw.clientX,
-      clientY:shift&&axis==='x'?origin.clientY:raw.clientY, axis:shift?axis:null, pointerId:start.pointerId};
+    return {clientX:shift&&axis==='y'?origin.clientX:point.clientX,
+      clientY:shift&&axis==='x'?origin.clientY:point.clientY, axis:shift?axis:null, pointerId:start.pointerId,buttons:raw.buttons};
   }
   function key(event) {
     if(event.key!=='Shift'||event.shiftKey===shift)return;
     shift=event.shiftKey;onChange(current());
   }
   window.addEventListener('keydown',key,true);window.addEventListener('keyup',key,true);
-  return {point(event){raw=event;shift=event.shiftKey;return current();},close(){
+  return {current,point(event){raw=event;shift=event.shiftKey;return current();},close(){
     window.removeEventListener('keydown',key,true);window.removeEventListener('keyup',key,true);
   }};
 }
@@ -37,7 +39,8 @@ export function installObjectNudge(begin) {
     gesture ||= begin(event);
     if(!gesture)return;
     event.preventDefault();event.stopImmediatePropagation();held.add(event.key);
-    gesture.step(...arrows[event.key]);
+    const delta=toReading(...arrows[event.key]);
+    gesture.step(delta.x,delta.y);
   },true);
   window.addEventListener('keyup',event=>{if(held.delete(event.key)&&!held.size)finish();},true);
   window.addEventListener('pointerdown',()=>finish(),true);

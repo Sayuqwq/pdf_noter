@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import fitz
+from translation_layer import TranslationLayer, styled_run, fit_recording
 from translation_literals import preserves_literals
 from PIL import Image, ImageChops, ImageDraw
 
@@ -574,7 +575,7 @@ def _force_wrap(text, width):
     return re.sub(r'\S+', split_word, text)
 
 
-def _render_target(unit, target, language, box):
+def _render_target(unit, target, language, box, compact=False):
     if not _box(box) or min(box.width, box.height) <= .1:
         return None
     style = unit.body_style or unit.first
@@ -604,6 +605,13 @@ def _render_target(unit, target, language, box):
                     '<br>'.join(html.escape(x) for x in text[label.end():].split('\n')))
         markup = '<div lang="%s">%s</div>' % (lang, content)
         pad = max(3, size*1.5)
+        if compact:
+            run = styled_run(markup, css, fitz.Rect(pad, pad, pad+w, pad+h),
+                             fitz.Rect(0, 0, w+2*pad, h+2*pad), fitz.Rect(0, 0, box.width, box.height),
+                             force_wrap, _text_key, key)
+            if run is not None:
+                return run
+            continue
         with fitz.open() as draft:
             frame = draft.new_page(width=w+2*pad, height=h+2*pad)
             rect = fitz.Rect(pad,pad,pad+w,pad+h)
@@ -626,6 +634,13 @@ def _render_target(unit, target, language, box):
                 # This pinned version uses MuPDF's own subsetter without fontTools.
                 out.subset_fonts()
                 return out.tobytes(garbage=4, deflate=True)
+    if compact:
+        # Unusual script shaping can differ between a Story display list and
+        # its PDF text extraction. Preserve the original verified fallback.
+        fragment = _render_target(unit, target, language, box)
+        if fragment:
+            with fitz.open('pdf', fragment) as old:
+                return old[0].get_displaylist(annots=False)
     return None
 
 
@@ -696,7 +711,7 @@ def _scan_patch(page, unit, grid):
 class _Replacement:
     unit: _Unit
     box: object
-    pdf: bytes
+    pdf: object  # shared-font display list, or a standalone PDF for legacy reflow
     seeds: list
     patches: list
 
@@ -706,8 +721,14 @@ def _would_cover_text(pdf, box, other_glyphs):
     # treating the entire paragraph rectangle as opaque, particularly between lines.
     if not other_glyphs:
         return False
-    with fitz.open('pdf', pdf) as doc:
-        page = doc[0]
+    @contextmanager
+    def target_view():
+        if isinstance(pdf, fitz.DisplayList):
+            yield pdf
+        else:
+            with fitz.open('pdf', pdf) as doc:
+                yield doc[0]
+    with target_view() as page:
         for glyph in other_glyphs:
             part = glyph.rect & box
             if part.width < .16 or part.height < .16:
@@ -719,7 +740,7 @@ def _would_cover_text(pdf, box, other_glyphs):
     return False
 
 
-def _prepare(page, unit, target, target_language, grid):
+def _prepare(page, unit, target, target_language, grid, compact):
     if not (unit.direction_ok or unit.rotation) or unit.first.kind not in ('native', 'ocr'):
         return None, 'unsupported-text-geometry'
     if (not isinstance(target, str) or not target.strip() or len(target) > MAX_TARGET_CHARS
@@ -732,14 +753,17 @@ def _prepare(page, unit, target, target_language, grid):
     target = target.strip()
     if unit.rotation:
         horizontal = fitz.Rect(0,0,box.height,box.width)
-        pdf = _render_target(unit,target,target_language,horizontal)
-        if pdf:
+        pdf = _render_target(unit,target,target_language,horizontal,compact)
+        if pdf and compact:
+            bounds = fitz.Rect(0, 0, box.width, box.height)
+            pdf = fit_recording(pdf, horizontal, bounds, bounds, unit.rotation)
+        elif pdf:
             with fitz.open('pdf',pdf) as src, fitz.open() as out:
                 rotated = out.new_page(width=box.width,height=box.height)
                 rotated.show_pdf_page(rotated.rect,src,rotate=unit.rotation)
                 pdf = out.tobytes(garbage=3,deflate=True)
     else:
-        pdf = _render_target(unit,target,target_language,box)
+        pdf = _render_target(unit,target,target_language,box,compact)
     if not pdf:
         return None, 'target-text-unrenderable'
     others = [g for g in grid.near(box) - set(unit.glyphs()) if g.rect.intersects(box)]
@@ -757,7 +781,7 @@ def _prepare(page, unit, target, target_language, grid):
         if bottom-top < max(2, box.height*.45) or (top,bottom) == (box.y0,box.y1):
             return None, 'protected-text-overlap'
         box = fitz.Rect(box.x0,top,box.x1,bottom)
-        pdf = _render_target(unit,target,target_language,box)
+        pdf = _render_target(unit,target,target_language,box,compact)
         if not pdf or _would_cover_text(pdf,box,others):
             return None, 'protected-text-overlap'
     patches = []
@@ -884,7 +908,7 @@ def _optional_page(page):
     return False
 
 
-def _apply(page, replacements, expected):
+def _apply(page, replacements, expected, shared):
     doc, xref, rotation = page.parent, page.xref, page.rotation
     old_annots = doc.xref_get_key(xref, 'Annots')
     if rotation:
@@ -896,6 +920,20 @@ def _apply(page, replacements, expected):
     _erase(page, replacements)
     if _counter(page) != expected:
         raise ValueError('Source page contents differed from the checked translation copy')
+    if shared is not None:
+        for item in replacements:
+            for patch_box, png in item.patches:
+                page.insert_image(patch_box, stream=png, keep_proportion=False)
+        shared.add_page(page, replacements)
+    else:
+        _legacy_overlay(page, replacements)
+    if old_annots[0] != 'null':
+        doc.xref_set_key(xref, 'Annots', old_annots[1])
+    if rotation:
+        page.set_rotation(rotation)
+
+
+def _legacy_overlay(page, replacements):
     with fitz.open() as overlay:
         layer = overlay.new_page(width=page.rect.width, height=page.rect.height)
         for item in replacements:
@@ -905,13 +943,9 @@ def _apply(page, replacements, expected):
             with fitz.open('pdf', item.pdf) as fragment:
                 layer.show_pdf_page(item.box, fragment)
         page.show_pdf_page(page.rect, overlay)
-    if old_annots[0] != 'null':
-        doc.xref_set_key(xref, 'Annots', old_annots[1])
-    if rotation:
-        page.set_rotation(rotation)
 
 
-def _page_result(page, source_language, target_language, targets, layout_version):
+def _page_result(page, source_language, target_language, targets, layout_version, shared):
     page_index = page.number
     report = {'pageIndex':page_index, 'eligible':0, 'translated':0, 'kept':0, 'skipped':[]}
     def skip(key, reason):
@@ -942,7 +976,7 @@ def _page_result(page, source_language, target_language, targets, layout_version
             if has_layers:
                 skip(unit.id, 'optional-content')
                 continue
-            item, failure = _prepare(local, unit, target, target_language, grid)
+            item, failure = _prepare(local, unit, target, target_language, grid, shared is not None)
             if failure:
                 skip(unit.id, failure)
             else:
@@ -986,7 +1020,7 @@ def _page_result(page, source_language, target_language, targets, layout_version
                         skip(item.unit.id, 'unsafe-ocr-background')
                 proposals = [item for item in proposals if item.unit.id not in rejected]
             if proposals:
-                _apply(page, proposals, _expected(before, proposals))
+                _apply(page, proposals, _expected(before, proposals), shared)
                 report['translated'] = len(proposals)
     if report['translated']:
         report['status'] = 'partial' if report['skipped'] else 'translated'
@@ -1023,14 +1057,15 @@ def build_pdf(source_path, output_path, source_language, target_language, get_tr
     name = None
     pages, reasons = [], Counter()
     try:
-        with fitz.open(str(source)) as doc:
+        with fitz.open(str(source)) as doc, TranslationLayer() as layer:
             if not doc.is_pdf or doc.needs_pass:
                 raise ValueError('An unlocked PDF is required')
             for index in range(len(doc)):
                 targets = get_translations(index)
                 if not isinstance(targets, dict):
                     raise ValueError('Translation page must be an ID-to-text mapping')
-                info = _page_result(doc[index], source_language, target_language, targets, layout_version)
+                info = _page_result(doc[index], source_language, target_language, targets, layout_version,
+                                    layer if layout_version >= 2 else None)
                 pages.append(info)
                 reasons.update(item['reason'] for item in info['skipped'])
                 if info.get('reason'):
@@ -1043,7 +1078,8 @@ def build_pdf(source_path, output_path, source_language, target_language, get_tr
                 fd, name = tempfile.mkstemp(prefix='.translation-', suffix='.pdf', dir=str(output.parent))
                 os.close(fd)
                 if changed:
-                    doc.save(name, garbage=3, deflate=True, encryption=fitz.PDF_ENCRYPT_KEEP)
+                    layer.attach(doc)
+                    doc.save(name, garbage=2, deflate=True, use_objstms=1, encryption=fitz.PDF_ENCRYPT_KEEP)
                 else:
                     shutil.copyfile(str(source), name)
         if name is not None:
@@ -1060,7 +1096,8 @@ def build_pdf(source_path, output_path, source_language, target_language, get_tr
             else:
                 os.link(name, str(output))
         changed_pages = sum(bool(v['translated']) for v in pages)
-        return {'layoutVersion':layout_version, 'pageCount':len(pages), 'pages':pages, 'eligibleSegments':sum(v['eligible'] for v in pages),
+        return {'layoutVersion':layout_version, 'sharedTextLayer': bool(changed and layout_version >= 2),
+                'pageCount':len(pages), 'pages':pages, 'eligibleSegments':sum(v['eligible'] for v in pages),
                 'translatedSegments':changed, 'supplementSegments':supplements, 'keptSegments':sum(v['kept'] for v in pages),
                 'skippedSegments':sum(len(v['skipped']) for v in pages),
                 'translatedPages':changed_pages, 'unchangedPages':len(pages)-changed_pages,

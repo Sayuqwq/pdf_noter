@@ -56,11 +56,22 @@ export function recentCovers(panel) {
       if (!doc.missing && !doc.needsRelink) {
         image.dataset.cover = doc.id + ':' + doc.coverRevision;
         image.dataset.documentId = doc.id;
-        observer.observe(image);
+        if (!panel.hidden) observer.observe(image);
       }
       return image;
     },
+    resume(image) {
+      if (!image.dataset.cover) return;
+      delete image.dataset.failed;
+      observer.observe(image);
+    },
+    unwatch(image) {
+      observer.unobserve(image);
+      visible.delete(image);
+      if (job?.image === image) job.controller.abort();
+    },
     reset() {
+      for (const image of visible) image.removeAttribute('src');
       observer.disconnect(); visible.clear(); job?.controller.abort();
     }
   };

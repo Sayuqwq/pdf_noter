@@ -26,6 +26,9 @@ export function externalPasteHtml(html, text, plain, doc, markdown, richText) {
   if (html) {
     markdown.validate({comment: text, commentHtml: html});
     holder.innerHTML = richText.clipboardHtml(html, doc);
+    // Code editors often expand tabs to spaces in their presentation-only HTML.
+    if (text.includes('\t') && !holder.querySelector(':not(div,p,br)'))
+      return markdown.fromClipboard('', text, true, doc);
     return richText.html(semanticPasteSource(holder, markdown));
   }
   const source = markdown.fromClipboard('', text, false, doc);

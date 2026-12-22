@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$PDFNOTER_SYNC_PYTHON" "$PDFNOTER_SYNC_HOOK"

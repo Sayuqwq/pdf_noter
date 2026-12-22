@@ -1,6 +1,7 @@
 """Independent offline OCR process. The service owns publication and all reader data."""
 import ctypes
 from collections import Counter
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -14,7 +15,7 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import pikepdf
 import pypdfium2 as pdfium
-from layer import normalize, pdf_text, render_chunk, strip_ocr, verify_page
+from layer import normalize, pdf_text, render_chunk, restore_drawing, strip_ocr, verify_page
 from recognize import engine, page_image, read_rows
 
 
@@ -40,6 +41,92 @@ def read(path):
 
 def signature(data):
     return hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True,allow_nan=False).encode()).hexdigest()
+
+
+class ModelUnavailable(RuntimeError):
+    pass
+
+
+def page_failure(stage, error):
+    return {"stage":stage, "reason":str(error)[:500] or type(error).__name__}
+
+
+def page_digest(page):
+    """Compare untouched pages that the native verifier cannot render."""
+    with pikepdf.Pdf.new() as single, tempfile.TemporaryFile() as stream:
+        single.pages.append(page)
+        single.save(stream, deterministic_id=True)
+        stream.seek(0)
+        return hashlib.file_digest(stream, "sha256").digest()
+
+
+def compose_verified(directory, source, stage, profile, load, page_info, progress):
+    report = {"lines":0,"pages":0,"warnings":[],"profile":profile,"providers":[],"noTextPages":[],"failures":[]}
+    failures, line_counts, drawings = {}, {}, {}
+    def composition_failure(index, error):
+        failures[index] = page_failure("compose", error)
+    with tempfile.TemporaryDirectory(dir=directory) as scratch, pikepdf.open(source) as pdf:
+        chunk = []
+        for i in range(len(pdf.pages)):
+            if (directory/"pause").exists():
+                return
+            data = load(i)
+            if data.get("provider") and data["provider"] not in report["providers"]:
+                report["providers"].append(data["provider"])
+            if data["warnings"]:
+                report["warnings"].append({"page":i+1,"reasons":data["warnings"]})
+            if data.get("failure"):
+                failures[i] = data["failure"]
+            elif data["rows"]:
+                chunk.append((i,data))
+                line_counts[i] = len(data["rows"])
+            elif not page_info(i)["lines"]:
+                report["noTextPages"].append(i+1)
+            if len(chunk)==20 or i+1==len(pdf.pages):
+                drawings.update(render_chunk(pdf,chunk,Path(scratch),composition_failure))
+                chunk.clear()
+            progress("compose",i+1)
+
+        while drawings:
+            pdf.save(stage,compress_streams=False)
+            rejected = []
+            with (pikepdf.open(source) as a, pikepdf.open(stage) as b,
+                  pdfium.PdfDocument(source) as orig, pdfium.PdfDocument(stage) as final):
+                if len(a.pages)!=len(b.pages) or len(orig)!=len(final):
+                    raise ValueError("页数发生变化。")
+                for i in range(len(orig)):
+                    if (directory/"pause").exists():
+                        return
+                    record = load(i) if i in drawings else {"rows":[]}
+                    try:
+                        with closing(orig[i]) as pa, closing(final[i]) as pb:
+                            verify_page(a.pages[i],b.pages[i],pa,pb,record)
+                    except (OSError, MemoryError):
+                        raise
+                    except Exception as exc:
+                        if i in drawings:
+                            failures[i] = page_failure("verify",exc)
+                            rejected.append(i)
+                        elif page_digest(a.pages[i]) != page_digest(b.pages[i]):
+                            raise ValueError(f"第 {i+1} 页无法确认已保留原页：{exc}") from exc
+                        else:
+                            failures.setdefault(i,page_failure("verify",exc))
+                    progress("verify",i+1)
+            if not rejected:
+                break
+            for i in rejected:
+                restore_drawing(pdf.pages[i],drawings.pop(i))
+            # Save and check the actual final file after removing rejected overlays.
+
+    report["pages"] = len(drawings)
+    report["lines"] = sum(line_counts[i] for i in drawings)
+    report["failures"] = [dict(page=i+1,**failures[i]) for i in sorted(failures)]
+    if drawings:
+        with stage.open("rb") as stream:
+            report["sha256"]=hashlib.file_digest(stream,"sha256").hexdigest()
+    else:
+        stage.unlink(missing_ok=True)
+    atomic(directory/"result.json",report)
 
 
 def watch_parent(pid):
@@ -111,16 +198,21 @@ def main():
     if mode=="recognize":
         instance=None
         provider=None
+        def start_engine(lang, cpu_only=False):
+            try:
+                return engine(lang,models,cpu_only=cpu_only)
+            except Exception as exc:
+                raise ModelUnavailable(str(exc)) from exc
         def recognize(im, lang):
             nonlocal instance,provider
             if instance is None:
-                instance,provider=engine(lang,models)
+                instance,provider=start_engine(lang)
             try:
                 return instance(im)
             except Exception:
                 if provider=="CPU":
                     raise
-                instance,provider=engine(lang,models,cpu_only=True)
+                instance,provider=start_engine(lang,cpu_only=True)
                 return instance(im)
         with pdfium.PdfDocument(source) as doc, pikepdf.open(source) as pdf:
             if profile=="auto":
@@ -141,13 +233,15 @@ def main():
                             profile="cjk"
                             break
                         if info["candidate"]:
-                            page=doc[i]
                             try:
-                                im,_=page_image(page,info,False)
-                                result=recognize(im,"cjk")
-                                samples.extend(result.txts or [])
-                            finally:
-                                page.close()
+                                with closing(doc[i]) as page:
+                                    im,_=page_image(page,info,False)
+                                    result=recognize(im,"cjk")
+                                    samples.extend(result.txts or [])
+                            except (ModelUnavailable,OSError,MemoryError):
+                                raise
+                            except Exception:
+                                continue  # The recognition pass records page-specific failures.
                     if cjk(" ".join(samples)):
                         profile="cjk"
                     if profile=="en":
@@ -163,25 +257,29 @@ def main():
                 data={"index":i,"key":cfg["key"],"profile":profile,"rows":[],"replace":False,"warnings":[]}
                 if info["counts"].get("uncertain"):
                     data["warnings"].append("存在无法确认的文字区域，已保留")
-                if info["candidate"]:
-                    redo=replacement_proved(pdf,i,info)
-                    if cfg["mode"]=="redo" and info["counts"].get("ocr") and not redo:
-                        data["warnings"].append("旧文字层不能安全移除，已保留")
-                    page=doc[i]
+                if info.get("error"):
+                    data["failure"] = page_failure("inspect",info["error"])
+                elif info["candidate"]:
                     try:
-                        while True:
-                            im,dpi=page_image(page,info,redo)
-                            rows=read_rows(recognize(im,profile),*im.size)
-                            if redo and not covers_old(rows,info,*im.size):
-                                redo=False
-                                data["warnings"].append("新识别未覆盖全部旧行，已保留旧层")
-                                continue
-                            data.update(width=im.width,height=im.height,dpi=dpi,rows=rows,replace=redo,provider=provider)
-                            if any(score<.7 for _,_,score in rows):
-                                data["warnings"].append("含低置信识别行，建议核对")
-                            break
-                    finally:
-                        page.close()
+                        redo=replacement_proved(pdf,i,info)
+                        if cfg["mode"]=="redo" and info["counts"].get("ocr") and not redo:
+                            data["warnings"].append("旧文字层不能安全移除，已保留")
+                        with closing(doc[i]) as page:
+                            while True:
+                                im,dpi=page_image(page,info,redo)
+                                rows=read_rows(recognize(im,profile),*im.size)
+                                if redo and not covers_old(rows,info,*im.size):
+                                    redo=False
+                                    data["warnings"].append("新识别未覆盖全部旧行，已保留旧层")
+                                    continue
+                                data.update(width=im.width,height=im.height,dpi=dpi,rows=rows,replace=redo,provider=provider)
+                                if any(score<.7 for _,_,score in rows):
+                                    data["warnings"].append("含低置信识别行，建议核对")
+                                break
+                    except (ModelUnavailable,OSError,MemoryError):
+                        raise
+                    except Exception as exc:
+                        data["failure"] = page_failure("recognize",exc)
                 atomic(work/f"{i}.json",{"sha256":signature(data),"data":data})
                 progress("recognize",i+1)
         return
@@ -190,49 +288,7 @@ def main():
         if data is None:
             raise ValueError(f"第 {i+1} 页断点无效，请继续任务以重新识别。")
         return data
-    stage=Path(cfg["stage"])
-    report={"lines":0,"pages":0,"warnings":[],"profile":profile,"providers":[],"noTextPages":[]}
-    with tempfile.TemporaryDirectory(dir=directory) as scratch, pikepdf.open(source) as pdf:
-        chunk=[]
-        for i in range(len(pdf.pages)):
-            if (directory/"pause").exists():
-                return
-            data=load(i)
-            if data.get("provider") and data["provider"] not in report["providers"]:
-                report["providers"].append(data["provider"])
-            if data["warnings"]:
-                report["warnings"].append({"page":i+1,"reasons":data["warnings"]})
-            if not data["rows"] and not page_info(i)["lines"]:
-                report["noTextPages"].append(i+1)
-            if data["rows"]:
-                chunk.append((i,data))
-                report["pages"]+=1
-                report["lines"]+=len(data["rows"])
-            if len(chunk)==20 or i+1==len(pdf.pages):
-                render_chunk(pdf,chunk,Path(scratch))
-                chunk.clear()
-            progress("compose",i+1)
-        if report["lines"]:
-            pdf.save(stage,compress_streams=False)
-    if report["lines"]:
-        with pikepdf.open(source) as a,pikepdf.open(stage) as b,pdfium.PdfDocument(source) as orig,pdfium.PdfDocument(stage) as final:
-            if len(a.pages)!=len(b.pages) or len(orig)!=len(final):
-                raise ValueError("页数发生变化。")
-            for i in range(len(orig)):
-                if (directory/"pause").exists():
-                    return
-                pa,pb=orig[i],final[i]
-                try:
-                    verify_page(a.pages[i],b.pages[i],pa,pb,load(i))
-                except Exception as error:
-                    raise ValueError(f"第 {i+1} 页校验失败：{error}") from error
-                finally:
-                    pa.close()
-                    pb.close()
-                progress("verify",i+1)
-        with stage.open("rb") as stream:
-            report["sha256"]=hashlib.file_digest(stream,"sha256").hexdigest()
-    atomic(directory/"result.json",report)
+    compose_verified(directory,source,Path(cfg["stage"]),profile,load,page_info,progress)
 
 if __name__=="__main__":
     try:

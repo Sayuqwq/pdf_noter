@@ -15,6 +15,8 @@ export function createOutlinePanel({onNavigate, onLayoutChange, onExpandedChange
   let pinned = false;
   try { pinned = localStorage.getItem(preference) === 'true'; } catch (_) { /* Storage is optional. */ }
   let isOpen = false, immersive = false, documentId = null, nodes = [], flatNodes = [], branches = [], expanded = new Set(), pageIndex = 0;
+  // Recents hides the panel temporarily. On first open, use the saved pin preference.
+  let reopenPinnedAfterHome = true;
   let visibleNodes = new Map(), highlighted = null, positionY = 0, positionTolerance = 1e-7, selectedTarget = null;
   const width=bindOutlineWidth({area,panel,beginLayout:()=>pinned&&isOpen&&!immersive?beginPinnedResize?.():null,
     save:value=>onWidthChange?.(value)});
@@ -164,14 +166,18 @@ export function createOutlinePanel({onNavigate, onLayoutChange, onExpandedChange
   updateCurrent();
   return {
     showDocument(id, items, expandedIds) {
+      const fromHome = documentId == null;
       if(id!==documentId)width.cancel();
       documentId = id;nodes = build(items);
       const valid = new Set(branches.map(node => node.key));
       expanded = new Set((expandedIds || []).map(String).filter(key => valid.has(key)));
       pageIndex = 0;positionY = 0;positionTolerance = 1e-7;selectedTarget = null;button.disabled = false;render(false);
-      if (pinned && !isOpen) setOpen(true);
+      if (fromHome && pinned && reopenPinnedAfterHome) setOpen(true);
     },
-    hide() { setOpen(false); documentId = null; button.disabled = true;updateCurrent(); },
+    hide() {
+      if (documentId != null) reopenPinnedAfterHome = isOpen;
+      setOpen(false); documentId = null; button.disabled = true; updateCurrent();
+    },
     setPosition(value, y = 0, targetId = null, tolerance = 1e-7) {
       if (!Number.isInteger(value) || value < 0) return;
       pageIndex = value;positionY = Number.isFinite(y) ? Math.max(0, Math.min(1, y)) : 0;

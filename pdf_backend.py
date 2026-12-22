@@ -4,7 +4,6 @@ Only the executor thread may touch fitz objects, including their destruction.
 Public methods return plain Python values or bytes, never engine objects.
 """
 import hashlib
-import bisect
 import gc
 import io
 import json
@@ -33,7 +32,7 @@ import document_files
 BACKUP_VERSION = SIDECAR_VERSION
 CARD_DISPLAY_VERSION = 2
 VIEW_CANVAS_SCALE_RANGE = (.04, 8)
-HIGHLIGHT_STYLES = ("light", "underline", "marker", "double", "dotted", "wave", "textColor", "del", "outline", "handDrawnCircle", "mosaic")
+HIGHLIGHT_STYLES = ("light", "underline", "marker", "double", "dotted", "dashed", "wave", "textColor", "del", "outline", "handDrawnCircle", "mosaic")
 DRAFT_MAX_BYTES = 64 * 1024 * 1024
 
 class ApiError(Exception):
@@ -50,12 +49,62 @@ def timestamp():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
-def digest_file(path):
+def digest_file(path, progress=None):
     result = hashlib.sha256()
     with open(path, "rb") as stream:
+        if progress:
+            total = os.fstat(stream.fileno()).st_size
+            progress("hash", 0, total)
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             result.update(block)
+            if progress:
+                progress("hash", stream.tell(), total)
     return result.hexdigest()
+
+
+def validate_stored_png(path, pixel_limit):
+    """Accept the static RGBA container written by _add_asset across zlib builds."""
+    from PIL import Image
+    size = path.stat().st_size
+    if size > pixel_limit * 5 + 4 * 1024 ** 2:
+        raise ApiError("Archived PNG exceeds the image size limit")
+    with path.open("rb") as stream:
+        if stream.read(8) != b"\x89PNG\r\n\x1a\n":
+            raise ApiError("Invalid archived PNG")
+        saw_data = False
+        saw_profile = False
+        complete = False
+        for index in range(65536):
+            header = stream.read(8)
+            if len(header) != 8:
+                break
+            length = int.from_bytes(header[:4], "big")
+            kind = header[4:]
+            end = stream.tell() + length + 4
+            if end > size:
+                break
+            if index == 0 and kind == b"IHDR" and length == 13:
+                ihdr = stream.read(13)
+                if ihdr[8:] != bytes((8, 6, 0, 0, 0)):
+                    break
+            elif index and kind == b"iCCP" and not saw_profile and not saw_data and length <= 4 * 1024 ** 2:
+                saw_profile = True
+            elif index and kind == b"IDAT":
+                saw_data = True
+            elif saw_data and kind == b"IEND" and length == 0 and end == size:
+                complete = stream.read(4) == b"\xaeB\x60\x82"
+                break
+            else:
+                break
+            stream.seek(end)
+        if not complete:
+            raise ApiError("Invalid static archived PNG structure")
+    with Image.open(path) as image:
+        if image.mode != "RGBA" or image.width * image.height > pixel_limit:
+            raise ApiError("Image exceeds the expected RGBA pixel limits")
+        image.verify()
+    with Image.open(path) as image:
+        image.load()
 
 
 def valid_id(value):
@@ -193,8 +242,11 @@ class PdfBackend:
     PIXEL_LIMIT = 4_000_000
     ASSET_PIXEL_LIMIT = 24_000_000
 
-    def __init__(self, data_dir):
+    def __init__(self, data_dir, *, open_progress=None):
+        self.open_progress = open_progress
+        self.open_outline = None
         self.root = Path(data_dir).resolve()
+        self.temp_dir = self.root / "tmp"
         for folder in (self.root, self.root / "documents", self.root / "assets", self.root / "tmp", self.root / "drafts"):
             folder.mkdir(parents=True, exist_ok=True)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mupdf")
@@ -316,6 +368,16 @@ class PdfBackend:
         self.fitz = fitz
         self.db = sqlite3.connect(str(self.root / "library.sqlite3"))
         self.db.row_factory = sqlite3.Row
+        # Only the owning service may run schema migration and crash recovery.
+        if not self.open_progress:
+            self._initialize_catalog()
+        self.documents = OrderedDict()
+        self.pages = OrderedDict()
+        self.tiles = OrderedDict()
+        self.tile_bytes = 0
+        self.hits = self.misses = self.renders = 0
+
+    def _initialize_catalog(self):
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript("""
@@ -337,11 +399,6 @@ class PdfBackend:
                 self.db.execute("ALTER TABLE documents ADD COLUMN %s %s" % (name, declaration))
         self.db.commit()
         document_files.recover(self)
-        self.documents = OrderedDict()
-        self.pages = OrderedDict()
-        self.tiles = OrderedDict()
-        self.tile_bytes = 0
-        self.hits = self.misses = self.renders = 0
 
     def close(self):
         if not self.closed:
@@ -358,7 +415,7 @@ class PdfBackend:
         self.db.close()
 
     def new_temp(self, suffix=".upload"):
-        descriptor, name = tempfile.mkstemp(dir=str(self.root / "tmp"), suffix=suffix)
+        descriptor, name = tempfile.mkstemp(dir=str(self.temp_dir), suffix=suffix)
         os.close(descriptor)
         return Path(name)
 
@@ -421,13 +478,16 @@ class PdfBackend:
             return page.get_pixmap(matrix=self.fitz.Matrix(scale, scale), alpha=False, annots=False).tobytes("png")
 
     def list_documents(self):
-        return self._call(self._list_documents)
+        rows, last_id = self._call(self._recent_rows)
+        # Checking a disconnected volume can stall stat() for seconds. Never
+        # hold the single render executor while resolving recent file paths.
+        return {"documents": [self._summary(row) for row in rows], "lastDocumentId": last_id}
 
     def preferences(self):
         return self._call(self._preferences)
 
     def _preferences(self):
-        values = dict(self.db.execute("SELECT key, value FROM settings WHERE key IN ('outlinePinned', 'outlineWidth', 'theme', 'colors', 'defaultColor', 'translationLanguages', 'autoSelectionPopup','uiLanguage', 'externalLinksEnabled', 'externalLinkBrowser')"))
+        values = dict(self.db.execute("SELECT key, value FROM settings WHERE key IN ('outlinePinned', 'outlineWidth', 'theme', 'colors', 'defaultColor', 'translationLanguages', 'autoSelectionPopup', 'hideAnnotationPopup', 'alignmentSnap', 'uiLanguage', 'externalLinksEnabled', 'externalLinkBrowser', 'anonymousMode')"))
         try:
             width = int(values.get("outlineWidth", self.DEFAULT_OUTLINE_WIDTH))
         except (TypeError, ValueError):
@@ -443,7 +503,10 @@ class PdfBackend:
         preferences = {"uiLanguage": language if language in ("en", "ja", "ko") else "zh-CN",
                        "externalLinksEnabled": values.get("externalLinksEnabled") != "false",
                        "externalLinkBrowser": values.get("externalLinkBrowser") if values.get("externalLinkBrowser") in BROWSERS else "system",
+                       "anonymousMode": values.get("anonymousMode") == "true",
                        "autoSelectionPopup": values.get("autoSelectionPopup") != "false",
+                       "alignmentSnap": values.get("alignmentSnap") == "true",
+                       "hideAnnotationPopup": values.get("hideAnnotationPopup") == "true",
                 "outlinePinned": values.get("outlinePinned") == "true",
                 "outlineWidth": width if width in self.OUTLINE_WIDTHS else self.DEFAULT_OUTLINE_WIDTH,
                 "theme": values.get("theme") if values.get("theme") in ("white", "warm") else "white",
@@ -475,11 +538,12 @@ class PdfBackend:
         return self._call(self._save_preferences, data)
 
     def _save_preferences(self, data):
-        if (not isinstance(data, dict) or not data or set(data) - {"outlinePinned", "outlineWidth", "theme", "colors", "defaultColor", "translationLanguages", "autoSelectionPopup", "uiLanguage", "externalLinksEnabled", "externalLinkBrowser"}
+        boolean_keys = {"outlinePinned", "autoSelectionPopup", "hideAnnotationPopup", "alignmentSnap", "externalLinksEnabled", "anonymousMode"}
+        if (not isinstance(data, dict) or not data or set(data) - boolean_keys - {"outlineWidth", "theme", "colors", "defaultColor", "translationLanguages", "uiLanguage", "externalLinkBrowser"}
                 or ("uiLanguage" in data and data["uiLanguage"] not in ("zh-CN", "en", "ja", "ko"))
                 or ("externalLinkBrowser" in data and data["externalLinkBrowser"] not in BROWSERS)
                 or ("translationLanguages" in data and not self._valid_language_pair(data["translationLanguages"]))
-                or any(type(data[key]) is not bool for key in ("outlinePinned", "autoSelectionPopup", "externalLinksEnabled") if key in data)
+                or any(type(data[key]) is not bool for key in boolean_keys if key in data)
                 or ("theme" in data and data["theme"] not in ("white", "warm"))):
             raise ApiError("Invalid preferences")
         data = dict(data)
@@ -504,7 +568,7 @@ class PdfBackend:
         with self.db:
             for key, value in data.items():
                 self.db.execute("INSERT OR REPLACE INTO settings VALUES (?,?)",
-                                (key, ("true" if value else "false") if key in ("outlinePinned", "autoSelectionPopup", "externalLinksEnabled")
+                                (key, ("true" if value else "false") if key in boolean_keys
                                  else json.dumps(value) if key in ("colors", "translationLanguages") else value))
         return self._preferences()
 
@@ -516,58 +580,17 @@ class PdfBackend:
 
     def _search_page(self, document_id, index, query, case_sensitive=False, whole_word=False, for_annotation=False):
         page = self._page(document_id, index)
-        if for_annotation or case_sensitive or whole_word:
-            from search_text import search_page
-            return search_page(page, query, case_sensitive, whole_word, self.fitz, across_blocks=for_annotation)
-        bounds = page.rect
-        rotation = page.rotation_matrix
-        results, fragments, previews = [], [], []
-        target = ''.join(query.casefold().split()).replace('-', '')
-        combined = ''
-        # Construct the MuPDF text index once; searches and previews use its
-        # extracted words rather than reparsing the entire page for every hit.
-        textpage = page.get_textpage(flags=self.fitz.TEXTFLAGS_SEARCH)
-        words = textpage.extractWORDS()
-        by_y = sorted(((word[1] + word[3]) / 2, i) for i, word in enumerate(words))
-        centers = [entry[0] for entry in by_y]
+        from search_text import search_page
+        return search_page(page, query, case_sensitive, whole_word, self.fitz,
+                           across_blocks=for_annotation or not (case_sensitive or whole_word))
 
-        def words_in(x0, y0, x1, y1):
-            lo, hi = bisect.bisect_left(centers, y0), bisect.bisect_right(centers, y1)
-            indexes = sorted(index for _, index in by_y[lo:hi]
-                             if x0 <= (words[index][0] + words[index][2]) / 2 <= x1)
-            return [words[index][4] for index in indexes]
-
-        for match in page.search_for(query, textpage=textpage):
-            rect = match * rotation
-            normalized = [rect.x0 / bounds.width, rect.y0 / bounds.height,
-                          rect.width / bounds.width, rect.height / bounds.height]
-            preview = ' '.join(words_in(match.x0 - 60, match.y0 - 3, match.x1 + 60, match.y1 + 3))[:200] or query
-            fragment = ''.join(words_in(match.x0, match.y0, match.x1, match.y1))
-            fragment = ''.join(fragment.casefold().split()).replace('-', '')
-            if fragments and not target.startswith(combined + fragment):
-                results.extend({"pageIndex": index, "rects": [item], "text": text}
-                               for item, text in zip(fragments, previews))
-                fragments, previews, combined = [], [], ''
-            fragments.append(normalized)
-            previews.append(preview)
-            combined += fragment
-            if combined == target or not fragment or not target.startswith(combined):
-                results.append({"pageIndex": index, "rects": fragments, "text": ' '.join(previews)[:200]})
-                fragments, previews, combined = [], [], ''
-            # One extra result tells the scheduler that truncation is required.
-            if len(results) > 5000:
-                break
-        results.extend({"pageIndex": index, "rects": [item], "text": text}
-                       for item, text in zip(fragments, previews))
-        return results
-
-    def _list_documents(self):
-        rows = self.db.execute("SELECT * FROM documents WHERE recent_hidden=0 "
-                               "ORDER BY last_opened_at IS NULL, last_opened_at DESC, id").fetchall()
+    def _recent_rows(self):
+        rows = [dict(row) for row in self.db.execute(
+            "SELECT id,name,page_count,updated_at,source_path,last_opened_at,card_display_version "
+            "FROM documents WHERE recent_hidden=0 ORDER BY last_opened_at IS NULL, last_opened_at DESC, id")]
         last = self.db.execute("SELECT id FROM documents JOIN settings ON documents.id=settings.value "
                                "WHERE key='lastDocumentId' AND recent_hidden=0").fetchone()
-        return {"documents": [self._summary(row) for row in rows],
-                "lastDocumentId": last[0] if last else next((r["id"] for r in rows if r["last_opened_at"]), None)}
+        return rows, last[0] if last else next((r["id"] for r in rows if r["last_opened_at"]), None)
 
     def remove_from_recent(self, document_id):
         return self._call(self._remove_from_recent, document_id)
@@ -610,8 +633,11 @@ class PdfBackend:
         data.setdefault("aiHistory", empty_ai_history())
         result.update(pages=json.loads(row["geometry"]), viewState=json.loads(row["view_state"]) if row["view_state"] else None, **data)
         if opened and row["recent_hidden"]:
-            with self.db:
-                self.db.execute("UPDATE documents SET recent_hidden=0 WHERE id=?", (document_id,))
+            if self.open_progress:
+                result["revealOnVisit"] = True
+            else:
+                with self.db:
+                    self.db.execute("UPDATE documents SET recent_hidden=0 WHERE id=?", (document_id,))
         return result
 
     def visit(self, document_id, card_display_version=None, reopened=False):
@@ -668,8 +694,17 @@ class PdfBackend:
     def _save_view(self, document_id, view):
         row = self._row(document_id)
         required = {"pageIndex", "offsetY", "offsetX", "canvasScale", "outlineExpanded"}
-        if not isinstance(view, dict) or not required <= set(view) or set(view) - required - {"readingMode", "coverSingle", "hiddenAiScopes", "pastAiScopes", "translation", "cleanReading", "showConnectors", "highlightDefaults", "minimap", "layoutReference"}:
+        if not isinstance(view, dict) or not required <= set(view) or set(view) - required - {"readingMode", "coverSingle", "hiddenAiScopes", "pastAiScopes", "translation", "cleanReading", "cleanColumns", "cleanTight", "cleanReturnView", "showConnectors", "highlightDefaults", "minimap", "layoutReference"}:
             raise ApiError("Invalid viewState")
+        if "cleanColumns" in view and (type(view["cleanColumns"]) is not int or not 1 <= view["cleanColumns"] <= 16):
+            raise ApiError("Invalid clean reading column count")
+        if "cleanReturnView" in view:
+            prior = view["cleanReturnView"]
+            if (not view.get("cleanReading") or "cleanColumns" not in view or not isinstance(prior, dict)
+                    or set(prior) != {"canvasScale", "offsetX"} or any(type(v) not in (int, float) for v in prior.values())
+                    or not VIEW_CANVAS_SCALE_RANGE[0] <= prior["canvasScale"] <= VIEW_CANVAS_SCALE_RANGE[1]
+                    or not 0 <= prior["offsetX"] <= 10000):
+                raise ApiError("Invalid reading view before page grid")
         if "layoutReference" in view:
             reference = view["layoutReference"]
             if (not isinstance(reference, dict) or set(reference) != {"paperWidth", "minimapPageWidth"}
@@ -693,7 +728,7 @@ class PdfBackend:
         if row["view_state"]:
             previous = json.loads(row["view_state"])
             view = {**{k: previous[k] for k in ("highlightDefaults", "minimap", "layoutReference") if k in previous}, **view}
-        if any(type(view[key]) is not bool for key in ("cleanReading", "showConnectors") if key in view):
+        if any(type(view[key]) is not bool for key in ("cleanReading", "cleanTight", "showConnectors") if key in view):
             raise ApiError("Invalid annotation visibility")
         if "translation" in view:
             selection = view["translation"]
@@ -728,7 +763,16 @@ class PdfBackend:
                 raise ApiError("Invalid viewState " + key)
         if view["offsetX"] < 0:
             raise ApiError("Invalid viewState offsetX")
-        if not VIEW_CANVAS_SCALE_RANGE[0] <= view["canvasScale"] <= VIEW_CANVAS_SCALE_RANGE[1]:
+        # A fitted slot can devote at most 1/(8*N) of the available width to each gutter.
+        grid = view.get("cleanReading") and view.get("cleanColumns") and (view.get("translation") or {}).get("mode") != "side"
+        maximum = VIEW_CANVAS_SCALE_RANGE[1]
+        if grid:
+            columns = view["cleanColumns"]
+            gutters = 0 if view.get("cleanTight") else (columns - 1) / (8 * columns)
+            maximum = 12 * columns / ((columns + 2) * (1 - gutters))
+            # Older versions could save up to 8 even for a one-column grid.
+            maximum = max(maximum + 1e-8, VIEW_CANVAS_SCALE_RANGE[1])
+        if not VIEW_CANVAS_SCALE_RANGE[0] <= view["canvasScale"] <= maximum:
             raise ApiError("Invalid viewState canvasScale")
         expanded = view["outlineExpanded"]
         if not isinstance(expanded, list) or len(expanded) > 10000 or any(not isinstance(x, str) or len(x) > 1024 for x in expanded):
@@ -747,7 +791,7 @@ class PdfBackend:
         if row["source_path"]:
             stat = path.stat()
             if (stat.st_size, stat.st_mtime_ns) != (row["source_size"], row["source_mtime_ns"]):
-                if digest_file(path) != row["fingerprint"]:
+                if digest_file(path, self.open_progress) != row["fingerprint"]:
                     raise ApiError("PDF 文件已被替换，原批注不会写入不同的文件。请重新打开并核对。", 409)
                 with self.db:
                     self.db.execute("UPDATE documents SET source_size=?,source_mtime_ns=? WHERE id=?",
@@ -764,10 +808,12 @@ class PdfBackend:
                                    allow_import_source=version >= 5, allow_erasures=version >= 6,
                                    allow_ink_only=version >= 7, allow_card_links=version >= 8,
                                    allow_position_links=version >= 9,
-                                   allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17)
+                                   allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, allow_image_link=version >= 18)
         return self._payload_history(data, page_count, version, require_assets=False)
 
     def _read_notes(self, row):
+        if self.open_progress:
+            self.open_progress("notes")
         path = notes_path(self._source(row))
         if not path.exists():
             if row["sidecar_ready"]:
@@ -826,7 +872,8 @@ class PdfBackend:
         source = Path(path).resolve()
         if not source.is_file() or source.suffix.lower() != ".pdf":
             raise ApiError("找不到指定的 PDF 文件。", 404)
-        fingerprint = digest_file(source)
+        initial = source.stat()
+        fingerprint = digest_file(source, self.open_progress)
         row = self.db.execute("SELECT * FROM documents WHERE source_path=? COLLATE NOCASE", (str(source),)).fetchone()
         physical = document_files.physical_key(source)
         if not row and not legacy_id and migrate_legacy:
@@ -891,7 +938,7 @@ class PdfBackend:
                                        allow_card_layout_version=old_data.get("notesVersion", 0) >= 10,
                                        allow_ai=old_data.get("notesVersion", 0) >= 11,
                                        allow_v12=old_data.get("notesVersion", 0) >= 12,
-                                       allow_v13=old_data.get("notesVersion", 0) >= 13, allow_v15=old_data.get("notesVersion", 0) >= 15, allow_v16=old_data.get("notesVersion", 0) >= 16, allow_v17=old_data.get("notesVersion", 0) >= 17)
+                                       allow_v13=old_data.get("notesVersion", 0) >= 13, allow_v15=old_data.get("notesVersion", 0) >= 15, allow_v16=old_data.get("notesVersion", 0) >= 16, allow_v17=old_data.get("notesVersion", 0) >= 17, allow_image_link=old_data.get("notesVersion", 0) >= 18)
             candidate = dict(legacy)
             candidate.update(source_path=str(source), fingerprint=fingerprint, sidecar_ready=0)
             with locked(notes_path(source)):
@@ -918,17 +965,24 @@ class PdfBackend:
                     self.db.execute("UPDATE documents SET physical_key=?,name=?,source_path=? WHERE id=?", (physical,source.name,str(source),row["id"]))
             return self._document(row["id"], opened=True)
         geometry = self._geometry(source)
-        stat = source.stat()
         candidate = {"id": path_id, "source_path": str(source), "fingerprint": fingerprint,
                      "page_count": len(geometry), "sidecar_ready": 0, "updated_at": timestamp()}
         # Validate an existing attachment before adding this PDF to recent files.
-        self._read_notes(candidate)
+        notes = self._read_notes(candidate)
+        stat = source.stat()
+        if (stat.st_size, stat.st_mtime_ns) != (initial.st_size, initial.st_mtime_ns):
+            raise ApiError("加载期间 PDF 已变更，请重新打开。", 409)
+        # Do not publish a recent entry until the client actually accepts this
+        # tab. It can still cancel while transferring data or preparing notes.
+        pending = self.open_progress is not None
         with self.db:
-            self.db.execute("INSERT INTO documents (id,name,page_count,geometry,annotations,revision,updated_at,source_path,fingerprint,sidecar_ready,source_size,source_mtime_ns) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                            (path_id, source.name, len(geometry), json.dumps(geometry), "[]", 0, candidate["updated_at"],
-                             str(source), fingerprint, int(notes_path(source).exists()), stat.st_size, stat.st_mtime_ns))
-            self.db.execute("UPDATE documents SET physical_key=? WHERE id=?", (physical,path_id))
-        return self._document(path_id)
+            self.db.execute("INSERT INTO documents (id,name,page_count,geometry,annotations,revision,updated_at,source_path,fingerprint,sidecar_ready,source_size,source_mtime_ns,physical_key,recent_hidden) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            (path_id, source.name, len(geometry), json.dumps(geometry), "[]", notes["revision"], notes["updatedAt"],
+                             str(source), fingerprint, int(bool(notes["notesVersion"])), stat.st_size, stat.st_mtime_ns, physical, int(pending)))
+        if pending:
+            notes["revealOnVisit"] = True
+        notes.setdefault("aiHistory", empty_ai_history())
+        return dict(self._summary(self._row(path_id)), pages=geometry, viewState=None, **notes)
 
     def _evict_document(self, document_id):
         for key in [key for key in self.pages if key[0] == document_id]:
@@ -973,6 +1027,8 @@ class PdfBackend:
     def _geometry(self, path):
         document = None
         try:
+            if self.open_progress:
+                self.open_progress("parse")
             document = self.fitz.open(str(path), filetype="pdf")
             if not document.is_pdf or document.needs_pass or document.page_count < 1:
                 raise ApiError("Use an unencrypted PDF containing at least one page")
@@ -985,7 +1041,12 @@ class PdfBackend:
                 if not all(math.isfinite(v) and v > 0 for v in (rect.width, rect.height)):
                     raise ApiError("PDF contains an invalid page size")
                 geometry.append({"width": rect.width, "height": rect.height, "rotation": page.rotation})
+                if self.open_progress:
+                    self.open_progress("pages", index + 1, document.page_count)
             del page
+            if self.open_progress:
+                self.open_progress("outline")
+                self.open_outline = outline_items(document, len(geometry), self.fitz)
         except ApiError:
             raise
         except Exception:
@@ -1052,18 +1113,24 @@ class PdfBackend:
         page = self._page(document_id, index)
         bounds = page.rect
         directions = {}
-        line_spans = {}
+        lines = {}
         matrix = page.rotation_matrix
-        flags = self.fitz.TEXTFLAGS_DICT & ~self.fitz.TEXT_PRESERVE_IMAGES
-        for block in page.get_text("dict", flags=flags)["blocks"]:
+        flags = self.fitz.TEXTFLAGS_WORDS & ~self.fitz.TEXT_PRESERVE_IMAGES
+        text_page = page.get_textpage(flags=flags)
+        native_words = page.get_text("words", sort=True, textpage=text_page)
+        # Bound extra glyph dictionaries on unusually dense pages. Both
+        # representations reuse the text page and omit embedded images.
+        precise = len(native_words) <= 50_000 and sum(len(w[4]) for w in native_words) <= 200_000
+        kind = "rawdict" if precise else "dict"
+        for block in page.get_text(kind, flags=flags, textpage=text_page)["blocks"]:
             block_index = block["number"]
             for line_index, line in enumerate(block.get("lines", [])):
                 dx, dy = line.get("dir", (1, 0))
                 directions[(block_index, line_index)] = [dx * matrix.a + dy * matrix.c, dx * matrix.b + dy * matrix.d]
-                line_spans[(block_index, line_index)] = line.get("spans", [])
+                lines[(block_index, line_index)] = line
         words = []
-        native_words = page.get_text("words", sort=True)
-        from text_geometry import mark_rects
+        from text_geometry import mark_rects, word_text_metrics
+        metrics = word_text_metrics(native_words, lines) if precise else {}
         marks = mark_rects(self.fitz, page, native_words)
         for index, word in enumerate(native_words):
             rect = self.fitz.Rect(word[:4]) * page.rotation_matrix
@@ -1073,9 +1140,11 @@ class PdfBackend:
                           "direction": directions.get((word[5], word[6]), [1, 0])})
             if index in marks:
                 words[-1]["markRect"] = marks[index]
+            if index in metrics:
+                words[-1].update(metrics[index])
             # Baseline is a point on the source text line, independent of which
             # selected characters have descenders. Ambiguous spans fall back.
-            spans = line_spans.get((word[5], word[6]), [])
+            spans = lines.get((word[5], word[6]), {}).get("spans", [])
             candidates = []
             for span in spans:
                 box, origin, font_size = span.get("bbox"), span.get("origin"), span.get("size")
@@ -1150,7 +1219,7 @@ class PdfBackend:
         result = {"annotations": json.loads(self._validate_annotations(
             annotations, row["page_count"], allow_import_source=version >= 5, allow_erasures=version >= 6,
             allow_ink_only=version >= 7, allow_card_links=version >= 8, allow_position_links=version >= 9,
-            allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17))}
+            allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, allow_image_link=version >= 18))}
         if ai_history is not None:
             result["aiHistory"] = ai_history
             self._payload_history(result, row["page_count"], version)
@@ -1197,7 +1266,7 @@ class PdfBackend:
                 raise ApiError("Invalid draft metadata")
             self._validate_annotations(draft["annotations"], count, require_assets=require_assets,
                                        allow_card_links=version >= 8, allow_position_links=version >= 9,
-                                       allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17)
+                                       allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, allow_image_link=version >= 18)
             self._payload_history(draft, count, version, require_assets)
             attempt = draft.get("saveAttempt")
             if attempt is not None:
@@ -1207,7 +1276,7 @@ class PdfBackend:
                     raise ApiError("Invalid draft saveAttempt")
                 self._validate_annotations(attempt["annotations"], count, require_assets=require_assets,
                                            allow_card_links=version >= 8, allow_position_links=version >= 9,
-                                           allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17)
+                                           allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, allow_image_link=version >= 18)
                 self._payload_history(attempt, count, version, require_assets)
 
     def save_drafts(self, document_id, data):
@@ -1258,7 +1327,7 @@ class PdfBackend:
 
     def _validate_annotations(self, annotations, count, require_assets=True, allow_notes_overflow=True, allow_text=True,
                               allow_import_source=True, allow_erasures=True, allow_ink_only=True, allow_card_links=True,
-                              allow_position_links=True, allow_card_layout_version=True, allow_ai=True, allow_v12=True, allow_v13=True, allow_v15=True, allow_v16=True, allow_v17=True, complete=True):
+                              allow_position_links=True, allow_card_layout_version=True, allow_ai=True, allow_v12=True, allow_v13=True, allow_v15=True, allow_v16=True, allow_v17=True, allow_image_link=True, complete=True):
         if not isinstance(annotations, list) or len(annotations) > 100000:
             raise ApiError("annotations must be an array with at most 100000 entries")
         identifiers = set()
@@ -1350,6 +1419,8 @@ class PdfBackend:
                 raise ApiError("Unknown annotation type")
             if "erased" in note:
                 raise ApiError("Unsupported annotation erased field")
+            if "stretchImage" in note and (note["type"] != "image" or type(note["stretchImage"]) is not bool):
+                raise ApiError("stretchImage must be a boolean on image annotations")
             if "inkOnly" in note:
                 if not allow_ink_only or note["type"] != "ink" or type(note["inkOnly"]) is not bool:
                     raise ApiError("inkOnly must be a boolean on ink annotations in format v7")
@@ -1424,6 +1495,8 @@ class PdfBackend:
                                 for axis in ("width", "height")) or
                         ("autoHeight" in size and type(size["autoHeight"]) is not bool)):
                     raise ApiError("Annotation cardSize must contain valid width and height and optional autoHeight")
+                if "zoomLevel" in size and (type(size["zoomLevel"]) is not int or not 1 <= size["zoomLevel"] <= 5):
+                    raise ApiError("Annotation cardSize zoomLevel must be an integer from 1 to 5")
                 if "layoutVersion" in size:
                     if not allow_card_layout_version:
                         raise ApiError("Annotation cardSize layoutVersion requires format v10")
@@ -1462,13 +1535,22 @@ class PdfBackend:
                         if (not isinstance(point, list) or len(point) != 2 or
                                 not all(finite_number(v) and 0 <= v <= 1 for v in point)):
                             raise ApiError("Stroke points must contain normalized finite x and y numbers")
+                    if "bezierKnots" in stroke:
+                        knots = stroke["bezierKnots"]
+                        if (not isinstance(knots, list) or not 3 <= len(knots) <= 100_000
+                                or knots[0] != points[0] or knots[-1] != points[-1]
+                                or any(not isinstance(p, list) or len(p) != 2 or
+                                       not all(finite_number(v) and 0 <= v <= 1 for v in p) for p in knots)):
+                            raise ApiError("Bezier knots must be normalized points with matching stroke endpoints")
                     if not finite_number(stroke.get("width")) or not 0 < stroke["width"] <= 100:
                         raise ApiError("Stroke width must be positive and at most 100 points")
                     if "color" in stroke and not validate_color(stroke["color"]):
                         raise ApiError("Stroke color must be a six-digit hex color")
             if "positionLinkId" in note:
                 target = note["positionLinkId"]
-                source_allowed = note["type"] == "highlight" or (allow_v13 and note["type"] in ("region", "ink") and not note.get("inkOnly"))
+                source_allowed = (note["type"] == "highlight" or
+                                  (allow_v13 and note["type"] in ("region", "ink") and not note.get("inkOnly")) or
+                                  (allow_image_link and note["type"] == "image" and note.get("assetId")))
                 if (not allow_v12 or not source_allowed or not valid_annotation_id(target)
                         or target == note["id"] or target in linked_targets or
                         any(note.get(key, "").strip() for key in ("comment", "commentHtml", "commentSource"))):
@@ -1543,8 +1625,8 @@ class PdfBackend:
                         if (not isinstance(record, dict) or record.get("id") != change["id"] or record.get("ai") is not True):
                             raise ApiError("AI history must reference its own annotation")
                         records.append(record)
-            self._validate_annotations(before, count, require_assets=require_assets, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, complete=False)
-            self._validate_annotations(after, count, require_assets=require_assets, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, complete=False)
+            self._validate_annotations(before, count, require_assets=require_assets, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, allow_image_link=version >= 18, complete=False)
+            self._validate_annotations(after, count, require_assets=require_assets, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, allow_image_link=version >= 18, complete=False)
             for change in batch["changes"]:
                 key = change["id"]
                 previous, following = content(change["before"]), content(change["after"])
@@ -1627,7 +1709,15 @@ class PdfBackend:
                 return self._store_vector(path, restoring=True)[0]
             except Exception as error:
                 raise ApiError("无效的 SVG 矢量资源。") from error
-        return self._add_asset(path)["id"]
+        try:
+            validate_stored_png(path, self.ASSET_PIXEL_LIMIT)
+            # Recompressing the same RGBA pixels on another platform can change
+            # their DEFLATE bytes and invalidate all saved and replay asset IDs.
+            key = digest_file(path)
+            os.replace(path, self.root / "assets" / (key + ".png"))
+            return key
+        except Exception as error:
+            raise ApiError("无效的 PNG 图片资源。") from error
 
     def add_vector(self, path, *, browser_preview=False):
         return self._call(self._add_vector, Path(path), browser_preview)
@@ -1809,7 +1899,7 @@ class PdfBackend:
                                                          allow_text=version >= 4, allow_import_source=version >= 5,
                                                          allow_erasures=version >= 6, allow_ink_only=version >= 7,
                                                          allow_card_links=version >= 8, allow_position_links=version >= 9,
-                                                         allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17)
+                                                         allow_card_layout_version=version >= 10, allow_ai=version >= 11, allow_v12=version >= 12, allow_v13=version >= 13, allow_v15=version >= 15, allow_v16=version >= 16, allow_v17=version >= 17, allow_image_link=version >= 18)
                     history = self._payload_history(metadata, document.page_count, version, require_assets=False)
                 finally:
                     document.close()
@@ -1887,6 +1977,7 @@ class PdfBackend:
                                                if self.active_started is not None else 0.)}
         return {"ok": True, "application": "pdf-noter", "apiVersion": 14, "sidecarVersion": SIDECAR_VERSION, "translationLayoutVersion": 3, "engine": "MuPDF / PyMuPDF " + self.fitz.VersionBind,
                 "viewCanvasScaleRange": list(VIEW_CANVAS_SCALE_RANGE),
+                "cleanGridZoomVersion": 1,
                 "workerThreads": 1, "pageCacheEntries": len(self.pages), "pageCacheLimit": self.PAGE_LIMIT,
                 "openDocuments": len(self.documents), "tileCacheEntries": len(self.tiles),
                 "tileCacheBytes": self.tile_bytes, "tileCacheBudget": self.TILE_BUDGET,

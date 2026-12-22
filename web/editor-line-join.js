@@ -1,6 +1,8 @@
+import {readingBounds} from './view-rotation.js';
 // Logical source operations for LeafNote's live Markdown preview. Chromium may
 // include hidden delimiters when editing an adjacent visible text node.
 import {blockSelector as blocks, markSelector as mark, syntaxSelector as token, elementAt} from './editor-source-dom.js';
+import {unwindEmptyLine} from './editor-empty-line.js';
 
 function markedScope(editor, range) {
   if (!range || !editor.contains(range.startContainer) || !editor.contains(range.endContainer)) return null;
@@ -30,11 +32,11 @@ function scrollCaretIntoEditor(editor, caret) {
   const point = editor.ownerDocument.createRange();
   point.setStart(caret.focusNode, caret.focusOffset);
   point.collapse(true);
-  let box = point.getBoundingClientRect();
+  let box = readingBounds(point);
   if (!box.height && caret.focusNode.nodeType === Node.ELEMENT_NODE && caret.focusNode.matches('p,div,li') &&
-      !caret.focusNode.textContent) box = caret.focusNode.getBoundingClientRect();
+      !caret.focusNode.textContent) box = readingBounds(caret.focusNode);
   if (!box.height) return;
-  const viewport = editor.getBoundingClientRect(), scale = viewport.height / editor.offsetHeight;
+  const viewport = readingBounds(editor), scale = viewport.height / editor.offsetHeight;
   if (!scale) return;
   const top = viewport.top + editor.clientTop * scale;
   const bottom = top + editor.clientHeight * scale;
@@ -126,6 +128,7 @@ export function attachMarkdownLineEditing(editor, {selection, controller, onErro
     if (!['deleteContentBackward','deleteContentForward','deleteWordBackward','deleteWordForward','insertText'].includes(kind)) return;
     const caret = selection();
     if (!caret?.rangeCount || controller.atBlockEdge() || blockSelected()) return;
+    if(kind==='deleteContentBackward'&&unwindEmptyLine(editor,caret,controller.change)){event.preventDefault();return;}
     const range = caret.getRangeAt(0);
     const scope = markedScope(editor, range) || markedScope(editor, event.getTargetRanges()[0]);
     if (!scope) return;

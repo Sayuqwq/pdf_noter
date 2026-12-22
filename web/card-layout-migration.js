@@ -1,3 +1,4 @@
+import {readingBounds} from './view-rotation.js';
 import {cardPageIndex,hasCardQuote} from './annotation-links.js';
 import {renderAnnotationContent} from './annotation-editor.js';
 import {CARD_DISPLAY_SCALE,maxCardLayoutWidth,createCardElement,cardDateLabel,setCardMetadata,getCardMinimumSize,proseLines} from './card-dom.js';
@@ -64,9 +65,9 @@ function chromeHeight(card) {
   const body=card.querySelector('.card-body');body.replaceChildren();
   body.style.cssText+=';height:0!important;min-height:0!important;box-sizing:content-box!important';
   card.style.setProperty('min-height','0','important');
-  const rect=card.getBoundingClientRect(),baseWidth=parseFloat(getComputedStyle(card).width);
+  const rect=readingBounds(card),baseWidth=parseFloat(getComputedStyle(card).width);
   const screenScale=rect.width/baseWidth;
-  let height=(body.getBoundingClientRect().top-rect.top)/screenScale;
+  let height=(readingBounds(body).top-rect.top)/screenScale;
   const bodyStyle=getComputedStyle(body);height+=parseFloat(bodyStyle.paddingTop)||0;
   for(let element=body;element;element=element.parentElement){
     const css=getComputedStyle(element);

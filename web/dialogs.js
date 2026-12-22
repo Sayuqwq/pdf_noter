@@ -1,7 +1,7 @@
 import {uiText} from './ui-language.js';
 
 /** App choices are explicit; Escape always cancels without discarding work. */
-export function choose(title, message, options, {exit=false, confirmDelay=0}={}) {
+export function choose(title, message, options, {exit=false, confirmDelay=0, signal}={}) {
   return new Promise(resolve => {
     const dialog = document.createElement('dialog'); dialog.className = 'choice-dialog';
     if(exit)dialog.dataset.exitDialog='';
@@ -10,10 +10,14 @@ export function choose(title, message, options, {exit=false, confirmDelay=0}={})
     const description = document.createElement('p'); description.textContent = message;
     const actions = document.createElement('div'); actions.className = 'dialog-footer';
     let settled = false, delayedButton, deadline = Infinity, timer;
+    const abort = () => finish('cancel');
     const finish = value => {
       if (settled) return;
+      signal?.removeEventListener('abort', abort);
       settled = true; clearTimeout(timer); dialog.close(); dialog.remove(); resolve(value);
     };
+    if (signal?.aborted) return abort();
+    signal?.addEventListener('abort', abort, {once:true});
     for (const [value, label, primary] of options) {
       const button = document.createElement('button'); button.textContent = label;
       button.dataset.choice = value; button.className = primary ? 'primary-button' : 'quiet-button';

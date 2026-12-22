@@ -2,6 +2,7 @@ import {commitAiBatch,stepAiHistory,aiStepTouches} from './ai-history.js';
 import {versionsOf} from './ai-versions.js';
 import {semanticSnapshot} from './document-history.js';
 import {placeBeside,requireInside,stageAnnotationOps} from './ai-annotation-ops.js';
+import {aiBoardLayout} from './ai-board-layout.js';
 import {stageImage} from './ai-image-upload.js';
 import {isSourceOnlyMark} from './annotation-links.js';
 
@@ -23,7 +24,7 @@ function batchSnapshot(note) {
 
 /** Browser tab handles are capabilities for a single open lifetime. All batches
  * act on the live document, including edits the user has not saved to disk. */
-export function createAiBatches({sessions,active,blocked,historyBlocked=blocked,editingIds,measure,validate,install,onRange,onDone}) {
+export function createAiBatches({sessions,active,blocked,historyBlocked=blocked,editingIds,measure,boardMetrics,validate,install,onRange,onDone}) {
   const perSession=new WeakMap();
   function store(s){
     if(!perSession.has(s))perSession.set(s,{open:new Map(),receipts:new Map(),completed:new Map()});
@@ -76,8 +77,24 @@ export function createAiBatches({sessions,active,blocked,historyBlocked=blocked,
     }
     if(name==='get_notes'){
       const page=args.page===undefined?null:pageNumber(args.page,s.doc),offset=Math.max(0,Math.trunc(args.offset||0)),limit=Math.min(100,Math.max(1,Math.trunc(args.limit||30)));
-      const notes=s.notes.filter(n=>page===null||n.pageIndex===page);
-      const bindings=new Map(s.notes.filter(n=>n.positionLinkId).map(n=>[n.positionLinkId,n.id]));
+      let all=s.notes,changes;
+      if(args.batchId!==undefined){
+        const batch=open.get(args.batchId);
+        if(!batch)fail('未找到此标签的进行中批次。');
+        if(batch.busy)fail('本批正在处理上一项请求。');
+        changes=batch.changes;
+        const preview=new Map(all.map(n=>[n.id,n]));
+        for(const {id,after} of changes.values()){
+          if(after)preview.set(id,after);else preview.delete(id);
+        }
+        all=[...preview.values()];
+      }
+      if(args.layoutOnly){
+        if(page===null)fail('查看批注栏布局需要指定页码。');
+        return aiBoardLayout({doc:s.doc,viewState:s.viewState,notes:all},page,{offset,limit,changes,...boardMetrics?.(s)});
+      }
+      const notes=all.filter(n=>page===null||n.pageIndex===page);
+      const bindings=new Map(all.filter(n=>n.positionLinkId).map(n=>[n.positionLinkId,n.id]));
       const records=[];let size=0;
       for(const n of notes.slice(offset,offset+limit)){
         const item={id:n.id,type:n.type,ai:n.ai===true,page:n.pageIndex+1,quote:n.quote,markdownSource:n.commentSource,

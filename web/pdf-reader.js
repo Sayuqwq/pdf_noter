@@ -1,13 +1,17 @@
+import {readingBounds,readingPointer} from './view-rotation.js';
 import {localizeCanvasLabel} from './ui-language.js';
 import { request, RequestError, isAbortError } from './request.js';
 import { applyHighlight, refreshHighlights, finalizeHighlights, textDecorationRect } from './highlight-renderer.js';
-import { mergeTextFragments, selectionTextRect, highlightTextGeometry } from './text-fragments.js';
+import {highlightTextGeometry} from './text-fragments.js';
+import {selectionRects,textLayerOrder,wordSeparator} from './pdf-text-geometry.js';
+import {installPdfTextSelection} from './pdf-text-selection.js';
 import { updateInk, inkHit } from './ink-erasure.js';
 import { createPenPath, createStraightPenPath } from './pen-path.js';
 import {createPageSurface, pageResourcePath} from './page-layout.js';
 import {TranslationPages, translatedAnchorRects} from './translation-reader.js';
 import {captureTopAnchor} from './link-position.js';
 import {TabPreviews} from './tab-previews.js';
+import {DEFER_ANNOTATIONS_AT,highlightGeometryKey} from './tab-annotations.js';
 import {MinimapPages} from './minimap-pages.js';
 import {CameraPages} from './camera-pages.js';
 import {isSourceOnlyMark} from './annotation-links.js';
@@ -63,6 +67,11 @@ const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.b
 function tileKey(documentId, page, scale, tile) {
   return `${documentId}:${page.revision||'source'}:${page.refined?'flow:':''}${page.index}:${scale}:${tile.x}:${tile.y}:${tile.w}:${tile.h}`;
 }
+function updateTilePresentation(page, entry) {
+  const current = entry.revision === page.revision && entry.refined === !!page.refined;
+  entry.img.style.setProperty('--tile-detail', current ? String(Math.round(entry.scale * 1000) + 1) : '0');
+  entry.img.classList.toggle('native-pixels', current && entry.scale === page.nativeScale);
+}
 function visiblePageClip(box, view, scale) {
   return {left:(view.left-box.left)/scale,top:(view.top-box.top)/scale,
     right:(view.right-box.left)/scale,bottom:(view.bottom-box.top)/scale};
@@ -108,6 +117,8 @@ export class PdfReader {
     this.color = '#f6ce60';
     this.penWidth = 2;
     this.pages = [];
+    this.pageWindow = new Set();
+    this.retiredSurfaces = new Set();
     this.annotations = [];
     this.inkNodes = new Map();
     this.searchMatches = new Map();
@@ -174,19 +185,14 @@ export class PdfReader {
     this.onOnline = () => {
       for (const index of this.activePages || []) {
         for(const p of [this.pages[index],this.translation.pages[index]]){
-          if(p&&(p.textFailed||p.tileFailures.size))this.retryPage(index,!!p.revision);
+          if(p?.el&&(p.textFailed||p.tileFailures.size))this.retryPage(index,!!p.revision);
         }
       }
     };
     this.selectionFrame = 0;
     this.onSelectionEnd = e => {
       if (e.button !== 0 || this.tool !== 'select' || !container.contains(e.target)) return;
-      this.cancelSelectionRead();
-      const doc = this.document;
-      this.selectionFrame = requestAnimationFrame(() => {
-        this.selectionFrame = 0;
-        if (doc && doc === this.document && this.tool === 'select') this.readSelection();
-      });
+      this.queueSelectionRead();
     };
     this.onKeyUp = e => {
       if(e.key==='Shift'&&!e.shiftKey&&this.gesture?.straight){this.finishStraightPen();return;}
@@ -196,13 +202,14 @@ export class PdfReader {
       const collapsed = window.getSelection()?.isCollapsed;
       if (this.tool !== 'select' || (!collapsed && e.detail !== 2)) return;
       if(this.isTranslationTarget(e.target)||this.isTranslatedPage(Number(e.target.closest('.pdf-page')?.dataset.pageIndex)))return;
-      let id = e.target.closest('.pdf-annotation:not(.pdf-ink)')?.dataset.id;
+      const id = e.target.closest('.pdf-annotation:not(.pdf-ink)')?.dataset.id;
       // Text stays above translucent marks so dragging through a highlight still selects text.
       // A collapsed click is resolved in page coordinates instead of intercepting pointerdown.
       {
         const el = e.target.closest('.pdf-page');
         if (el) {
-          const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          const point=this.textSelection.clickPoint(e);
+          const r = readingBounds(el), x = (point.clientX - r.left) / r.width, y = (point.clientY - r.top) / r.height;
           const pageIndex=Number(el.dataset.pageIndex);
           // Keep the text layer selectable: resolve a collapsed search click
           // from page geometry instead of making the highlight intercept drags.
@@ -214,20 +221,18 @@ export class PdfReader {
             return;
           }
           const hits=this.sourceHits(pageIndex,x,y,r.width);
-          const highlights=hits.filter(note=>note.type==='highlight');
-          if(highlights.length){
-            const ids=highlights.map(note=>note.id);
-            const selectHighlight=()=>{
-              if(ids.length>1 && this.callbacks.onAnnotationOverlap)this.callbacks.onAnnotationOverlap(ids,{x:e.clientX,y:e.clientY});
+          if(hits.length){
+            const ids=hits.map(note=>note.id);
+            const selectSource=()=>{
+              if(ids.length>1 && this.callbacks.onAnnotationOverlap)this.callbacks.onAnnotationOverlap(ids,{x:point.clientX,y:point.clientY});
               else this.callbacks.onAnnotationSelect?.(ids[0]);
             };
-            const markFirst=!searchSelected && (ids.length>1 || hits[0].type==='highlight');
-            if(this.pdfLinks.click(e,ids,markFirst ? undefined : selectHighlight))return;
-            if(!collapsed)return;
-            if(markFirst){e.stopPropagation();selectHighlight();return;}
+            const linkHighlights=hits.filter(note=>note.type==='highlight').map(note=>note.id);
+            const selectOnClick=hits.length>1||!searchSelected;
+            if(linkHighlights.length && this.pdfLinks.click(e,linkHighlights,selectOnClick ? undefined : selectSource))return;
+            if(collapsed&&selectOnClick){e.stopPropagation();selectSource();return;}
           }
           if(searchSelected){e.stopPropagation();return;}
-          id = hits[0]?.id || id;
         }
       }
       if(!collapsed)return;
@@ -257,9 +262,12 @@ export class PdfReader {
     this.resizeObserver.observe(container);
     if (this.scrollContainer !== container) this.resizeObserver.observe(this.scrollContainer);
     this.translation=new TranslationPages(this);
+    this.textSelection=installPdfTextSelection(this);
   }
 
   async open(doc, {view, restoreAnchor} = {}) {
+    this.textSelection.reset();
+    cancelAnimationFrame(this.firstMarksFrame);this.firstMarksFrame=0;
     this.pdfLinks.forget();
     this.generation++;
     this.tabPreviews.detach(this.document?.id);
@@ -272,9 +280,14 @@ export class PdfReader {
     this.currentPage = clamp(view?.pageIndex || 0, 0, Math.max(0,(doc.pages?.length || 0)-1));
     this.annotations = doc.annotations || [];
     this.inkNodes.clear();
-    this.pages = (doc.pages || []).map((geometry,index)=>createPageSurface(geometry,index));
+    this.pageWindow.clear();
+    this.retiredSurfaces.clear();
+    this.activePages = new Set();
+    this.windowed = doc.pages?.length > 128;
+    this.pages = (doc.pages || []).map((geometry,index)=>this.windowed
+      ? {geometry,index,revision:null,tiles:new Map()} : createPageSurface(geometry,index));
     const fragment = document.createDocumentFragment();
-    for (const p of this.pages) fragment.append(p.el);
+    if(!this.windowed)for (const p of this.pages) fragment.append(p.el);
     this.fit = true;
     this.referenceWidth = Math.max(1, ...this.pages.map(p => p.geometry.width));
     if (view) {
@@ -285,7 +298,7 @@ export class PdfReader {
       workspace?.restoreDocumentScale(this.readingMode, view.canvasScale);
       if (mode !== 'off' && translation.revision) {
         if (mode === 'side') {
-          this.sideReferenceRatio = this.container.clientWidth / workspace.baseWidth;
+          this.sideReferenceRatio = Math.round(workspace.baseWidth / 2) / workspace.baseWidth;
           this.sideColumnRatio = translation.sideColumnRatio || this.sideReferenceRatio;
         }
         this.mountTranslation(mode, translation.revision);
@@ -297,7 +310,20 @@ export class PdfReader {
     if (view && restoreAnchor) restoreAnchor({...view,pageIndex:this.currentPage});
     else this.scrollContainer.scrollTo(0, 0);
     this.tabPreviews.attach(this);
-    this.renderAnnotations();
+    // Delay distant source layers on dense documents, including short books
+    // whose paper elements already exist. The restored viewport is known now.
+    if(this.annotations.length>=DEFER_ANNOTATIONS_AT){
+      let pending=false;
+      for(const note of this.annotations)if(note.type==='highlight'||note.type==='region'||note.type==='ink'){
+        const page=this.pages[note.pageIndex];
+        if(page){page.pendingMarks=true;pending=true;}
+      }
+      if(pending)this.firstMarksFrame=requestAnimationFrame(()=>{
+        this.firstMarksFrame=0;
+        this.schedule();
+      });
+      this.translation.setNotes(this.annotations);
+    }else this.renderAnnotations();
     this.refresh();
     this.callbacks.onPageChange?.(this.currentPage);
   }
@@ -310,14 +336,28 @@ export class PdfReader {
     this.tabPreviews.capture(this, this.pageBudget()-this.tileBytes()-this.cameraPages.bytes-this.minimapPages.bytes);
   }
 
-  fitScale(mode = this.readingMode) {
-    if(this.sideColumnRatio&&this.callbacks.workspace)return this.callbacks.workspace.sideColumnWidth/this.referenceWidth;
-    return Math.max(1, this.container.clientWidth) / (mode === 'double' ? 2 : 1) / this.referenceWidth;
+  fitColumnWidth() {
+    const workspace=this.callbacks.workspace;
+    if(this.cleanGrid)return workspace.gridWidth;
+    if(this.sideColumnRatio && workspace)return workspace.sideColumnWidth;
+    // CSSOM rounds clientWidth after layout zoom. One unit of error per row
+    // would shift reading positions far down a long book.
+    return workspace?.baseWidth ? Math.round(workspace.baseWidth / 2) : Math.max(1,this.container.clientWidth);
+  }
+  get cleanGrid(){return !!this.callbacks.workspace?.sheet?.dataset?.cleanColumns&&!this.sideColumnRatio;}
+  get pageColumns(){
+    if(this.cleanGrid)return Number(this.callbacks.workspace.sheet.dataset.cleanColumns);
+    return this.readingMode==='double'&&!this.sideColumnRatio?2:1;
+  }
+  get pageGap(){return this.callbacks.workspace?.gridMetrics?.gap??0;}
+  fitScale() {
+    const columns=this.pageColumns;
+    return (this.fitColumnWidth()-(columns-1)*this.pageGap)/columns/this.referenceWidth;
   }
 
   get translationView(){return {mode:this.translation.mode,revision:this.translation.revision};}
   get cleanReading(){return this.callbacks.workspace?.sheet?.hasAttribute?.('data-clean-reading') || false;}
-  isTranslatedPage(index){return !!this.pages[index]?.el.hasAttribute('data-translation-covered');}
+  isTranslatedPage(index){return !!this.translation.pages[index] && this.translation.mode!=='side' && this.translation.wantsTranslated(index);}
   isTranslationTarget(node){
     const el=node?.nodeType===1?node:node?.parentElement;
     return !!el&&this.translation.lane.contains(el);
@@ -340,8 +380,13 @@ export class PdfReader {
     }
     this.queue=this.queue.filter(job=>this.pending.get(job.key)===job);
     for(const p of translation.pages){
-      p.revision=revision;p.refined=false;p.layoutChecked=false;p.wanted.clear();p.tileFailures.clear();
+      p.revision=revision;p.refined=false;p.layoutChecked=false;
+      if(!p.el)continue;
+      for(const entry of p.tiles.values())updateTilePresentation(p,entry);
+      p.settledScale=null;
+      p.wanted.clear();p.tileFailures.clear();
       if(p.textController||p.textLoaded||p.textEmpty||p.textFailed){
+        this.textSelection.release(p);
         p.textController?.abort();p.textController=null;p.textLoaded=false;p.textEmpty=false;p.textFailed=false;
         p.words=null;p.text.replaceChildren();delete p.text.dataset.state;p.textStatus.hidden=true;
       }
@@ -349,14 +394,18 @@ export class PdfReader {
         p.tileErrorNotified=false;p.status.classList.remove('is-error');p.status.textContent='正在渲染…';localizeCanvasLabel(p.status);p.status.hidden=p.tiles.size>0;
       }
     }
-    translation.cancelLayoutProbe();translation.revision=revision;this.callbacks.onMinimapRendition?.();this.schedule();return true;
+    translation.cancelLayoutProbe();translation.revision=revision;translation.waitingForPixels=translation.editionVisible;
+    this.callbacks.onMinimapRendition?.();this.schedule();return true;
   }
   applyRefinedPage(p) {
     this.cameraPages.forget(page=>page===p);
     this.tabPreviews.forget(this.document.id, part=>part.revision===p.revision && part.index===p.index && !part.refined);
     for(const [key,job] of this.pending)if(job.page===p){job.controller.abort();this.pending.delete(key);}
     p.refined=true;this.callbacks.onMinimapRendition?.();p.wanted.clear();p.tileFailures.clear();p.tileErrorNotified=false;
+    for(const entry of p.tiles.values())updateTilePresentation(p,entry);
+    p.settledScale=null;
     p.textController?.abort();p.textController=null;
+    this.textSelection.release(p);
     p.textLoaded=false;p.textEmpty=false;p.textFailed=false;p.words=null;
     p.text.replaceChildren();delete p.text.dataset.state;
     this.schedule();
@@ -368,7 +417,7 @@ export class PdfReader {
     this.translation.close();this.sideColumnRatio=0;
     const workspace=this.callbacks.workspace;
     if(workspace){delete workspace.sheet.dataset.translationMode;workspace.setSideLayout(0);}
-    for(const p of this.pages){p.el.removeAttribute('data-translation-covered');p.el.inert=false;}
+    for(const p of this.windowed?this.pageWindow:this.pages){p.el.removeAttribute('data-translation-covered');p.el.inert=false;}
   }
   setTranslationView(view,{preserveSize=true,sideColumnRatio}={}) {
     const mode=view?.mode||'off',revision=view?.revision||'';
@@ -379,9 +428,10 @@ export class PdfReader {
     if(mode==='side'&&!workspace)return false;
     this.tabPreviews.detach(this.document.id);
     if(revision)this.tabPreviews.forget(this.document.id, part=>part.revision && part.revision!==revision);
-    const stage=this.stage.getBoundingClientRect(),scroll=this.scrollContainer,viewport=scroll.getBoundingClientRect();
+    const stage=readingBounds(this.stage),scroll=this.scrollContainer,viewport=readingBounds(scroll);
     const unit=this.callbacks.contentScale?.()||1;
-    const anchor=captureTopAnchor({pages:this.pages,stage,viewport,unit,side:this.readingMode==='double'?this.pages[this.currentPage]?.side:null});
+    const changesColumns=mode==='side'||previous==='side';
+    const anchor=changesColumns?captureTopAnchor({pages:this.pages,stage,viewport,unit,side:this.pageColumns>1?this.pages[this.currentPage]?.side:null}):null;
     const width=workspace?.baseWidth||scroll.clientWidth||1,previousPageWidth=this.pages[this.currentPage]?.layoutBox?.width||width/2;
     const remembered=this.sideWidths.get(this.document);
     this.cancelGesture();this.generation++;this.abortAll();
@@ -391,31 +441,33 @@ export class PdfReader {
     }
     if(mode==='side'){
       this.sideColumnRatio=Number.isFinite(sideColumnRatio)&&sideColumnRatio>0?sideColumnRatio:previous==='side'?this.sideColumnRatio:
-        preserveSize ? previousPageWidth/width : remembered?.ratio||previousPageWidth/width;
+        this.cleanGrid ? .5 : preserveSize ? previousPageWidth/width : remembered?.ratio||previousPageWidth/width;
       this.sideReferenceRatio=previous==='side'?this.sideReferenceRatio:this.singlePageScale*this.referenceWidth/width;
       this.sideWidths.set(this.document,{ratio:this.sideColumnRatio});
       workspace.readingMode('single',false);this.readingMode='single';
     }else this.sideColumnRatio=0;
     this.mountTranslation(mode,revision);
-    this.scale=this.fitScale();this.layout();
-    if(previous==='side' && mode!=='side' && preserveSize){
+    if(changesColumns){
+      this.scale=this.fitScale();this.layout();
+    }
+    if(previous==='side' && mode!=='side' && preserveSize && !this.cleanGrid){
       // A comparison opened from a spread uses that narrower paper column.
       // Convert it back to the regular single column when the comparison closes.
       const pageWidth=this.pages[this.currentPage].layoutBox.width;
       workspace.canvasZoom(workspace.canvasScale*(previousPageWidth/pageWidth));
     }
-    if(anchor&&(mode==='side'||previous==='side')){
+    if(anchor){
       const page=this.getPageClientRect(anchor.pageIndex);
       const top=scroll.scrollTop+(page.top+page.height*anchor.y-viewport.top)/this.scrollRatio();
       workspace?.reserveScrollTarget(top);
       let left=scroll.scrollLeft;
       if(mode==='side'&&previous!=='side'){
-        const translated=this.translation.pages[anchor.pageIndex].el.getBoundingClientRect();
+        const translated=this.translation.clientRect(anchor.pageIndex);
         left+=(translated.left+page.right-viewport.left-viewport.right)/(2*this.scrollRatio());
       }
       scroll.scrollTo({left,top,behavior:'instant'});this.currentPage=anchor.pageIndex;
     }
-    this.schedule();this.callbacks.onGeometry?.(true);return true;
+    this.schedule();this.callbacks.onMinimapRendition?.();this.callbacks.onGeometry?.(true);return true;
   }
 
   mountTranslation(mode,revision) {
@@ -427,7 +479,7 @@ export class PdfReader {
       workspace.setSideLayout(this.sideColumnRatio);
     }
     if(mode==='off')this.translation.close();else this.translation.show(mode,revision);
-    if(mode==='off')for(const p of this.pages){p.el.removeAttribute('data-translation-covered');p.el.inert=false;}
+    if(mode==='off')for(const p of this.windowed?this.pageWindow:this.pages){p.el.removeAttribute('data-translation-covered');p.el.inert=false;}
   }
 
   discardOtherTranslatedTiles(revision) {
@@ -450,12 +502,12 @@ export class PdfReader {
 
   scrollRatio() {
     if (this.callbacks.scrollScale) return this.callbacks.scrollScale();
-    return this.scrollContainer.getBoundingClientRect().width / this.scrollContainer.offsetWidth || 1;
+    return readingBounds(this.scrollContainer).width / this.scrollContainer.offsetWidth || 1;
   }
 
   getViewportRect(container=this.container) {
-    const scroller = this.scrollContainer, r = scroller.getBoundingClientRect(), ratio = this.scrollRatio();
-    const pageArea = container.getBoundingClientRect();
+    const scroller = this.scrollContainer, r = readingBounds(scroller), ratio = this.scrollRatio();
+    const pageArea = readingBounds(container);
     const left = Math.max(pageArea.left, r.left + scroller.clientLeft * ratio);
     const right = Math.max(left, Math.min(pageArea.right, r.left + (scroller.clientLeft + scroller.clientWidth) * ratio));
     const top = r.top + scroller.clientTop * ratio, bottom = top + scroller.clientHeight * ratio;
@@ -466,7 +518,7 @@ export class PdfReader {
   pageAtClientPoint(x, y) {
     const view = this.getViewportRect();
     if (x < view.left || x >= view.right || y < view.top || y >= view.bottom) return null;
-    const stage = this.stage.getBoundingClientRect(), unit = this.callbacks.contentScale?.() || stage.width / this.stage.offsetWidth || 1;
+    const stage = readingBounds(this.stage), unit = this.callbacks.contentScale?.() || stage.width / this.stage.offsetWidth || 1;
     x = (x - stage.left) / unit; y = (y - stage.top) / unit;
     let lo = 0, hi = this.rows.length - 1;
     while (lo <= hi) {
@@ -492,13 +544,13 @@ export class PdfReader {
     const viewport = this.getViewportRect();
     const cx = (viewport.left + viewport.right) / 2, cy = (viewport.top + viewport.bottom) / 2;
     const page = this.pages[this.currentPage];
-    const old = preserveCenter ? page.el.getBoundingClientRect() : null;
+    const old = preserveCenter ? this.getPageClientRect(page.index) : null;
     this.generation++;
     this.abortAll(false);
     this.scale = next;
     this.layout();
     if(old){
-      const fresh=page.el.getBoundingClientRect();
+      const fresh=this.getPageClientRect(page.index);
       this.scrollContainer.scrollLeft+=(fresh.left+(cx-old.left)*fresh.width/old.width-cx)/this.scrollRatio();
       this.scrollContainer.scrollTop+=(fresh.top+(cy-old.top)*fresh.height/old.height-cy)/this.scrollRatio();
     }
@@ -507,14 +559,17 @@ export class PdfReader {
 
   layout() {
     this.layoutRevision=(this.layoutRevision||0)+1;
-    this.singlePageScale=this.sideColumnRatio?this.sideReferenceRatio*(this.callbacks.workspace?.baseWidth||this.scrollContainer.clientWidth)/this.referenceWidth:this.fitScale('single');
-    const paired=this.readingMode==='double', columns=paired?2:1;
-    const slot=this.container.clientWidth/columns;
+    const referenceColumn=this.callbacks.workspace?.baseWidth;
+    this.singlePageScale=(this.sideColumnRatio?this.sideReferenceRatio*(referenceColumn||this.scrollContainer.clientWidth):
+      referenceColumn?Math.round(referenceColumn/2):this.fitColumnWidth())/this.referenceWidth;
+    const columns=this.pageColumns, gap=this.pageGap;
+    const paired=columns===2&&!this.cleanGrid,slot=(this.fitColumnWidth()-(columns-1)*gap)/columns;
     this.stage.dataset.readingMode=this.readingMode;
+    this.stage.toggleAttribute('data-clean-grid',this.cleanGrid);
     this.rows=[];
     for(const p of this.pages){
-      const offset=p.index+(paired&&this.coverSingle?1:0), row=paired?Math.floor(offset/2):p.index;
-      p.side=paired?offset%2:0;p.row=row;p.scale=this.getPageScale(p.index);
+      const offset=p.index+(paired&&this.coverSingle?1:0), row=Math.floor(offset/columns);
+      p.side=offset%columns;p.row=row;p.scale=this.getPageScale(p.index);
       (this.rows[row] ||= {pages:[],top:0,height:0}).pages.push(p);
     }
     let top=0;
@@ -524,29 +579,79 @@ export class PdfReader {
       const width = p.geometry.width * p.scale, height = p.geometry.height * p.scale;
       // A spread shares one spine: left pages end here, right pages start here.
       // Keep page-local geometry unchanged, including mixed sizes and covers.
-      p.layoutBox={left:paired?(p.side?slot:slot-width):(slot-width)/2,top,width,height};
-      Object.assign(p.el.style,{width:`${width}px`,height:`${height}px`,left:`${p.layoutBox.left}px`,top:`${top}px`});
-      p.el.dataset.side=paired?(p.side?'right':'left'):'right';
-      p.el.style.setProperty('--page-layout-scale', this.scale / this.singlePageScale);
-      p.text.style.setProperty('--page-scale', p.scale);
-      this.scaleText(p);
+      const left=paired?(p.side?slot:slot-width):p.side*(slot+gap)+(slot-width)/2;
+      p.layoutBox={left,top,width,height};
+      if(!this.windowed || this.pageWindow.has(p))this.layoutSourceSurface(p);
       }
-      top+=row.height;
+      top+=row.height+gap;
     }
     // unload() leaves a zero-height stage. Every open/layout must replace it:
     // overflowing page elements alone cannot extend backgrounds or notes bounds.
+    if(this.rows.length)top-=gap;
     this.stage.style.minWidth='0';this.stage.style.height=`${top}px`;
     this.translation.layout();
     this.callbacks.onLayout?.(top);
   }
 
+  layoutSourceSurface(p) {
+    const {width,height,left,top}=p.layoutBox;
+    Object.assign(p.el.style,{width:`${width}px`,height:`${height}px`,left:`${left}px`,top:`${top}px`});
+    p.el.dataset.side=this.pageColumns===2&&!this.cleanGrid&&!p.side?'left':'right';
+    p.el.style.setProperty('--page-layout-scale',this.scale/this.singlePageScale);
+    p.text.style.setProperty('--page-scale',p.scale);
+    this.scaleText(p);
+  }
+
+  sourceSurface(p) {
+    if(!p.el)Object.assign(p,createPageSurface(p.geometry,p.index));
+    return p;
+  }
+
+  updatePageWindow(candidates) {
+    const keep=new Set(candidates);
+    const selection=window.getSelection();
+    for(const p of this.pageWindow){
+      if(keep.has(p) || this.gesture?.page===p || this.callbacks.hasTextSelection?.(p.index) ||
+          (!selection?.isCollapsed && p.el.contains(selection?.anchorNode)))continue;
+      this.pdfLinks.detachPage(p);
+      p.el.remove();
+      this.pageWindow.delete(p);
+      if(!p.marks.childElementCount)this.retiredSurfaces.add(p);
+    }
+    for(const p of candidates){
+      if(this.pageWindow.has(p))continue;
+      this.sourceSurface(p);
+      this.layoutSourceSurface(p);
+      if(this.translation.pages[p.index])this.translation.cover(p.index);
+      else if(p.el.inert){p.el.inert=false;p.el.removeAttribute('data-translation-covered');}
+      // Keep the DOM in reading order when scrolling back up.
+      const last=this.stage.lastElementChild;
+      const next=last&&Number(last.dataset.pageIndex)>p.index
+        ? Array.from(this.stage.children).find(el=>Number(el.dataset.pageIndex)>p.index) : null;
+      this.stage.insertBefore(p.el,next);
+      this.pageWindow.add(p);
+      this.retiredSurfaces.delete(p);
+    }
+  }
+
+  releaseRetiredSurfaces() {
+    for(const p of this.retiredSurfaces){
+      if(this.residentSurfaces.has(p)||p.textController||p.tiles.size||p.bitmap.childElementCount||p.text.firstChild)continue;
+      this.retiredSurfaces.delete(p);
+      if(p.marks.childElementCount)continue;
+      // Keep the indexed page and its geometry. The next visit creates fresh
+      // layers after outstanding text, tiles and camera previews have left.
+      p.el=p.bitmap=p.text=p.marks=p.search=p.status=p.textStatus=null;
+    }
+  }
+
   getNotesClientRect(index) {
-    const p=this.pages[index],sheet=this.container.closest('#canvas-sheet');if(!p||!sheet)return null;
-    const s=sheet.getBoundingClientRect(),paired=this.readingMode==='double',mirror=paired&&p.side===0;
-    const width=this.sideColumnRatio?sheet.querySelector('.notes-pane').getBoundingClientRect().width:s.width/(paired?4:2),left=mirror?s.left:s.right-width;
+    const p=this.pages[index],sheet=this.container.closest('#canvas-sheet');if(!p||!sheet||this.cleanGrid)return null;
+    const s=readingBounds(sheet),paired=this.readingMode==='double',mirror=paired&&p.side===0;
+    const width=this.sideColumnRatio?readingBounds(sheet.querySelector('.notes-pane')).width:s.width/(paired?4:2),left=mirror?s.left:s.right-width;
     const first=this.pages[0].side===p.side?this.pages[0]:this.pages[1];
     const last=this.pages.at(-1).side===p.side?this.pages.at(-1):this.pages.at(-2);
-    const stage=this.stage.getBoundingClientRect(),unit=this.callbacks.contentScale?.() || stage.width/this.stage.offsetWidth || 1;
+    const stage=readingBounds(this.stage),unit=this.callbacks.contentScale?.() || stage.width/this.stage.offsetWidth || 1;
     const top=first.row===0?s.top:stage.top+this.rows[first.row].top*unit;
     const bottom=last.row===this.rows.length-1?s.bottom:stage.top+(this.rows[last.row].top+this.rows[last.row].height)*unit;
     return {left,right:left+width,top,bottom,width,height:bottom-top,mirror};
@@ -557,7 +662,7 @@ export class PdfReader {
     return {left,right:left+page.width,top:page.top,bottom:page.bottom,width:page.width,height:page.height,mirror:lane.mirror};
   }
   notesPageAt(y,index=0) {
-    const stage=this.stage.getBoundingClientRect(),unit=this.callbacks.contentScale?.()||stage.width/this.stage.offsetWidth||1;
+    const stage=readingBounds(this.stage),unit=this.callbacks.contentScale?.()||stage.width/this.stage.offsetWidth||1;
     return boardPageAtY(this,(y-stage.top)/unit,index);
   }
   notesHit(x,y) {
@@ -570,6 +675,7 @@ export class PdfReader {
   }
 
   setTool(tool) {
+    this.textSelection.cancel();
     this.cancelGesture();
     this.tool = ['select', 'region', 'pen', 'image', 'eraser'].includes(tool) ? tool : 'select';
     this.container.dataset.tool = this.tool;
@@ -591,14 +697,14 @@ export class PdfReader {
     for(const index of this.activePages||[])this.renderSearch(this.pages[index]);
   }
   renderSearch(p) {
-    if(!p||p.searchVersion===this.searchVersion)return;
+    if(!p?.el||p.searchVersion===this.searchVersion)return;
     p.search.replaceChildren();p.searchVersion=this.searchVersion;
     for(const hit of this.searchMatches.get(p.index)||[])for(const rect of hit.rects){const mark=document.createElement('span');mark.className='pdf-search-hit'+(hit.current?' current':'');mark.dataset.resultIndex=hit.resultIndex;position(mark,rect);p.search.append(mark);}
   }
   previewRegion(note) {
     const page=this.pages[note.pageIndex]; if(!page) return;
     let index=0;
-    for(const mark of page.marks.querySelectorAll('.pdf-mark-region[data-id="'+CSS.escape(note.id)+'"]')) {
+    for(const mark of page.marks?.querySelectorAll('.pdf-mark-region[data-id="'+CSS.escape(note.id)+'"]')||[]) {
       if(mark.dataset.id===note.id && note.rects[index]) position(mark,note.rects[index++]);
     }
     this.translation.previewRegion(note);
@@ -606,7 +712,7 @@ export class PdfReader {
 
   retryPage(index = this.currentPage, translated=false) {
     const p = translated?this.translation.pages[index]:this.pages[index];
-    if (!p || this.destroyed) return;
+    if (!p?.el || this.destroyed) return;
     p.textFailed = false; p.textStatus.hidden = true;
     p.tileFailures.clear(); p.tileErrorNotified = false;
     p.status.classList.remove('is-error');
@@ -661,16 +767,15 @@ export class PdfReader {
   refresh() {
     if (this.destroyed || !this.document || !this.pages.length || this.callbacks.windowResizing?.()) return;
     const motion=this.interactiveZoom;
-    const stage=this.stage.getBoundingClientRect(),unit=this.callbacks.contentScale?.() || stage.width/this.stage.offsetWidth || 1;
+    const stage=readingBounds(this.stage),unit=this.callbacks.contentScale?.() || stage.width/this.stage.offsetWidth || 1;
     const view=this.getViewportRect(this.container);
     let nearest = 0, distance = Infinity, largestOverlap = 0;
     const visible = [], pageRects = new Map();
     const peek=this.translation.mode==='peek';
-    const preferTranslation=peek && this.translation.altHeld;
     const showEdition=this.translation.editionVisible;
     // Peek normally displays only the original. Reading the hidden edition's
     // rectangles on every scroll can force layout of its entire column.
-    const translatedLane=showEdition?this.translation.lane.getBoundingClientRect():null;
+    const translatedLane=showEdition?readingBounds(this.translation.lane):null;
     const translatedView=showEdition?this.getViewportRect(this.translation.lane):null;
     const viewportFor=p=>p.revision?translatedView:view;
     const enabled=p=>p.revision ? showEdition && translatedView.width>0 && this.translation.wantsTranslated(p.index) :
@@ -687,6 +792,14 @@ export class PdfReader {
     const firstRow=Math.max(0,rowAt((view.top-stage.top)/unit)-1);
     const lastRow=Math.min(this.rows.length-1,rowAt((view.bottom-stage.top)/unit)+1);
     const candidates=this.rows.slice(firstRow,lastRow+1).flatMap(row=>row.pages);
+    if(this.windowed)this.updatePageWindow(candidates);
+    if(!this.firstMarksFrame){
+      const pending=candidates.filter(p=>p.pendingMarks);
+      for(const p of pending)this.paintSourceAnnotations(p.index);
+      // Geometry callbacks measure marks. Finish all DOM writes first.
+      for(const p of pending)this.callbacks.onGeometry?.(p.index);
+    }
+    let currentVisible=false;
     for (const p of candidates) {
       const box=p.layoutBox,left=stage.left+box.left*unit,top=stage.top+box.top*unit;
       const r = {left,top,right:left+box.width*unit,bottom:top+box.height*unit,width:box.width*unit,height:box.height*unit};
@@ -700,11 +813,16 @@ export class PdfReader {
       if(other&&enabled(other)){
         const left=translatedLane.left+box.left*unit,right=left+r.width;
         translationVisible=right>translatedView.left&&left<translatedView.right;
-        if(translationVisible){visible.push(other);pageRects.set(other,{...r,left,right});}
+        if(translationVisible){visible.push(this.translation.mount(other));pageRects.set(other,{...r,left,right});}
       }
       const overlap = sourceVisible||translationVisible?Math.max(0,Math.min(r.bottom,view.bottom)-Math.max(r.top,view.top)):0;
+      if(p.index===this.currentPage && overlap>0)currentVisible=true;
       if (overlap > largestOverlap || (overlap>0&&overlap===largestOverlap&&p.index===this.currentPage)) { largestOverlap = overlap; nearest = p.index; }
     }
+    if(this.cleanGrid&&currentVisible)nearest=this.currentPage;
+    if(this.translation.waitingForPixels && !visible.some(p=>p.revision && !p.tiles.size && !p.tileErrorNotified))
+      this.translation.waitingForPixels=false;
+    const preferTranslation=this.translation.waitingForPixels || (peek && this.translation.altHeld);
     if(motion){
       this.refineMovingView(visible,pageRects,viewportFor);
       const bounds=this.callbacks.workspace?.cameraBounds;
@@ -723,7 +841,7 @@ export class PdfReader {
     // planning while the viewport moves. A newly entered page gets first paint.
     const frameKey=[this.generation,this.translation.mode,this.translation.revision,showEdition,
       this.translation.revealed,firstRow,lastRow].join(':');
-    const overview=(this.callbacks.canvasScale?.()??1)<.25;
+    const overview=(this.callbacks.canvasScale?.()??1)*(this.cleanGrid?this.scale/this.singlePageScale:1)<.25;
     // A complete miniature tile has no scroll-dependent source crop. Keep
     // page indication live; reuse the tile plan until the visible set changes.
     const overviewKey=overview?
@@ -740,8 +858,8 @@ export class PdfReader {
     const resources=[];
     for(let i=first;i<=last;i++){
       const page=this.pages[i],copy=this.translation.pages[i];
-      if(enabled(page))resources.push(page);
-      if(copy&&enabled(copy))resources.push(copy);
+      if(enabled(page))resources.push(this.sourceSurface(page));
+      if(copy&&enabled(copy))resources.push(this.translation.mount(copy));
     }
     for(const page of this.residentSurfaces){
       if(retainedSurface(page))continue;
@@ -759,7 +877,7 @@ export class PdfReader {
     let physicalScales, plans;
     // At 8% a spread overview can show more than 48 whole pages. Tiny previews
     // share the same decoded-byte budget, with a separate fixed entry ceiling.
-    this.cacheTileLimit=visible.length>CACHE_TILES?OVERVIEW_TILES:CACHE_TILES;
+    this.cacheTileLimit=this.tileLimit(visible.length);
     // Tile edges can overdraw the viewport. Include that real allocation in the budget.
     for (let attempt = 0; attempt < 8; attempt++) {
       plans = new Map(); physicalScales = new Map(); let cost = 0;
@@ -826,30 +944,50 @@ export class PdfReader {
       // Overview text is unreadable, but thousands of spans and font measures
       // compete with the next input. Restore it at reading size; keep live selection.
       if(overview)this.releaseText(p);
-      else if(!scrolling&&textPages.has(p))this.loadText(p);
       p.wanted = new Set();
       const physicalScale = physicalScales.get(p);
+      const rect=pageRects.get(p);
+      if(rect){
+        // Use the actual display density, before cache budgets or zoom limits.
+        const nativeScale=Math.round(rect.width / p.geometry.width * (window.devicePixelRatio || 1) * 1000)/1000;
+        if(p.nativeScale!==nativeScale){
+          p.nativeScale=nativeScale;
+          for(const entry of p.tiles.values())updateTilePresentation(p,entry);
+        }
+      }
+      let allCached=true;
       for (const tile of plans.get(p) || []) {
         const key = tileKey(this.document.id,p,physicalScale,tile);
         p.wanted.add(key);
         if (p.tiles.has(key)) { this.touch(key); continue; }
+        allCached=false;
         if (!this.pending.has(key) && !p.tileFailures.has(key)) {
           const controller = new AbortController();
           const job = { key, page: p, tile, scale: physicalScale, generation: this.generation, controller, started: false };
           this.pending.set(key, job); this.queue.push(job);
         }
       }
+      if(allCached && p.wanted.size && (p.settledScale!==physicalScale || p.preview))
+        this.settlePageTiles(p,physicalScale);
     }
     for (const [key, job] of this.pending) if (!retainedSurface(job.page) || !job.page.wanted.has(key)) {
       job.controller.abort(); this.pending.delete(key);
     }
     this.queue = this.queue.filter(job => this.pending.get(job.key) === job);
-    if(preferTranslation || this.callbacks.cameraActive?.())this.queue.sort((a,b)=>comparePriority(a.page,b.page));
+    if(showEdition || this.callbacks.cameraActive?.())this.queue.sort((a,b)=>comparePriority(a.page,b.page));
     this.pump();
+    if(!scrolling && !this.translation.waitingForPixels)for(const p of textPages)this.loadText(p);
     this.trimCache();
+    this.releaseRetiredSurfaces();
     this.callbacks.onGeometry?.();
   }
 
+  tileLimit(visible){
+    if(visible<=CACHE_TILES)return CACHE_TILES;
+    // A tall grid can contain more than 256 tiny pages. One slot per visible
+    // paper prevents permanently blank rows; the decoded-byte cap still applies.
+    return this.cleanGrid?Math.max(OVERVIEW_TILES,visible):OVERVIEW_TILES;
+  }
   refineMovingView(visible,rects,viewportFor) {
     // Plan only screen pixels. Text layers, document layout and connector
     // geometry stay on the normal idle path. Never enqueue a trail of scales.
@@ -857,7 +995,7 @@ export class PdfReader {
     const workspace=this.callbacks.workspace;
     const backingScale=workspace?.cameraRasterScale;
     this.activePages=new Set(visible.map(p=>p.index));
-    this.cacheTileLimit=visible.length>CACHE_TILES?OVERVIEW_TILES:CACHE_TILES;
+    this.cacheTileLimit=this.tileLimit(visible.length);
     const candidates=[];
     for(const p of visible){
       if(!p.revision&&this.isTranslatedPage(p.index))continue;
@@ -961,20 +1099,17 @@ export class PdfReader {
       const rect = [t.x / p.geometry.width, t.y / p.geometry.height, t.w / p.geometry.width, t.h / p.geometry.height];
       position(img, rect);
       const entry = { img, url, rect, bytes: img.naturalWidth * img.naturalHeight * 4, page: p, revision:p.revision, refined:!!p.refined, scale: job.scale, motion:this.interactiveZoom };
-      img.style.setProperty('--tile-detail',String(Math.round(job.scale*1000)+1));
+      updateTilePresentation(p,entry);
+      p.settledScale=null;
       p.tiles.set(job.key, entry); this.cache.set(job.key, entry); p.bitmap.append(img);
       if(this.interactiveZoom){
         p.wanted.delete(job.key);
         p.status.hidden=true;
-      }else if([...p.wanted].every(key => p.tiles.has(key))) {
-        p.preview?.remove(); p.preview=null;
-        p.status.hidden = true; p.status.classList.remove('is-error'); p.tileErrorNotified = false;
-        for (const [key, old] of p.tiles) {
-          const keepDetail=old.motion && old.scale>job.scale;
-          if(old.revision!==p.revision || !!old.refined!==!!p.refined || (old.scale!==job.scale&&!keepDetail))this.deleteTile(key);
-        }
-      }
+      }else if(p.wanted.size && [...p.wanted].every(key => p.tiles.has(key)))this.settlePageTiles(p,job.scale);
       this.trimCache();
+      if(p.revision && this.translation.waitingForPixels){
+        this.translation.waitingForPixels=false;this.schedule();
+      }
       if(!this.interactiveZoom)this.cameraPages.remember(entry);
       if(!p.revision){
         if(this.interactiveZoom||this.scrollIdle)p.pendingHighlightRefresh=true;
@@ -984,7 +1119,19 @@ export class PdfReader {
       if (isAbortError(error, controller.signal) || job.generation !== this.generation) return;
       p.tileFailures.add(job.key);
       this.showPageError(p, 'tile', error);
+      if(p.revision && this.translation.waitingForPixels)this.schedule();
     }
+  }
+
+  settlePageTiles(p,scale) {
+    p.preview?.remove(); p.preview=null;
+    p.status.hidden=true; p.status.classList.remove('is-error'); p.tileErrorNotified=false;
+    for(const [key,entry] of p.tiles){
+      const keepDetail=entry.motion && entry.scale>scale;
+      if(entry.revision!==p.revision || entry.refined!==!!p.refined || (entry.scale!==scale && !keepDetail))
+        this.deleteTile(key);
+    }
+    p.settledScale=scale;
   }
 
   async loadText(p) {
@@ -998,13 +1145,18 @@ export class PdfReader {
       if (controller.signal.aborted || this.document?.id !== documentId) return;
       if (!Array.isArray(data.words)) throw new RequestError('文字数据格式有误，请重新打开文档后重试。', { kind: 'data' });
       const fragment = document.createDocumentFragment();
-      // Spatial sorting reverses words inside rotated source lines. Keep the
-      // page's extracted line order, but build each DOM Range in native word order.
-      const lines=new Map();
-      for(const item of data.words.entries()) {const word=item[1],key=`${word.block}:${word.line}`;if(!lines.has(key))lines.set(key,[]);lines.get(key).push(item);}
-      for (const [index, word] of [...lines.values()].flatMap(line=>line.sort((a,b)=>a[1].word-b[1].word))) {
+      // Adjacent pages have no text separator of their own. Keep it outside
+      // the first word so a selection within this page never picks it up.
+      if(p.index&&data.words.length)fragment.append(' ');
+      let previous=null;
+      for (const index of textLayerOrder(data.words)) {
+        const word=data.words[index];
         const span = document.createElement('span');
-        span.textContent = word.text + ' ';
+        // Separators belong between words, never inside a scaled word box.
+        const gap=wordSeparator(previous,word);
+        if(gap)fragment.append(gap);
+        previous=word;
+        span.textContent = word.text;
         span.dataset.rect = JSON.stringify(word.rect);
         span.dataset.line = `${word.block}:${word.line}`;
         span.dataset.wordIndex = String(index);
@@ -1018,10 +1170,13 @@ export class PdfReader {
       p.textFailed = false; p.textStatus.hidden = true;
       p.text.dataset.state = p.textEmpty ? 'empty' : 'ready';
       this.scaleText(p);
+      this.textSelection.loaded();
       // Scans return no words. Do not rebuild every page's annotation DOM for
       // each empty extraction in a zoomed-out overview.
-      if(!p.revision&&p.words.length && this.annotations.some(note=>note.type==='highlight'&&note.pageIndex===p.index)){
-        this.renderAnnotations(p.index);this.callbacks.onGeometry?.(p.index);
+      if(!p.revision&&p.words.length&&!p.pendingMarks){
+        const highlights=this.annotations.filter(note=>note.type==='highlight'&&note.pageIndex===p.index);
+        if(highlights.some(n=>p.highlightGeometry.get(n.id)?.textVersion!==p.textVersion))this.renderAnnotations(p.index);
+        if(highlights.length)this.callbacks.onGeometry?.(p.index);
       }
     } catch (error) {
       if (!isAbortError(error, controller.signal) && this.document?.id === documentId) {
@@ -1057,6 +1212,14 @@ export class PdfReader {
     if (this.selectionFrame) cancelAnimationFrame(this.selectionFrame);
     this.selectionFrame = 0;
   }
+  queueSelectionRead(){
+    this.cancelSelectionRead();
+    const doc=this.document;
+    this.selectionFrame=requestAnimationFrame(()=>{
+      this.selectionFrame=0;
+      if(doc&&doc===this.document&&this.tool==='select')this.readSelection();
+    });
+  }
 
   readSelection() {
     const selection = window.getSelection();
@@ -1075,42 +1238,24 @@ export class PdfReader {
       if (start && this.stage.contains(start) && start !== end) this.callbacks.onError?.(new Error('请在单页内选择文字后添加批注。'));
       return;
     }
-    const pageIndex = Number(start.dataset.pageIndex), pageRect = start.getBoundingClientRect();
-    const range = selection.getRangeAt(0);
-    const fragments = [];
-    for (const span of this.pages[pageIndex].text.children) {
-      const text = span.firstChild;
-      if (!text || !range.intersectsNode(text)) continue;
-      const fragment = document.createRange();
-      fragment.selectNodeContents(text);
-      if (range.startContainer === text) fragment.setStart(text, range.startOffset);
-      if (range.endContainer === text) fragment.setEnd(text, range.endOffset);
-      // Text-node ranges avoid duplicate element rectangles and preserve partial-word selections.
-      for (const rect of fragment.getClientRects()) {
-        const r = normalizedRect(rect, pageRect);
-        if (r[2] < .0001 || r[3] < .0001) continue;
-        const word = this.pages[pageIndex].words?.[Number(span.dataset.wordIndex)];
-        if (!word) continue;
-        const startOffset = range.startContainer === text ? range.startOffset : 0;
-        const endOffset = range.endContainer === text ? range.endOffset : text.length;
-        if(startOffset>=word.text.length || endOffset<=startOffset)continue;
-        const startsWord=startOffset===0,endsWord=endOffset>=word.text.length;
-        const native=selectionTextRect(r,word,startsWord,endsWord);
-        if(native[2]>0&&native[3]>0)fragments.push({...word,rect:native,startsWord,endsWord});
-      }
-    }
-    const geometry = this.pages[pageIndex].geometry;
-    const rects = mergeTextFragments(fragments, [geometry.width, geometry.height]);
-    if (rects.length) this.callbacks.onSelection?.({ pageIndex, rects, quote: selection.toString().trim() });
+    const pageIndex=Number(start.dataset.pageIndex),range=selection.getRangeAt(0);
+    const rects=selectionRects(this.pages[pageIndex],range);
+    if(rects.length)this.callbacks.onSelection?.({pageIndex,rects,quote:range.toString().trim()});
     else this.callbacks.onSelectionCleared?.();
   }
 
   renderAnnotations(pageIndex = null, changedNote = null) {
+    this.paintSourceAnnotations(pageIndex,changedNote);
+    this.translation.setNotes(this.annotations,pageIndex,changedNote);
+  }
+
+  paintSourceAnnotations(pageIndex, changedNote = null) {
     const families=changedNote?new Set():null;
     let insertBefore=null;
     const pages=pageIndex===null?this.pages:[this.pages[pageIndex]].filter(Boolean);
     for (const p of pages){
-      if(!p.marks.childElementCount)continue;
+      if(!changedNote)p.pendingMarks=false;
+      if(!p.marks?.childElementCount)continue;
       if(changedNote){
         const old=[...p.marks.querySelectorAll('.pdf-annotation[data-id="'+CSS.escape(changedNote.id)+'"]')];
         insertBefore=old.at(-1)?.nextSibling||null;
@@ -1126,19 +1271,23 @@ export class PdfReader {
       if (note.type === 'image' || note.type === 'text' || note.type === 'link') continue; // Independent objects have no PDF mark.
       const p = this.pages[note.pageIndex];
       if (!p) continue;
+      // Do not allocate the unseen pages of a long book just for their marks.
+      // A flag (rather than cached note objects) lets edits and undo made
+      // before the first visit take effect when the page enters the window.
+      if(!p.el){p.pendingMarks=true;continue;}
       if (note.type === 'ink') {
         this.renderInkChanges(new Map([[note.id,note]]),false);
       } else {
         let rects = note.rects || [], directions = [], metrics = [];
         if (note.type === 'highlight') {
-          const key = `${note.style||'light'}:${JSON.stringify(rects)}`, cached = p.highlightGeometry.get(note.id);
+          const key=highlightGeometryKey(note),cached=p.highlightGeometry.get(note.id);
           if(cached?.key===key && (!p.words || cached.textVersion===p.textVersion)){rects=cached.rects;directions=cached.directions;metrics=cached.metrics||[];cached.source=note.rects;}
           else if (p.words) {
             const geometry=highlightTextGeometry(rects,p.words,[p.geometry.width,p.geometry.height]);
             rects=geometry.map(item=>textDecorationRect(item.rect,note.style,item.direction,[p.geometry.width,p.geometry.height],item));directions=geometry.map(item=>item.direction);
             metrics=geometry.map(({baseline,fontSize})=>({baseline,fontSize}));
             p.highlightGeometry.set(note.id,{key,rects,directions,metrics,textVersion:p.textVersion,source:note.rects,style:note.style||'light'});
-          }
+          }else p.highlightGeometry.delete(note.id);
         }
         const sourceOnly = note.ai === true && isSourceOnlyMark(note);
         for (const [index,rect] of rects.entries()) {
@@ -1150,6 +1299,7 @@ export class PdfReader {
         mark.title = note.quote || '查看批注'; position(mark, rect);
         if (note.type === 'image' && note.assetId) {
           const img = document.createElement('img'); img.src = `/api/assets/${encodeURIComponent(note.assetId)}`;
+          if(note.stretchImage)img.style.objectFit='fill';
           img.alt = note.quote || '图片批注'; img.draggable = false; mark.append(img);
         }
         p.marks.insertBefore(mark,insertBefore);applyHighlight(mark,note,rect,p,directions[index],metrics[index]);
@@ -1157,8 +1307,7 @@ export class PdfReader {
       }
       }
     }
-    for(const p of pages)if(p.marks.childElementCount&&(!families||families.size))finalizeHighlights(p,families);
-    this.translation.setNotes(this.annotations,pageIndex,changedNote);
+    for(const p of pages)if(p.marks?.childElementCount&&(!families||families.size))finalizeHighlights(p,families);
   }
 
   sourceHits(pageIndex,x,y,screenWidth) {
@@ -1170,6 +1319,15 @@ export class PdfReader {
         x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh))).reverse();
   }
 
+  commitInkChanges(notes,changes,pages) {
+    this.annotations=notes;
+    this.callbacks.onMinimapNotes?.(pages);
+    // Projected pages may be detached. Update their index without tearing
+    // down the text and highlights on the currently visible pages.
+    this.translation.indexNotes(notes,pages);
+    this.renderInkChanges(changes);
+  }
+
   /** Ink previews update only their SVGs; PDF highlights and text stay mounted. */
   renderInkChanges(changes,project=true) {
     if(project)this.translation.updateInk(changes);
@@ -1177,6 +1335,7 @@ export class PdfReader {
       let svg=this.inkNodes.get(id);
       const p=note&&this.pages[note.pageIndex];
       if(!p||note.type!=='ink'){svg?.remove();this.inkNodes.delete(id);continue;}
+      this.sourceSurface(p);
       if(!svg){svg=document.createElementNS(svgNS,'svg');svg.classList.add('pdf-ink','pdf-annotation');svg.dataset.id=id;this.inkNodes.set(id,svg);}
       svg.dataset.inkOnly=String(note.inkOnly===true);
       svg.setAttribute('viewBox',`0 0 ${p.geometry.width} ${p.geometry.height}`);
@@ -1194,22 +1353,24 @@ export class PdfReader {
     if(this.gesture?.straight){
       e.preventDefault();
       if(!e.shiftKey){this.finishStraightPen();return;}
-      const g=this.gesture,rect=g.page.el.getBoundingClientRect();
+      const g=this.gesture,rect=readingBounds(g.page.el);
       try{
-        g.penPath.add([clamp((e.clientX-rect.left)/rect.width),clamp((e.clientY-rect.top)/rect.height)]);
+        g.penPath.add([clamp((readingPointer(e).clientX-rect.left)/rect.width),clamp((readingPointer(e).clientY-rect.top)/rect.height)]);
         this.schedulePenPreview(g);
       }catch(error){this.cancelGesture();this.callbacks.onError?.(error);}
       return;
     }
     if(this.callbacks.beforeGesture?.()===false)return;
     e.preventDefault();
-    const page = this.pages[Number(el.dataset.pageIndex)], rect = el.getBoundingClientRect();
-    const point = [clamp((e.clientX - rect.left) / rect.width), clamp((e.clientY - rect.top) / rect.height)];
+    const page = this.pages[Number(el.dataset.pageIndex)], rect = readingBounds(el);
+    const point = [clamp((readingPointer(e).clientX - rect.left) / rect.width), clamp((readingPointer(e).clientY - rect.top) / rect.height)];
     const preview = document.createElement('div'); preview.className = 'pdf-gesture-preview'; preview.style.setProperty('--mark-color', this.color);
     const straight=this.tool==='pen'&&e.shiftKey;
     let penPath=null,penLine=null;
     if (this.tool === 'pen') {
-      penPath=(straight?createStraightPenPath:createPenPath)(point,page.geometry);
+      penPath = straight ? createStraightPenPath(point, page.geometry) : createPenPath(point, page.geometry, {
+        width: rect.width, height: rect.height, pen: e.pointerType === 'pen', pixelRatio:window.devicePixelRatio,
+      });
       const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('viewBox', `0 0 ${page.geometry.width} ${page.geometry.height}`); svg.setAttribute('preserveAspectRatio', 'none');
       penLine=document.createElementNS(svgNS,'path');penLine.setAttribute('d',penPath.preview());penLine.setAttribute('fill','none');penLine.setAttribute('stroke',this.color);penLine.setAttribute('stroke-width',this.penWidth);penLine.setAttribute('stroke-linecap','round');penLine.setAttribute('stroke-linejoin','round');svg.append(penLine);preview.append(svg);
     }
@@ -1236,10 +1397,10 @@ export class PdfReader {
     const g = this.gesture;
     if (!g || g.pointerId !== e.pointerId) return;
     e.preventDefault();
-    const rect = g.page.el.getBoundingClientRect();
+    const rect = readingBounds(g.page.el);
     if(g.straight){
       if(!e.shiftKey){this.finishStraightPen();return;}
-      g.penPath.hover([clamp((e.clientX-rect.left)/rect.width),clamp((e.clientY-rect.top)/rect.height)]);
+      g.penPath.hover([clamp((readingPointer(e).clientX-rect.left)/rect.width),clamp((readingPointer(e).clientY-rect.top)/rect.height)]);
       this.schedulePenPreview(g);return;
     }
     if (g.tool === 'pen') {
@@ -1248,13 +1409,13 @@ export class PdfReader {
       try{
         const samples=e.getCoalescedEvents?.()||[];
         for(const sample of [...samples,e]){
-          if(Number.isFinite(sample.clientX)&&Number.isFinite(sample.clientY))
-            g.penPath.add([clamp((sample.clientX-rect.left)/rect.width),clamp((sample.clientY-rect.top)/rect.height)]);
+          if(Number.isFinite(readingPointer(sample).clientX)&&Number.isFinite(readingPointer(sample).clientY))
+            g.penPath.add([clamp((readingPointer(sample).clientX-rect.left)/rect.width),clamp((readingPointer(sample).clientY-rect.top)/rect.height)]);
         }
         this.schedulePenPreview(g);
       }catch(error){this.cancelGesture();this.callbacks.onError?.(error);}
     } else {
-      g.points[1]=[clamp((e.clientX-rect.left)/rect.width),clamp((e.clientY-rect.top)/rect.height)];
+      g.points[1]=[clamp((readingPointer(e).clientX-rect.left)/rect.width),clamp((readingPointer(e).clientY-rect.top)/rect.height)];
       position(g.preview,boundsForPoints(g.points,0));
     }
   }
@@ -1265,13 +1426,13 @@ export class PdfReader {
     if(g.straight){if(!e.shiftKey)this.finishStraightPen();return;}
     this.pointerMove(e);
     if(this.gesture!==g)return;
-    let points;
-    try{points=g.penPath?g.penPath.finish():g.points;}
+    let points = g.points, bezierKnots;
+    try{if(g.penPath)({points, bezierKnots} = g.penPath.finishStroke());}
     catch(error){this.cancelGesture();this.callbacks.onError?.(error);return;}
-    this.commitGesture(g,points);
+    this.commitGesture(g,points,bezierKnots);
   }
 
-  commitGesture(g,points) {
+  commitGesture(g,points,bezierKnots) {
     if(this.gesture!==g)return;
     const rect = boundsForPoints(points);
     const tooSmall = rect[2] * g.page.geometry.width * g.page.scale < 4 && rect[3] * g.page.geometry.height * g.page.scale < 4;
@@ -1279,7 +1440,12 @@ export class PdfReader {
     // Separate clicks already distinguish a deliberate short line from a tap.
     if (tooSmall && !g.straight) return;
     const note = { type: g.tool === 'pen' ? 'ink' : g.tool, pageIndex: g.page.index, rects: [rect], color: g.color, quote: g.tool === 'pen' ? '手写批注' : '区域批注' };
-    if (g.tool === 'pen') {note.strokes = [{ points, color: g.color, width: g.width }];if(g.inkOnly){note.inkOnly=true;note.quote='';}}
+    if (g.tool === 'pen') {
+      const stroke = {points, color: g.color, width: g.width};
+      if (bezierKnots?.length > 2) stroke.bezierKnots = bezierKnots;
+      note.strokes = [stroke];
+      if(g.inkOnly){note.inkOnly=true;note.quote='';}
+    }
     this.callbacks.onCreateAnnotation?.(note);
   }
 
@@ -1295,7 +1461,7 @@ export class PdfReader {
   scrollToPage(index) {
     const p = this.pages[clamp(Math.trunc(index), 0, Math.max(0, this.pages.length - 1))];
     if (!p) return;
-    const cr = this.getViewportRect(), pr = p.el.getBoundingClientRect();
+    const cr = this.getViewportRect(), pr = this.getPageClientRect(p.index);
     this.scrollContainer.scrollTop += (pr.top - cr.top - 34) / this.scrollRatio();
     if(pr.left<cr.left || pr.right>cr.right)this.scrollContainer.scrollLeft+=(pr.left-cr.left)/this.scrollRatio();
     this.currentPage=p.index;this.callbacks.onPageChange?.(p.index);
@@ -1304,14 +1470,21 @@ export class PdfReader {
   scrollToAnnotation(note) {
     const p = this.pages[note.pageIndex], r = note.rects?.[0];
     if (!p) return;
-    const cr = this.getViewportRect(), pr = p.el.getBoundingClientRect();
+    const cr = this.getViewportRect(), pr = this.getPageClientRect(p.index);
     this.scrollContainer.scrollTop += (pr.top + (r ? r[1] + r[3] / 2 : .1) * pr.height - cr.top - cr.height / 2) / this.scrollRatio();
     if (r) this.scrollContainer.scrollLeft += (pr.left + (r[0] + r[2] / 2) * pr.width - cr.left - cr.width / 2) / this.scrollRatio();
     this.schedule();
   }
-  getPageClientRect(index) { return this.pages[index]?.el.getBoundingClientRect() || null; }
+  getPageClientRect(index) {
+    const page=this.pages[index];
+    if(!page?.layoutBox)return null;
+    if(page.el?.isConnected)return readingBounds(page.el);
+    const stage=readingBounds(this.stage),box=page.layoutBox;
+    const unit=this.callbacks.contentScale?.() || stage.width/this.stage.offsetWidth || 1;
+    return new DOMRect(stage.left+box.left*unit,stage.top+box.top*unit,box.width*unit,box.height*unit);
+  }
   getAnnotationRects(note) {
-    const cached = note.type==='highlight' && this.pages[note.pageIndex]?.highlightGeometry.get(note.id);
+    const cached = note.type==='highlight' && this.pages[note.pageIndex]?.highlightGeometry?.get(note.id);
     return cached?.source===note.rects && cached.style===(note.style||'light') ? cached.rects : note.rects || [];
   }
   getAnchorClientRect(note) {
@@ -1358,6 +1531,7 @@ export class PdfReader {
     const selection = window.getSelection();
     if (selection?.isCollapsed !== false || !selection.anchorNode || (!p.text.contains(selection.anchorNode)&&
       !(p.revision&&p.text.firstChild&&selection.containsNode(p.text,true)))) {
+      this.textSelection.release(p);
       if (p.text.firstChild) p.text.replaceChildren();
       p.textLoaded = false;
       p.words = null;
@@ -1370,6 +1544,8 @@ export class PdfReader {
   }
   clearCache() { this.minimapPages.trim(0);this.cameraPages.clear();for (const key of this.cache.keys()) this.deleteTile(key); }
   unload() {
+    this.textSelection.reset();
+    cancelAnimationFrame(this.firstMarksFrame);this.firstMarksFrame=0;
     clearTimeout(this.zoomPlanTimer);this.zoomPlanTimer=0;
     this.pdfLinks.forget();
     this.cancelSelectionRead();
@@ -1382,10 +1558,12 @@ export class PdfReader {
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0; this.pages = []; this.rows = []; this.annotations = []; this.document = null;this.inkNodes.clear();
     this.searchMatches.clear();this.searchInput=null;this.searchLength=0;this.searchSelected=-1;this.searchVersion++;
-    this.activePages = new Set(); this.stage.replaceChildren(); this.stage.style.height = '0px';
+    this.activePages = new Set(); this.pageWindow.clear(); this.retiredSurfaces.clear(); this.stage.replaceChildren(); this.stage.style.height = '0px';
     this.callbacks.onLayout?.(0);
   }
   destroy() {
+    this.textSelection.destroy();
+    cancelAnimationFrame(this.firstMarksFrame);this.firstMarksFrame=0;
     clearTimeout(this.zoomPlanTimer);this.zoomPlanTimer=0;
     this.pdfLinks.destroy();
     this.cancelSelectionRead();
@@ -1409,6 +1587,7 @@ export class PdfReader {
     document.removeEventListener('pointerdown', this.onOutsidePenClick, true);
     document.removeEventListener('keydown', this.onPenKeyDown);
     document.removeEventListener('keyup', this.onKeyUp);
+    this.pageWindow.clear();this.retiredSurfaces.clear();
     this.stage.remove(); this.eraserInput.remove(); this.pages = []; this.rows = []; this.document = null;this.inkNodes.clear();
   }
 }

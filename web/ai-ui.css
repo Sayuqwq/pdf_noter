@@ -13,7 +13,7 @@
 }
 #ai-scope-outlines [data-state=editing] { stroke:rgba(79,161,216,.68) }
 #ai-scope-outlines [data-state=completed] { stroke:rgba(226,157,84,.7) }
-#canvas-viewport[data-camera-zoom] #ai-scope-outlines path { stroke-dasharray:none }
+#canvas-viewport[data-camera-zoom] #ai-scope-outlines [data-scope-id] { stroke-dasharray:none }
 :root { --ai-current-bg:#dce9fb; --ai-note-bg:#eff5ff; --ai-note-border:#a0b6d5; --ai-accent:#6487b6 }
 :root[data-theme=warm] { --ai-current-bg:#e3dfea; --ai-note-bg:#f0efee; --ai-note-border:#aea9c2; --ai-accent:#827799 }
 #cards .note-card.ai-note,.bookx-card-measure .note-card.ai-note,.position-link.ai-note {

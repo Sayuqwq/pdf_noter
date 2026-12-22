@@ -54,7 +54,7 @@ export function createTranslationPanel({getSession, api, applyView, updateRevisi
   const node = id => document.getElementById('translation-' + id);
   const panel = node('panel'), button = node('button'), variants = node('variant'), mode = node('mode');
   const source = node('from'), target = node('to');
-  const watches = new Map(), exporting=new Set();
+  const watches = new Map(), transfers=new Map();
   let owner = null, pair = ['en','zh-Hans'], draft = off(), report = null, requestNumber = 0, reportRequest = 0;
   const importFile = node('import-file');
   let filePicker = null, replacement = null;
@@ -108,9 +108,11 @@ export function createTranslationPanel({getSession, api, applyView, updateRevisi
     variants.disabled = !items.length;
     mode.value = draft.revision ? draft.mode : 'overlay';
     mode.disabled = !draft.revision;
-    const pending=exporting.has(base(s)+'/'+draft.revision);
-    node('export').disabled=!draft.revision||pending;
-    node('export').textContent=pending?'正在准备导出…':'导出此副本';
+    const pending=transfers.get(base(s)+'/'+draft.revision);
+    node('export').disabled=!draft.revision||Boolean(pending);
+    node('export').textContent=pending==='export'?'正在准备导出…':'导出此副本';
+    node('compact').disabled=!draft.revision||Boolean(pending);
+    node('compact').textContent=uiText(pending==='compact'?'正在压缩…':'压缩此译本');
     const importing = Boolean(watches.get(s)?.importing);
     node('import').disabled = importing;
     node('import').textContent = importing ? '正在核对译本…' : '导入译本…';
@@ -299,26 +301,36 @@ export function createTranslationPanel({getSession, api, applyView, updateRevisi
       else throw error;
     } finally {watch.preparing=false;node('prepare').disabled=node('confirm').disabled=false;}
   }
-  node('export').onclick=async()=>{
+  async function transfer(action) {
     const s=owner,revision=variants.value;
     if(!s||!catalog(s).variants.some(item=>item.revision===revision))return;
     const prefix=base(s)+'/'+revision;
-    if(exporting.has(prefix))return;
-    exporting.add(prefix);sync();
+    if(transfers.has(prefix))return;
+    transfers.set(prefix,action);sync();
     try{
-      const {id}=await post(prefix+'/exports',{}), url=prefix+'/exports/'+id;
+      const {id}=await post(prefix+'/exports',action==='compact'?{mode:'compact'}:{}), url=prefix+'/exports/'+id;
       for(;;){
         const result=await api(url);
         if(result.state==='failed')throw Error(result.error||'译本导出失败。');
         if(result.state==='ready'){
+          if(action==='compact'){
+            const {before,after,reclaimed}=result.compact;
+            const mib=bytes=>(bytes/1048576).toFixed(1);
+            await refresh(s);
+            notify(uiText('译本大小：{0} → {1} MiB',mib(before),mib(after))+
+              (reclaimed?'':uiText('。数据库空间暂未回收，可稍后再次压缩。')));
+            break;
+          }
           const link=document.createElement('a');link.href=url+'/file';link.download=result.filename;
           document.body.append(link);link.click();link.remove();notify('已准备下载 '+result.filename);break;
         }
         await new Promise(resolve=>setTimeout(resolve,350));
       }
     }catch(error){reportError(error);}
-    finally{exporting.delete(prefix);if(owner===s)sync();}
-  };
+    finally{transfers.delete(prefix);if(owner===s)sync();}
+  }
+  node('export').onclick=()=>transfer('export');
+  node('compact').onclick=()=>transfer('compact');
   node('prepare').onclick=()=>prepare(false).catch(reportError);
   node('confirm').onclick=()=>prepare(true).catch(reportError);
   node('copy').onclick=async()=>{

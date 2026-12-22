@@ -1,64 +1,73 @@
-import {createObjectTarget,indexObjectTargets} from './object-targets.js';
+import {createObjectTarget} from './object-targets.js';
 import {cardPlacementPage} from './board-geometry.js';
 import {normalizeSearchText,projectSearchText} from './search-object-text.js';
 
-function cardText(note) {
-  if (!note.commentHtml && !note.legacy?.tip) return normalizeSearchText(note.comment||'');
+export function objectText(note,part) {
+  if(part==='link')return normalizeSearchText(note.description||'');
+  if(!note.commentHtml&&!note.legacy?.tip&&!(note.comment||'').includes('%%'))return normalizeSearchText(note.comment||'');
   const probe=document.createElement('div');
   globalThis.LeafRichText.render(probe,note);
   return projectSearchText(probe).text;
 }
 
-// Keep the tab's unsaved text in the reader. Only sorted page/height pairs go
-// to the search worker so its cancellation checkpoints include every category.
-export function searchObjects(session, reader, criteria, linkTitle) {
-  if (!criteria.cards && !criteria.links) return [];
-  const candidates = [];
-  for (const note of session.notes) {
-    const link = note.type === 'link';
-    if (link ? !criteria.links : !criteria.cards) continue;
-    const part = link ? 'link' : 'card';
-    const target = createObjectTarget(note,part);
-    if (!target) continue;
-    const pageIndex = cardPlacementPage(reader, note);
-    if (pageIndex < criteria.startPage || pageIndex > criteria.endPage) continue;
-    const ref = note.cardPageIndex ?? note.pageIndex;
-    const page = reader.pages[pageIndex]?.layoutBox, base = reader.pages[ref]?.layoutBox;
-    const y = page && base ? (base.top + (note.position?.y || 0) * reader.getPageScale(ref) - page.top) / page.height : 0;
-    candidates.push({note, part, target, pageIndex, y});
+export function searchCandidates(session,reader,criteria){
+  const candidates=[];
+  for(const note of session.notes){
+    const part=note.type==='link'?'link':'card';
+    if(note.type==='image'||(part==='link'?!criteria.links:!criteria.cards))continue;
+    const target=createObjectTarget(note,part);
+    if(!target)continue;
+    const pageIndex=cardPlacementPage(reader,note);
+    if(pageIndex<criteria.startPage||pageIndex>criteria.endPage)continue;
+    const ref=note.cardPageIndex??note.pageIndex;
+    const page=reader.pages[pageIndex]?.layoutBox,base=reader.pages[ref]?.layoutBox;
+    const y=page&&base?(base.top+(note.position?.y||0)*reader.getPageScale(ref)-page.top)/page.height:0;
+    candidates.push({note,part,target,pageIndex,y});
   }
-  candidates.sort((a,b) => a.pageIndex - b.pageIndex || a.y - b.y);
-  const escaped = criteria.query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, ' ');
-  const pattern = new RegExp(escaped,criteria.caseSensitive ? 'gu' : 'giu');
-  const segmenters = new Map();
-  const lookup=criteria.links ? indexObjectTargets(session.notes) : null;
-  const hits = [];
-  for (const {note,part,target,pageIndex,y} of candidates) {
-    const title=part==='link'?normalizeSearchText(linkTitle(note,lookup)):'';
-    const description=part==='link'?normalizeSearchText(note.description||''):'';
-    const text=part==='link'?[title,description].filter(Boolean).join(' '):cardText(note);
-    pattern.lastIndex = 0;
-    let match, boundaries;
-    while ((match = pattern.exec(text))) {
-      const start = match.index, end = pattern.lastIndex;
-      if (criteria.wholeWord) {
-        if (!boundaries) {
-          const locale = /[\u3040-\u30ff]/.test(text) ? 'ja' : 'und';
-          if (!segmenters.has(locale)) segmenters.set(locale,new Intl.Segmenter(locale,{granularity:'word'}));
-          boundaries = new Set([text.length]);
-          for (const word of segmenters.get(locale).segment(text)) boundaries.add(word.index);
+  return candidates.sort((a,b)=>a.pageIndex-b.pageIndex||a.y-b.y);
+}
+
+export function createTextMatcher(criteria){
+  const {query}=criteria,words=query.match(/\S+/gu);
+  const leading=query.length-query.trimStart().length,trailing=query.length-query.trimEnd().length;
+  const expression=words?' '.repeat(leading)+words.map(word=>word.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')).join('\\s+')+' '.repeat(trailing):' '.repeat(query.length);
+  const pattern=new RegExp(expression,criteria.caseSensitive?'gu':'giu'),segmenters=new Map();
+  return function* find(text){
+    if(!query)return;
+    let boundaries;
+    for(const match of text.matchAll(pattern)){
+      const start=match.index,end=start+match[0].length;
+      if(criteria.wholeWord&&words){
+        if(!boundaries){
+          const locale=/[\u3040-\u30ff]/.test(text)?'ja':'und';
+          if(!segmenters.has(locale))segmenters.set(locale,new Intl.Segmenter(locale,{granularity:'word'}));
+          boundaries=new Set([text.length]);
+          for(const word of segmenters.get(locale).segment(text))boundaries.add(word.index);
         }
-        if (!boundaries.has(start) || !boundaries.has(end)) continue;
+        if(!boundaries.has(start+leading)||!boundaries.has(end-trailing))continue;
       }
-      let field=part==='link'?'lines':'body',fieldText=text,offset=0;
-      if(part==='link'&&end<=title.length){field='title';fieldText=title;}
-      else if(part==='link'&&start>=(title?title.length+1:0)){
-        field='description';fieldText=description;offset=title?title.length+1:0;
-      }
-      hits.push({pageIndex,y,rects:[],noteId:note.id,target,field,start:start-offset,end:end-offset,fieldText,
-        text:text.slice(Math.max(0,start-32),end+48)});
-      // The service publishes at most 5000 rows. One extra detects truncation.
-      if (hits.length === 5001) return hits;
+      yield {start,end};
+    }
+  };
+}
+
+export function* objectMatches(candidate,find){
+  const {note,part,target,pageIndex,y}=candidate,fieldText=objectText(note,part);
+  for(const {start,end} of find(fieldText)){
+    yield {pageIndex,y,rects:[],noteId:note.id,target,field:part==='link'?'description':'body',start,end,fieldText,
+      text:fieldText.slice(Math.max(0,start-32),end+48)};
+  }
+}
+
+// Only page/height pairs go to the search worker. Its result display limit
+// does not apply to the transaction that replaces all matching objects.
+export function searchObjects(session,reader,criteria){
+  if(!criteria.cards&&!criteria.links)return [];
+  const find=createTextMatcher(criteria),hits=[];
+  for(const candidate of searchCandidates(session,reader,criteria)){
+    for(const hit of objectMatches(candidate,find)){
+      hits.push(hit);
+      if(hits.length===5001)return hits;
     }
   }
   return hits;

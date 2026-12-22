@@ -26,6 +26,7 @@ export const styles = `
 .leafnote-richtext pre {font:0.866667em/1.6 Consolas,monospace;white-space:pre-wrap;border-radius:4px;background:#eeeee4;padding:8px;margin:6px 0}
 .leafnote-richtext code {font-family:Consolas,monospace} .leafnote-richtext pre code {font:inherit}
 .leafnote-richtext a {text-decoration:underline;color:#216b97}
+.leafnote-richtext img {max-width:100%;height:auto;vertical-align:middle}
 .leafnote-richtext blockquote {margin:6px 0;padding-inline-start:10px;border-inline-start:3px solid #b4cbb6}
 .leafnote-richtext blockquote[data-leafnote-indent] {padding:0!important;margin:0 0 0 2em!important;border:0!important;min-width:0}
 .leafnote-richtext [data-checked] {list-style-type:none}

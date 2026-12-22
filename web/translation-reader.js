@@ -1,3 +1,4 @@
+import {readingBounds} from './view-rotation.js';
 import {imageUrl} from './image-formats.js';
 import {createPageSurface} from './page-layout.js';
 import {updateInk} from './ink-erasure.js';
@@ -36,14 +37,14 @@ export class TranslationPages {
       const page=event.target.closest('.translation-page');
       if(page){reader.currentPage=Number(page.dataset.pageIndex);reader.callbacks.onPageChange?.(reader.currentPage);}
     });
-    this.pages=[];this.notes=new Map();this.ink=new Map();
-    this.mode='off';this.revision='';this.revealed=null;this.altKeys=new Set();
+    this.pages=[];this.mounted=new Set();this.waitingForPixels=false;this.notes=new Map();this.ink=new Map();
+    this.mode='off';this.revision='';this.revealed=null;this.altKeys=new Set();this.editorAltKeys=new Set();
   }
   close() {
     this.reader.pdfLinks.forget();
     this.cancelLayoutProbe();
     this.stopAlt();this.cancelReveal();this.lane.remove();this.lane.replaceChildren();
-    this.pages=[];this.notes.clear();this.ink.clear();
+    this.pages=[];this.mounted.clear();this.waitingForPixels=false;this.notes.clear();this.ink.clear();
     this.mode='off';this.revision='';
   }
   show(mode,revision) {
@@ -52,17 +53,33 @@ export class TranslationPages {
     if(this.revision!==revision || !this.pages.length){
       this.cancelLayoutProbe();
       this.ink.clear();
-      this.pages=this.reader.pages.map(p=>createPageSurface(p.geometry,p.index,revision));
-      const fragment=document.createDocumentFragment();
-      for(const p of this.pages)fragment.append(p.el);
-      this.lane.replaceChildren(fragment);
+      // Thumbnails need page identity and geometry, not the full-size DOM or text layer.
+      this.pages=this.reader.pages.map(({geometry,index})=>({geometry,index,revision,tiles:new Map()}));
+      this.mounted.clear();this.lane.replaceChildren();
     }
     this.mode=mode;this.revision=revision;this.lane.dataset.mode=mode;
-    const parent=this.reader.callbacks.workspace?.sheet||this.reader.container;
+    this.waitingForPixels=this.editionVisible;
+    const parent=this.reader.callbacks.workspace?.paperLayer||this.reader.container;
     if(this.lane.parentElement!==parent)parent.append(this.lane);
     this.setNotes(this.reader.annotations);
     if(mode==='overlay'||mode==='peek')this.listenAlt();
     for(const p of this.pages)this.cover(p.index);
+  }
+  mount(page) {
+    if(!page.el){
+      Object.assign(page,createPageSurface(page.geometry,page.index,page.revision));
+      this.mounted.add(page);
+      this.layoutPage(page);
+      this.cover(page.index);
+      this.lane.append(page.el);
+    }
+    return page;
+  }
+  clientRect(index) {
+    const rect=this.reader.getPageClientRect(index);
+    if(!rect || this.mode==='off')return null;
+    const offset=readingBounds(this.lane).left-readingBounds(this.reader.stage).left;
+    return new DOMRect(rect.left+offset,rect.top,rect.width,rect.height);
   }
   cancelLayoutProbe() {
     clearTimeout(this.probeTimer);this.probeTimer=0;
@@ -99,26 +116,30 @@ export class TranslationPages {
     },180);
   }
   layout() {
-    if(this.mode==='off')return;
-    for(const p of this.pages){
-      const source=this.reader.pages[p.index],box=source.layoutBox;
-      p.layoutBox=box;p.scale=source.scale;
-      Object.assign(p.el.style,{left:`${box.left}px`,top:`${box.top}px`,width:`${box.width}px`,height:`${box.height}px`});
-      p.el.style.setProperty('--page-layout-scale',this.reader.scale/this.reader.singlePageScale);
-      this.reader.scaleText(p);
-    }
+    for(const p of this.mounted)this.layoutPage(p);
   }
-  setNotes(notes,index=null,preview=null) {
+  layoutPage(p) {
+    const source=this.reader.pages[p.index],box=source.layoutBox;
+    p.layoutBox=box;p.scale=source.scale;
+    Object.assign(p.el.style,{left:`${box.left}px`,top:`${box.top}px`,width:`${box.width}px`,height:`${box.height}px`});
+    p.el.style.setProperty('--page-layout-scale',this.reader.scale/this.reader.singlePageScale);
+    this.reader.scaleText(p);
+  }
+  indexNotes(notes,indices,preview=null) {
     if(this.mode==='off')return;
-    if(index===null)this.notes.clear();else this.notes.delete(index);
+    if(indices===null)this.notes.clear();else for(const i of indices)this.notes.delete(i);
     for(const original of notes){
       const note=preview?.id===original.id?preview:original;
-      if((index!==null&&note.pageIndex!==index)||note.type==='text'||note.type==='link'||note.surface==='notes')continue;
+      if((indices&&!indices.has(note.pageIndex))||note.type==='text'||note.type==='link'||note.surface==='notes')continue;
       let list=this.notes.get(note.pageIndex);
       if(!list)this.notes.set(note.pageIndex,list=[]);
       list.push(note);
     }
-    for(const p of index===null?this.pages:[this.pages[index]])if(p?.projected){this.release(p);this.paint(p);}
+  }
+  setNotes(notes,index=null,preview=null) {
+    if(this.mode==='off')return;
+    this.indexNotes(notes,index===null?null:new Set([index]),preview);
+    for(const p of index===null?this.mounted:[this.pages[index]])if(p?.projected){this.release(p);this.paint(p);}
   }
   release(p) {
     if(!p.projected)return;
@@ -144,6 +165,7 @@ export class TranslationPages {
         p.marks.append(mark);
       }else if(note.type==='image'&&note.assetId){
         const mark=this.mark(note,'image'),image=document.createElement('img');
+        if(note.stretchImage)image.style.objectFit='fill';
         image.src=imageUrl(note);image.alt='';image.draggable=false;
         place(mark,rects[0]);mark.append(image);p.marks.append(mark);
       }else if(note.type==='region'){
@@ -158,7 +180,7 @@ export class TranslationPages {
   }
   previewRegion(note){
     let i=0;
-    for(const mark of this.pages[note.pageIndex]?.marks.children||[]){
+    for(const mark of this.pages[note.pageIndex]?.marks?.children||[]){
       if(mark.dataset.noteId===note.id&&note.rects?.[i])place(mark,note.rects[i++]);
     }
   }
@@ -196,29 +218,39 @@ export class TranslationPages {
     // The chosen layer owns the whole page, including areas awaiting a tile.
     const showing = this.wantsTranslated(index);
     const covered = showing && this.mode !== 'side';
-    if (p.el.inert !== covered) {
+    if (p.el && p.el.inert !== covered) {
       p.el.inert = covered; p.el.toggleAttribute('data-translation-covered',covered);
     }
-    if (translated.el.hidden === showing) translated.el.hidden = !showing;
+    if (translated.el && translated.el.hidden === showing) translated.el.hidden = !showing;
   }
   syncAlt(){
     this.reader.pdfLinks.forget();
+    this.waitingForPixels=this.editionVisible;
     for(const p of this.pages)this.cover(p.index);
     this.refreshOriginals();
   }
   stopAlt(){
     this.altEvents?.abort();this.altEvents=null;
+    this.editorAltKeys.clear();
     if(this.altHeld){this.altKeys.clear();this.syncAlt();}
+  }
+  suspendEditorAlt(){
+    if(!this.altHeld)return;
+    for(const code of this.altKeys)this.editorAltKeys.add(code);
+    this.altKeys.clear();this.syncAlt();
   }
   listenAlt(){
     const controller=this.altEvents=new AbortController(), opts={signal:controller.signal,capture:true};
-    const reset=()=>{if(this.altHeld){this.altKeys.clear();this.syncAlt();}};
+    const reset=()=>{this.editorAltKeys.clear();if(this.altHeld){this.altKeys.clear();this.syncAlt();}};
     window.addEventListener('keydown',e=>{
       if(!['AltLeft','AltRight'].includes(e.code)||e.shiftKey||e.ctrlKey||e.metaKey||e.isComposing||e.getModifierState('AltGraph'))return;
+      if(document.getElementById('annotation-composer')){this.editorAltKeys.add(e.code);return;}
+      if(e.repeat||this.editorAltKeys.has(e.code))return;
       const was=this.altHeld;this.altKeys.add(e.code);
       if(!was)this.syncAlt();
     },opts);
     window.addEventListener('keyup',e=>{
+      this.editorAltKeys.delete(e.code);
       if(this.altKeys.delete(e.code)&&!this.altHeld)this.syncAlt();
     },opts);
     window.addEventListener('blur',reset,opts);

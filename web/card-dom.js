@@ -1,15 +1,32 @@
 import {localizeCanvasLabel} from './ui-language.js';
 import {hasCardQuote} from './annotation-links.js';
+import {BOARD_SIDE_MARGIN} from './board-geometry.js';
 
 // Saved card dimensions and rich contents use the original 15 px layout grid.
 export const CARD_TEXT_SIZE = 12;
 export const CARD_DISPLAY_SCALE = CARD_TEXT_SIZE / 15;
 export const CARD_DISPLAY_VERSION = 2;
+// Zoom never changes the stored, untransformed card dimensions or its anchor.
+export const CARD_ZOOM_PERCENT = Object.freeze([60,80,100,120,140]);
+export const DEFAULT_CARD_ZOOM = 3;
+export function cardZoomLevel(note) {
+  const level=note?.cardSize?.zoomLevel;
+  return Number.isInteger(level)&&level>=1&&level<=CARD_ZOOM_PERCENT.length?level:DEFAULT_CARD_ZOOM;
+}
+export function cardDisplayScale(note,level=cardZoomLevel(note)) {
+  return CARD_DISPLAY_SCALE*(CARD_ZOOM_PERCENT[level-1]/100);
+}
+export function withCardZoom(size,level) {
+  const result={...size};
+  if(level===DEFAULT_CARD_ZOOM)delete result.zoomLevel;
+  else result.zoomLevel=level;
+  return result;
+}
 
 // Lane width and its two 12 px margins are in board coordinates. The CSS
 // width limit is applied before transforming the card into those coordinates.
 export function maxCardLayoutWidth(laneWidth,renderScale) {
-  return Math.max(1,(laneWidth-24)/renderScale);
+  return Math.max(1,(laneWidth-2*BOARD_SIDE_MARGIN)/renderScale);
 }
 
 // Shared by live cards, imports and offscreen size measurement.
@@ -20,9 +37,9 @@ export function createCardElement(icon=()=>'<svg class="icon" viewBox="0 0 24 24
 }
 export const cardTypeName=type=>({highlight:'文',region:'区',ink:'绘',image:'图',text:'无'}[type]||'文');
 export const cardTypeLabel=type=>({highlight:'文字批注',region:'区域批注',ink:'手绘笔记',image:'图片批注',text:'无源批注'}[type]||'批注');
-export function cardDateLabel(note) {
-  const date=new Date(note.updatedAt||note.createdAt);
-  return Number.isNaN(date.getTime())?'刚刚':date.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'});
+const shortDate = new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit'});
+export function cardDateLabel(note,date=new Date(note.updatedAt||note.createdAt)) {
+  return Number.isNaN(date.getTime())?'刚刚':shortDate.format(date);
 }
 export function setCardMetadata(card,note) {
   card.classList.toggle('ai-note',note.ai===true);
@@ -30,7 +47,7 @@ export function setCardMetadata(card,note) {
   const page=card.querySelector('.card-page');page.textContent=`P. ${note.pageIndex+1}`;page.disabled=note.type==='text';
   page.title=page.disabled?`创建于第 ${note.pageIndex+1} 页`:'定位原文';
   const quote=card.querySelector('.card-quote');quote.textContent=note.quote||'';quote.hidden=!hasCardQuote(note);quote.removeAttribute('title');
-  const date=card.querySelector('.card-date'),value=new Date(note.updatedAt||note.createdAt);date.textContent=cardDateLabel(note);
+  const date=card.querySelector('.card-date'),value=new Date(note.updatedAt||note.createdAt);date.textContent=cardDateLabel(note,value);
   for(const element of [type,page,card.querySelector('.card-meta-slot'),card.querySelector('.card-drag-strip')])localizeCanvasLabel(element);
   date.title=Number.isNaN(value.getTime())?'刚刚':value.toLocaleString('zh-CN');
 }

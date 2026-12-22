@@ -1,29 +1,53 @@
-// Chromium can round a fractional CSS-zoom scroll maximum differently between
-// the compositor and scroll chaining. Let native scrolling run first; only hand
-// off a wheel that moved neither an inner scroller nor the shared viewport.
-export function installCardWheelFallback(viewport,{uiScale=()=>1,blocked=()=>false}={}) {
-  let pending=null,frame=0;
-  viewport.addEventListener('wheel',event=>{
-    if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY||blocked())return;
-    const scroller=event.target.closest?.('.card-scroll,.editor-body-viewport>.rich-editor');if(!scroller)return;
-    const direction=Math.sign(event.deltaY),positions=[];
-    for(let node=event.target;node&&node!==viewport;node=node.parentElement){
-      if(!(node instanceof HTMLElement))continue;
-      const css=getComputedStyle(node);
-      if(!['auto','scroll'].includes(css.overflowY))continue;
-      const room=direction>0?node.scrollHeight-node.clientHeight-node.scrollTop:node.scrollTop;
-      if(room>2)return;
-      positions.push([node,node.scrollTop]);
+const scrollField = '.card-scroll,.editor-body-viewport>.rich-editor';
+
+export function installCardScrollChaining(viewport, getScale) {
+  // At fractional zoom Blink can land past the CSS endpoint. Without
+  // normalization its next outward wheel scrolls the field back one pixel.
+  viewport.addEventListener('scroll', event => {
+    const element = event.target;
+    if (!element.matches?.(scrollField)) return;
+    const bottom = element.scrollHeight - element.clientHeight;
+    if (element.scrollTop > bottom) element.scrollTop = bottom;
+  }, {capture:true, passive:true});
+
+  // At some scales the CSS endpoint itself lies between device pixels and
+  // cannot be represented by scrollTop. Claim only that outward input before
+  // Chromium sees it. There is never a deferred replay of a native wheel.
+  let scrollingTo = null;
+  const forget = () => { scrollingTo = null; };
+  function interrupt() {
+    if (scrollingTo === null) return;
+    forget();
+    viewport.scrollTo({top:viewport.scrollTop, behavior:'instant'});
+  }
+  viewport.addEventListener('scrollend', forget);
+  viewport.addEventListener('pointerdown', interrupt, true);
+  viewport.addEventListener('keydown', interrupt, true);
+  window.addEventListener('blur', interrupt);
+  viewport.addEventListener('wheel', event => {
+    const field = event.target.closest?.(scrollField);
+    if (!field || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.deltaX || event.deltaY <= 0) {
+      interrupt();
+      return;
     }
-    const unit=event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight*uiScale():1;
-    const delta=event.deltaY*unit/uiScale();
-    if(pending&&pending.scroller===scroller&&pending.direction===direction)pending.delta+=delta;
-    else pending={scroller,direction,positions,delta,x:viewport.scrollLeft,y:viewport.scrollTop};
-    if(frame)return;
-    frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{
-      frame=0;const p=pending;pending=null;
-       if(!p||!p.scroller.isConnected||blocked()||viewport.scrollLeft!==p.x||viewport.scrollTop!==p.y||p.positions.some(([node,top])=>node.scrollTop!==top))return;
-      viewport.scrollTop+=p.delta;
-    });});
-  },{passive:true});
+    const bottom = field.scrollHeight - field.clientHeight;
+    const distance = Math.abs(bottom - field.scrollTop);
+    if (bottom <= 0 || distance > 1 || distance < .001) {
+      forget();
+      return;
+    }
+    for (let child = event.target; child !== field; child = child.parentElement) {
+      if (child.scrollHeight - child.clientHeight - child.scrollTop > 1 &&
+          ['auto', 'scroll'].includes(getComputedStyle(child).overflowY)) {
+        forget();
+        return;
+      }
+    }
+    event.preventDefault();
+    const unit = event.deltaMode === 2 ? viewport.clientHeight : (event.deltaMode === 1 ? 16 : 1) / getScale();
+    scrollingTo = Math.min(viewport.scrollHeight - viewport.clientHeight,
+      (scrollingTo ?? viewport.scrollTop) + event.deltaY * unit);
+    viewport.scrollTo({top:scrollingTo, behavior:'smooth'});
+  },{passive:false});
 }
