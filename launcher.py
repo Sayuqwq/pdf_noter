@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -192,6 +193,30 @@ def launch_browser(args, **options):
             raise ctypes.WinError(ctypes.get_last_error())
 
 
+def apply_browser_gpu_preference(browser, preference="high-performance"):
+    """Set only the GPU field for the bundled executable in this user's preferences."""
+    import winreg
+    field = "GpuPreference=" + {"high-performance": "2", "power-saving": "1"}[preference]
+    path = r"Software\Microsoft\DirectX\UserGpuPreferences"
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, path, 0,
+                            winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE) as key:
+        try:
+            current, kind = winreg.QueryValueEx(key, str(browser))
+        except FileNotFoundError:
+            current, kind = "", winreg.REG_SZ
+        if kind != winreg.REG_SZ:
+            raise ValueError("unexpected registry value type %s" % kind)
+        updated, matches = re.subn(r"(?:^|(?<=;))\s*GpuPreference\s*=[^;]*",
+                                   field, current, flags=re.IGNORECASE)
+        if not matches:
+            separator = ";" if current and not current.endswith(";") else ""
+            updated = current + separator + field + ";"
+        if updated == current:
+            return "already set"
+        winreg.SetValueEx(key, str(browser), 0, winreg.REG_SZ, updated)
+        return "applied"
+
+
 def health(url):
     with urllib.request.urlopen(url + "/api/health", timeout=2) as response:
         return json.load(response)
@@ -208,7 +233,7 @@ def compatible(runtime):
         return (result.get("application") == "pdf-noter" and result.get("apiVersion") == 14 and
                 result.get("sidecarVersion") == SIDECAR_VERSION and result.get("translationLayoutVersion") == 3 and
                 result.get("clipboardFilesVersion") == 1 and result.get("translationTransferVersion") == 1 and result.get("desktopInputVersion") == 1 and result.get("interactionDiagnosticsVersion") == 2 and
-                result.get("viewCanvasScaleRange") == [.04, 8] and
+                result.get("viewCanvasScaleRange") == [.04, 8] and result.get("cleanGridZoomVersion") == 1 and
                 result.get("instanceId") == runtime["instanceId"])
     except (OSError, ValueError, KeyError, TypeError, urllib.error.URLError):
         return False
@@ -315,6 +340,35 @@ def foreground_browser(root_pid):
     return bool(user.SetForegroundWindow(target) or user.GetForegroundWindow() == target)
 
 
+def browser_feature_flags(windows):
+    disabled = ["msEdgeMouseGestureSupported", "msEdgeMouseGestureDefaultEnabled"]
+    if windows:
+        # Chromium 156 can enable this via its WebGPUSupportMetrics field trial.
+        # The optional D3D12 adapter enumeration runs on the GPU main thread,
+        # even with Graphite off. Scheduling it early does not guarantee a skip.
+        disabled.append("CollectWebGPUSupportMetrics")
+    return ["--disable-features=" + ",".join(disabled),
+            "--enable-features=kEdgeMouseGestureDisabledInCN"]
+
+
+def browser_display_mode(graphics, windows):
+    if windows and isinstance(graphics, dict):
+        # Disabling DirectComposition alone still presents through ANGLE/D3D.
+        # Software composition also needs the redirection surface on Windows.
+        if graphics.get("renderer") == "software":
+            return "software", ["--disable-gpu", "--disable-direct-composition"]
+        if graphics.get("directComposition") is False:
+            flags = ["--disable-direct-composition"]
+            if graphics.get("skiaGraphite") is False:
+                flags.append("--disable-skia-graphite")
+            if graphics.get("rasterization") == "gpu":
+                return "window-surface", flags
+            # On the compatibility path, rastering newly scaled text and marks
+            # can block the GPU command queue. Composite the worker tiles on GPU.
+            return "window-surface-cpu-raster", [*flags, "--disable-gpu-rasterization"]
+    return "default", []
+
+
 def read_runtime(path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -365,7 +419,12 @@ def publish_files(url, publish_token, paths):
             raise RuntimeError("阅读器未确认接收所选 PDF。")
 
 
-def acquire_or_forward(lock, runtime_path, paths):
+def has_reader_window(runtime):
+    from native_windows import browser_owner
+    return bool(browser_owner(runtime["ownerPID"], runtime["browserPID"]))
+
+
+def acquire_or_forward(lock, runtime_path, paths, handoff_only=False):
     """Take ownership, or forward to the running desktop, including another installation."""
     deadline = time.monotonic() + 90
     while not lock.acquire():
@@ -379,12 +438,20 @@ def acquire_or_forward(lock, runtime_path, paths):
             if not paths:
                 if foreground_browser(runtime["browserPID"]):
                     return False
+            elif handoff_only and not has_reader_window(runtime):
+                pass  # The service can still answer requests after the browser window has closed.
             elif runtime.get("shellOpenToken"):
                 focused = foreground_browser(runtime["browserPID"])
-                publish_files("http://127.0.0.1:%d" % runtime["port"], runtime["shellOpenToken"], paths)
-                if not focused:
-                    foreground_browser(runtime["browserPID"])
-                return False
+                try:
+                    publish_files("http://127.0.0.1:%d" % runtime["port"], runtime["shellOpenToken"], paths)
+                except urllib.error.HTTPError as error:
+                    if not handoff_only or error.code != 503:
+                        raise
+                    # The closing inbox explicitly refused this request. Wait for its owner to exit.
+                else:
+                    if not focused:
+                        foreground_browser(runtime["browserPID"])
+                    return False
             elif not runtime.get("shellOpenStarting"):
                 raise RuntimeError("当前窗口的版本不支持从资源管理器打开 PDF。请保存并关闭旧窗口，再双击文件。")
         if time.monotonic() >= deadline:
@@ -404,11 +471,18 @@ def run_app(args):
     desktop_dir.mkdir(parents=True, exist_ok=True)
     desktop = InstanceLock(desktop_dir / "desktop.lock")
     lock = InstanceLock(data / "launcher.lock")
+    handoff_only = os.environ.pop("PDF_NOTER_HANDOFF_ONLY", "") == "1"
     try:
-        if not acquire_or_forward(desktop, None, args.pdf_paths):
+        if not acquire_or_forward(desktop, None, args.pdf_paths, handoff_only):
             desktop.close()
             lock.close()
             return 0
+        if handoff_only:
+            # The visible desktop closed between the host choosing a slot and this process
+            # acquiring ownership. Let the stable entry re-read the queue with the original argv.
+            desktop.close()
+            lock.close()
+            return 75
         desktop.set_owner(runtime_path)
         if not acquire_or_forward(lock, runtime_path, args.pdf_paths):
             desktop.close()
@@ -440,6 +514,7 @@ def run_app(args):
                 staged = True
             else:
                 grant_browser_acl(browser.parent)
+            browser = browser.resolve()
         with open(log_path, "a", encoding="utf-8") as log:
             log.write("browser=%s staged=%s\n" % (browser, staged))
         with open(data / "server.log", "ab") as stdout, open(data / "server-error.log", "ab") as stderr:
@@ -475,14 +550,27 @@ def run_app(args):
                                        reader_token=ticket(token, "desktop-input"), restore_after_update=args.restore_update_tabs)
         browser_args = [str(browser), "--app=" + exit_bridge.startup_url, "--window-size=1440,1000", "--user-data-dir=" + str(profile),
                         "--disable-background-mode", "--no-first-run", "--no-default-browser-check", "--disable-infobars",
-                        "--disable-features=msEdgeMouseGestureSupported,msEdgeMouseGestureDefaultEnabled",
-                        "--enable-features=kEdgeMouseGestureDisabledInCN"]
-        # This installation can use ANGLE's window surface when the Windows
-        # DirectComposition presentation path stalls while input remains live.
+                        *browser_feature_flags(os.name == "nt")]
         graphics = read_runtime(data / "display-compatibility.json")
-        compat_display = os.name == "nt" and isinstance(graphics, dict) and graphics.get("directComposition") is False
-        if compat_display:
-            browser_args.append("--disable-direct-composition")
+        display_mode, display_flags = browser_display_mode(graphics, os.name == "nt")
+        browser_args.extend(display_flags)
+        if os.name == "nt":
+            # Keep the early no-host shortcut. The independent feature gate
+            # above also protects runs where the BEST_EFFORT task starts late.
+            browser_args.extend(["--disable-gpu-early-init", "--collect-dawn-info-eagerly"])
+        with open(log_path, "a", encoding="utf-8") as log:
+            log.write("browser display mode=%s\n" % display_mode)
+            if "--disable-skia-graphite" in display_flags:
+                log.write("browser compatibility: requested Skia Graphite off\n")
+            if os.name == "nt" and not args.browser:
+                log.write("browser compatibility: CollectWebGPUSupportMetrics disabled\n")
+                preference = ("power-saving" if isinstance(graphics, dict) and
+                              graphics.get("gpuPreference") == "power-saving" else "high-performance")
+                try:
+                    result = apply_browser_gpu_preference(browser, preference)
+                except (OSError, ValueError) as error:
+                    result = "unavailable: %s" % error
+                log.write("Windows %s GPU preference: %s\n" % (preference, result))
         browser_args.extend(exit_bridge.browser_arguments)
         if args.debug_port is not None:
             browser_args.append("--remote-debugging-port=%d" % args.debug_port)
@@ -492,14 +580,15 @@ def run_app(args):
             import ctypes
             ctypes.windll.user32.AllowSetForegroundWindow(browser_process.pid)
         runtime["browserPID"] = browser_process.pid
-        runtime["displayPresentation"] = "window-surface" if compat_display else "default"
+        runtime["displayPresentation"] = display_mode
         runtime["bundledBrowser"] = str(bundled_browser)
         runtime["actualBrowser"] = str(browser)
         runtime["browserStaged"] = staged
         runtime["shellOpenStarting"] = True
         write_runtime(runtime_path, runtime)
         try:
-            exit_bridge.start(browser_process)
+            external_trace = args.debug_port is not None and os.environ.get("PDF_NOTER_EXTERNAL_TRACE") == "1"
+            exit_bridge.start(browser_process, frame_probe=None if external_trace else (data / "diagnostics", instance))
         except Exception as error:
             exit_error(str(error))
             if exit_bridge.abort_startup():
@@ -572,6 +661,7 @@ def acknowledge_update(args):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--server", action="store_true")
+    parser.add_argument("--note-sync-worker", action="store_true")
     parser.add_argument("--file-dialog", nargs=2, metavar=("KIND", "NAME"))
     parser.add_argument("--file-dialog-kind")
     parser.add_argument("--file-dialog-name")
@@ -589,6 +679,9 @@ def main(argv=None):
     parser.add_argument("--wait-update-restart", action="store_true")
     parser.add_argument("--restore-update-tabs", action="store_true")
     args, remaining = parser.parse_known_args(argv)
+    if args.note_sync_worker:
+        from note_sync_worker import main as run_sync_worker
+        return run_sync_worker(["--data-dir", args.data_dir or str(INSTALL_ROOT / "data")])
     if args.wait_update_restart:
         if not FROZEN or not (INSTALL_ROOT/".pdfnoter-updates/hosts-installed").is_file():
             return 1
@@ -698,4 +791,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    import multiprocessing
+    multiprocessing.freeze_support()
     sys.exit(main())

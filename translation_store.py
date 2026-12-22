@@ -108,6 +108,21 @@ def database(source, write=False, create=False):
             conn.close()  # Also rolls back any unfinished transaction.
 
 
+def reclaim_free_pages(source, minimum=1):
+    """VACUUM only after publication. Busy locks or low space defer the reclaim."""
+    try:
+        with database(source) as conn:
+            free = conn.execute('PRAGMA freelist_count').fetchone()[0] * conn.execute('PRAGMA page_size').fetchone()[0]
+        if free >= minimum:
+            with database(source,write=True) as conn:
+                conn.commit()
+                conn.execute('PRAGMA busy_timeout=500')
+                conn.execute('VACUUM')
+    except ApiError:
+        return False
+    return True
+
+
 def job_row(conn, job_id):
     row = conn.execute('SELECT * FROM jobs WHERE id=?', (check_id(job_id),)).fetchone()
     if not row:

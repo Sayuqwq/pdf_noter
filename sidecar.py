@@ -10,7 +10,7 @@ import time
 import zipfile
 
 
-SIDECAR_VERSION = 17
+SIDECAR_VERSION = 18
 AI_SUMMARY_MAX_LENGTH = 320
 
 

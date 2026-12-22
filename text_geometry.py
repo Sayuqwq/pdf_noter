@@ -6,6 +6,65 @@ import math
 import re
 
 
+def word_text_metrics(words, lines):
+    """Interior caret stops, in reading order as fractions of each word.
+
+    Use the extraction boxes, including invisible OCR advances. Glyph outlines
+    are for the cross-axis mark height only. Both coordinates rotate with the
+    page, so the ratios are unchanged by any quarter turn.
+    """
+    by_line = {}
+    for i, word in enumerate(words):
+        by_line.setdefault((word[5], word[6]), []).append(i)
+    result = {}
+    budget = 200_000
+    for key, indices in by_line.items():
+        line = lines.get(key)
+        if not line:
+            continue
+        dx, dy = line.get("dir", (1, 0))
+        if min(abs(dx), abs(dy)) > .01:
+            continue
+        axis = int(abs(dy) > abs(dx))
+        forward = (dy if axis else dx) >= 0
+        first, last = (axis, axis+2) if forward else (axis+2, axis)
+        chars = [c for span in line.get("spans", ()) for c in span.get("chars", ())]
+        budget -= len(chars)
+        if budget < 0:
+            break
+        cursor = 0
+        for i in sorted(indices, key=lambda j: words[j][7]):
+            word = words[i]
+            text = word[4]
+            before = cursor
+            while cursor < len(chars) and chars[cursor]["c"].isspace():
+                cursor += 1
+            spaces = cursor - before
+            glyphs = chars[cursor:cursor+len(text)]
+            if len(glyphs) != len(text) or any(g["c"] != c for g, c in zip(glyphs, text)):
+                # Do not borrow another occurrence's positions on a mixed or
+                # differently segmented line.
+                break
+            cursor += len(text)
+            if before and spaces != 1:
+                result[i] = {"spacesBefore": min(64, spaces)}
+            if not 1 < len(text) <= 8192:
+                continue
+            length = word[last] - word[first]
+            if not math.isfinite(length) or abs(length) < 1e-6:
+                continue
+            edges = []
+            for left, right in zip(glyphs, glyphs[1:]):
+                boundary = (left["bbox"][last] + right["bbox"][first]) / 2
+                edge = round((boundary-word[first])/length, 7)
+                if not (edges[-1] if edges else 0) < edge < 1:
+                    break
+                edges.append(edge)
+            else:
+                result.setdefault(i, {})["charEdges"] = edges
+    return result
+
+
 def mark_rects(fitz, page, words):
     """Return word-index to rotated-page mark rect; unsupported words are omitted."""
     try:

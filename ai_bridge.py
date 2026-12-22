@@ -275,6 +275,10 @@ class AiBridge:
                 "unavailable":unavailable, "requiresStyle":not (style or lecture or sources)}
 
     def call(self, name, args):
+        if name in {"begin_batch", "stage_batch", "stage_image", "commit_batch", "step_ai_history", "translate_pdf"} and getattr(self, "sync_locked", None):
+            handle = args.get("handle")
+            if handle and self.sync_locked(self.session(handle)[0]):
+                raise ApiError("此笔记有同步冲突，请先完成合并。", 423)
         if name == "get_setup_guide":
             return self.setup.guide()
         if name == "get_note_guide" and "handle" not in args:

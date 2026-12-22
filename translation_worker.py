@@ -56,7 +56,7 @@ def check_stamp(source, stamp):
         raise ValueError('翻译期间原 PDF 有变化，请重新核对文件。')
 
 
-from translation_store import job_layout
+from translation_store import job_layout, reclaim_free_pages
 
 
 def prepare_pages(source, job, owner, stamp):
@@ -223,6 +223,7 @@ def assemble(source, job, owner, output, stamp, verify_window):
         conn.executemany('INSERT OR IGNORE INTO supplement_ids VALUES(?)',
                          ((item['id'],) for p in detail if p.get('supplementSegments') for item in p['skipped']))
         conn.execute('DELETE FROM segments WHERE job=? AND id NOT IN (SELECT id FROM supplement_ids)',(identifier,))
+    reclaim_free_pages(source, minimum=4*1024*1024)
 
 
 def worker_main(request_file):
@@ -231,14 +232,15 @@ def worker_main(request_file):
             not request.parent.name.startswith('pdfnoter-translation-') or request.name != 'request.json'):
         return 2
     config = json.loads(request.read_text(encoding='utf-8'))
-    if config.get('mode') in ('export', 'import'):
+    if config.get('mode') in ('export', 'compact', 'import'):
         try:
-            if config['mode'] == 'export':
+            if config['mode'] in ('export','compact'):
                 from translation_export import build_export
-                build_export(config, request.parent)
+                result = build_export(config, request.parent)
             else:
                 from translation_transfer import import_edition
                 result = import_edition(config, request.parent)
+            if result is not None:
                 (request.parent / 'result.json').write_text(encoded(result), encoding='utf-8')
         except Exception as exc:
             (request.parent / 'error.txt').write_text(str(exc), encoding='utf-8')

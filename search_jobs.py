@@ -34,7 +34,7 @@ class SearchJobs:
     def start(self, document_id, data):
         if (not isinstance(data, dict) or set(data) - {'query', 'startPage', 'endPage','caseSensitive','wholeWord','resumePage','previousResults','includePdf','objectPositions'}
                 or any(type(data.get(key,False)) is not bool for key in ('caseSensitive','wholeWord','includePdf'))
-                or not isinstance(data.get('query'), str) or not data['query'].strip()
+                or not isinstance(data.get('query'), str) or not data['query']
                 or len(data['query']) > 256):
             raise ApiError('Invalid search query')
         count = self.backend.search_page_count(document_id)

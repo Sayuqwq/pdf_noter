@@ -73,10 +73,13 @@ class AgentSetup:
             if not self.challenge or time.time() - self.issued > 1800:
                 self.challenge = secrets.token_urlsafe(24)
                 self.issued = time.time()
-            exe = self.root / "PDFNoterMCP.exe"
+            exe = self.root / ("PDFNoterMCP" if sys.platform.startswith("linux") else "PDFNoterMCP.exe")
             # The detailed Skill is retrieved over MCP, so it survives slot changes.
+            command = ("/usr/bin/flatpak，参数为 run --command=PDFNoterMCP io.github.Sayuqwq.PDFNoter"
+                       if sys.platform.startswith("linux") and Path("/.flatpak-info").is_file()
+                       else json.dumps(str(exe), ensure_ascii=False) + "，无参数")
             prompt = (f"请为当前用户的这个 Agent 配置页笺 PDF。注册名 pdf_noter，stdio 命令用绝对路径 "
-                      f"{json.dumps(str(exe), ensure_ascii=False)}，无参数。合并设置并保留其他 MCP、Skill 和规则。"
+                      f"{command}。合并设置并保留其他 MCP、Skill 和规则。"
                       "使用当前客户端支持的用户级 MCP 配置，重新加载连接。从刚注册的 pdf_noter 调用 "
                       "get_setup_guide，按返回的安装说明把 Skill 安装到本客户端。全局规则只添加返回的一行，重复执行只更新同一入口。"
                       "批注风格由我指定。完成配置后通过该客户端的新连接调用 "

@@ -174,6 +174,7 @@ class WindowExitBridge:
         self._stopped = threading.Event()
         self._child_fds = []
         self._connection = None
+        self._frame_probe = None
         self._closed = False
         descriptors = []
         try:
@@ -201,12 +202,17 @@ class WindowExitBridge:
         startup.lpAttributeList = {"handle_list": list(self._handles)}
         return {"startupinfo": startup, "close_fds": True}
 
-    def start(self, process, timeout=15):
+    def start(self, process, timeout=15, frame_probe=None):
         if self.process is not None:
             raise BridgeError("Browser bridge already started")
         self.process = process
         self._close_child_ends()
         self._connection.start()
+        if frame_probe:
+            try:
+                self.enable_frame_probe(*frame_probe)
+            except OSError as error:
+                self.report_error("Browser frame probe unavailable: %s" % error)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             targets = self._connection.command("Target.getTargets").get("targetInfos", [])
@@ -253,6 +259,12 @@ class WindowExitBridge:
 
     def _command(self, method, params=None, timeout=10):
         return self._connection.command(method, params, self.session, timeout)
+
+    def enable_frame_probe(self, directory, instance):
+        from browser_frame_probe import BrowserFrameProbe
+        self._frame_probe = BrowserFrameProbe(self._connection, directory, instance)
+        self._connection.on_event = self._frame_probe.event
+        self._frame_probe.thread.start()
 
     def request_close(self):
         if not self.ready or self._stopped.is_set():
@@ -335,6 +347,8 @@ class WindowExitBridge:
         self._closed = True
         self._stopped.set()
         self.ready = False
+        if self._frame_probe is not None:
+            self._frame_probe.close()
         if self._guard is not None:
             self._guard.close()
         self._close_child_ends()

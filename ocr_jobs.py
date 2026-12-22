@@ -107,10 +107,19 @@ class OcrJobs:
             def extract():
                 if self.backend._row(d)["fingerprint"]!=fp:
                     raise ApiError("原 PDF 已更新。",409)
-                return inspect_page(self.backend._open(d)[i])
+                document = self.backend._open(d)
+                try:
+                    return inspect_page(document[i])
+                except (OSError, MemoryError):
+                    raise
+                except Exception as error:
+                    return {"error":str(error)[:500] or type(error).__name__,
+                            "candidate":False,"counts":{},"selectableLines":0,"lines":[],"retained":[]}
             page=self.backend._call(extract)
             atomic_json(inv/(str(i)+".json"),page)
             counts=page["counts"]
+            if page.get("error"):
+                sums.setdefault("failedPages",[]).append({"page":i+1,"reason":page["error"]})
             sums["selectableLines"]+=page["selectableLines"]
             sums["selectablePages"]+=bool(page["selectableLines"])
             sums["ocrLines"]+=counts.get("ocr",0)

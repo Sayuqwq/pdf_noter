@@ -99,7 +99,10 @@ def open_default_pdf_settings():
 def reveal_file(path):
     """Open an Explorer folder with the given file selected."""
     if os.name != "nt":
-        raise NotImplementedError("在文件夹中显示 PDF 需要 Windows 资源管理器。")
+        from pathlib import Path
+        import subprocess
+        subprocess.Popen(["xdg-open", str(Path(path).resolve().parent)], start_new_session=True)
+        return
 
     ole = ctypes.OleDLL("ole32")
     shell = ctypes.OleDLL("shell32")
@@ -223,12 +226,29 @@ def desktop_frame_probe():
     frequency = ctypes.c_longlong()
     kernel.QueryPerformanceFrequency(ctypes.byref(frequency))
 
+    # PERFORMANCE_INFORMATION counts pages. Sample only global headroom, on
+    # the existing desktop sampler, without enumerating other applications.
+    class PerformanceInfo(ctypes.Structure):
+        _fields_ = [("cb", u32), ("commit", ctypes.c_size_t), ("limit", ctypes.c_size_t),
+                    ("peak", ctypes.c_size_t), ("physical", ctypes.c_size_t), ("available", ctypes.c_size_t),
+                    ("cacheAndKernel", ctypes.c_size_t * 4), ("pageSize", ctypes.c_size_t),
+                    ("counts", u32 * 3)]
+
+    perf = getattr(kernel, "K32GetPerformanceInfo", None)
+    if perf:
+        perf.argtypes = [ctypes.POINTER(PerformanceInfo), u32]
+        perf.restype = wintypes.BOOL
+
     def sample():
         info, now = Timing(), ctypes.c_longlong()
         info.cbSize = ctypes.sizeof(info)
         if get_timing(None, ctypes.byref(info)) != 0:
             return None
         row = {"frame": info.cFrame, "refresh": info.cRefresh}
+        memory = PerformanceInfo()
+        if perf and perf(ctypes.byref(memory), ctypes.sizeof(memory)) and memory.pageSize:
+            row["freePhysicalMiB"] = memory.available * memory.pageSize // 1048576
+            row["commitHeadroomMiB"] = max(0, memory.limit - memory.commit) * memory.pageSize // 1048576
         if frequency.value and info.qpcCompose and kernel.QueryPerformanceCounter(ctypes.byref(now)):
             row["composeAgeMs"] = max(0, round((now.value-info.qpcCompose)*1000/frequency.value))
             if info.qpcVBlank:
@@ -236,6 +256,19 @@ def desktop_frame_probe():
         return row
 
     return sample
+
+
+def file_drag_over_window(hwnd):
+    """Check a stalled drag while the Explorer source may still own focus."""
+    if not any(user.GetAsyncKeyState(button) & 0x8000 for button in (1, 2)):
+        return False
+    point, rect = wintypes.POINT(), wintypes.RECT()
+    user.ScreenToClient.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+    user.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    return bool(user.GetCursorPos(ctypes.byref(point)) and
+                user.ScreenToClient(hwnd, ctypes.byref(point)) and
+                user.GetClientRect(hwnd, ctypes.byref(rect)) and
+                rect.left <= point.x < rect.right and rect.top <= point.y < rect.bottom)
 
 
 def create_pan_probe(resolve_owner):
