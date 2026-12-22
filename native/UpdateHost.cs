@@ -64,10 +64,18 @@ internal static class UpdateHost {
         using (var stream=File.OpenRead(path))
             return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
     }
-    static void Verify(string key) {
+    static Dictionary<string,object> Manifest(string key) {
         string dir=Path.Combine(Queue,key), manifest=Path.Combine(dir,"release-manifest.json");
         if (Hash(manifest)!=key.Substring(key.IndexOf('-')+1)) throw new IOException("版本清单校验失败。");
-        var data=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(manifest,Encoding.UTF8));
+        return new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(manifest,Encoding.UTF8));
+    }
+    static bool CanHandoff(string key) {
+        object protocol;
+        return key!="legacy" && Manifest(key).TryGetValue("readerHandoff",out protocol) && Object.Equals(protocol,1);
+    }
+    static void Verify(string key) {
+        string dir=Path.Combine(Queue,key);
+        var data=Manifest(key);
         var files=(Dictionary<string,object>)data["files"];
         foreach (var pair in files) {
             string name=pair.Key;
@@ -93,7 +101,7 @@ internal static class UpdateHost {
         return false;
 #else
         foreach (string arg in args)
-            if (arg=="--server" || arg=="--picker-worker" || arg=="--translation-worker" ||
+            if (arg=="--server" || arg=="--picker-worker" || arg=="--translation-worker" || arg=="--note-sync-worker" ||
                 arg.StartsWith("--file-dialog",StringComparison.Ordinal) || arg=="--diagnostics") return false;
         return true;
 #endif
@@ -111,23 +119,40 @@ internal static class UpdateHost {
             }
         } catch (IOException) {} catch (ObjectDisposedException) {}
     }
-    static int Run(string[] args) {
-        bool reader=ReaderStart(args), promoted=false;
+    static int RunAttempt(string[] args, out bool retry) {
+        retry=false;
+        bool reader=ReaderStart(args), promoted=false, handoff=false;
         string chosen=null, previous=null, ready=null;
         FileStream readerLease=null, versionLease=null;
         try {
             using (LockQueue()) {
                 var state=ReadState();
-                if (reader && state[1]!="" && !ReaderRunning()) {
-                    string next=state[1];
-                    try { Verify(next); promoted=true; }
-                    catch (Exception e) { Log("保留当前版本："+e.Message); }
-                    if (promoted) { previous=state[0]; state[2]=previous; state[0]=next; }
-                    state[1]="";
-                    WriteState(state);
-                }
                 chosen=state[0];
-                if (reader) readerLease=File.Open(Path.Combine(Queue,"reader.use"),FileMode.Open,FileAccess.Read,FileShare.Read);
+                if (reader && state[1]!="") {
+                    string next=state[1];
+                    bool running=ReaderRunning();
+                    if (running && CanHandoff(chosen)) handoff=true;
+                    else {
+                        try {
+                            if (!running || CanHandoff(next)) {
+                                Verify(next);
+                                chosen=next;
+                                handoff=running;
+                                promoted=!running;
+                            }
+                        } catch (Exception e) {
+                            Log("保留当前版本："+e.Message);
+                            state[1]="";
+                            WriteState(state);
+                        }
+                    }
+                    if (promoted) {
+                        previous=state[0]; state[2]=previous; state[0]=next; state[1]="";
+                        WriteState(state);
+                    }
+                }
+                // A forwarding attempt cannot start a desktop or keep the outgoing reader alive.
+                if (reader && !handoff) readerLease=File.Open(Path.Combine(Queue,"reader.use"),FileMode.Open,FileAccess.Read,FileShare.Read);
                 if (chosen!="legacy") versionLease=File.Open(Path.Combine(Queue,chosen,"use.lock"),FileMode.Open,FileAccess.Read,FileShare.Read);
             }
             string executable=chosen=="legacy" ? Path.Combine(Root,ProgramName+".legacy.exe") : Path.Combine(Queue,chosen,ProgramName+".exe");
@@ -138,6 +163,8 @@ internal static class UpdateHost {
             start.EnvironmentVariables["PDF_NOTER_INSTALL_ROOT"]=Root;
             if (String.IsNullOrEmpty(start.EnvironmentVariables["PDF_NOTER_OCR_DIR"]))
                 start.EnvironmentVariables["PDF_NOTER_OCR_DIR"]=Path.Combine(Root,"ocr");
+            start.EnvironmentVariables.Remove("PDF_NOTER_HANDOFF_ONLY");
+            if (handoff) start.EnvironmentVariables["PDF_NOTER_HANDOFF_ONLY"]="1";
             if (promoted) {
                 ready=Path.Combine(Queue,"boot-"+Guid.NewGuid().ToString("N"));
                 start.EnvironmentVariables["PDF_NOTER_UPDATE_READY"]=ready;
@@ -150,6 +177,7 @@ internal static class UpdateHost {
                 child.WaitForExit();
                 Task.WaitAll(output,errors);
                 GC.KeepAlive(input);
+                if (handoff && child.ExitCode==75) { retry=true; return 0; }
                 if (child.ExitCode==0 || !promoted || File.Exists(ready)) return child.ExitCode;
                 throw new IOException("启动失败，退出码 "+child.ExitCode);
             }
@@ -166,7 +194,20 @@ internal static class UpdateHost {
             if (readerLease!=null) readerLease.Dispose();
             if (ready!=null) File.Delete(ready);
         }
-        return Run(args);
+        retry=true; // The failed activation was rolled back.
+        return 0;
+    }
+    static int Run(string[] args) {
+        var timer=Stopwatch.StartNew();
+        while (true) {
+            bool retry;
+            int result=RunAttempt(args,out retry);
+            if (!retry) return result;
+            if (timer.Elapsed.TotalSeconds>=120 && ReaderRunning())
+                throw new IOException("旧窗口仍在退出，请稍后重新打开。");
+            // Wait outside both leases. Concurrent opens can forward to the winning new desktop.
+            for (int i=0; i<10 && ReaderRunning(); ++i) Thread.Sleep(100);
+        }
     }
     static int Main(string[] args) {
         try { return Run(args); }
@@ -175,7 +216,7 @@ internal static class UpdateHost {
 #if MCP
             Console.Error.WriteLine(e.Message);
 #else
-            System.Windows.Forms.MessageBox.Show(e.Message,"PDF Noter");
+            if (Array.IndexOf(args,"--note-sync-worker")<0) System.Windows.Forms.MessageBox.Show(e.Message,"PDF Noter");
 #endif
             return 1;
         }

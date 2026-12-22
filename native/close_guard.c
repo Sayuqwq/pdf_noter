@@ -29,10 +29,13 @@ typedef struct Guard {
 static UINT ReaderKey(UINT key, BOOL ctrl, BOOL shift, BOOL alt) {
     if (GetKeyState(VK_LWIN)<0 || GetKeyState(VK_RWIN)<0) return 0;
     if (alt && key==VK_F4 && !ctrl) return EXIT_KEY;
+    if (!alt && !ctrl && key==VK_F3) return VK_F24; /* next/previous reader search result */
+    if (!alt && !ctrl && key==VK_F24) return SUPPRESS_KEY;
     if (!alt && ctrl) {
         if (key>='1' && key<='9' && !shift) return VK_F13+key-'1';
         if ((key=='W' || key==VK_F4) && !shift) return VK_F22;
         if (key=='D' && !shift) return VK_F8;  /* duplicate selected controls */
+        if (key=='H' && !shift) return VK_F7;  /* find and replace in annotations */
         if (key==VK_F8 && !shift) return SUPPRESS_KEY;
         if (key=='P' && !shift) return VK_F9;  /* print original PDF */
         if (key==VK_F9 && !shift) return SUPPRESS_KEY;
