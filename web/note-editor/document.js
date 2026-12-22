@@ -3,7 +3,7 @@ const blocks =
   'p div h1 h2 h3 h4 h5 h6 pre blockquote ul ol li table caption thead tbody tfoot tr th td'.split(' ');
 const allowed = new Set([...blocks, ...'a br code em hr mark s strong u'.split(' ')]);
 const forbidden =
-  'audio,base,button,canvas,embed,form,head,iframe,img,input,link,math,meta,noscript,object,picture,script,select,source,style,svg,template,textarea,title,track,video';
+  'audio,base,button,canvas,embed,form,head,iframe,input,link,math,meta,noscript,object,picture,script,select,source,style,svg,template,textarea,title,track,video';
 const aliases = { b: 'strong', i: 'em', del: 's', strike: 's' };
 
 export function safeLink(value) {
@@ -29,6 +29,7 @@ export function holder(doc, value) {
 
 function attributes(target, source) {
   const tag = target.localName;
+  if(tag==='ol'&&/^-?\d{1,9}$/.test(source.getAttribute('start')||''))target.start=source.start;
   if (tag === 'a') {
     const href = safeLink(source.getAttribute('href'));
     if (href) {
@@ -72,15 +73,31 @@ export function clean(input) {
       }
       if (n.nodeType !== 1 || n.matches(forbidden)) continue;
       const tag = aliases[n.localName] || n.localName;
+      if (tag === 'img') {
+        const src = n.getAttribute('src') || '';
+        if (/^\/api\/assets\/[a-f0-9]{64}$/.test(src)) {
+          const image = doc.createElement('img');
+          image.setAttribute('src', src);
+          image.alt = n.getAttribute('alt') || '';
+          for (const size of ['width','height']) {
+            const value = n.getAttribute(size);
+            if (/^[1-9]\d{0,5}$/.test(value)) image.setAttribute(size,value);
+          }
+          dest.append(image);
+        }
+        continue;
+      }
       // A fragment preserves the position of unknown inline wrappers during the iterative walk.
       const copy = allowed.has(tag) ? doc.createElement(tag) : doc.createElement('span');
+      if(tag==='span' && n.getAttribute('data-leafnote-literal')==='percent' && n.textContent==='%')
+        copy.setAttribute('data-leafnote-literal','percent');
       if (allowed.has(tag)) attributes(copy, n);
       dest.append(copy);
       descendants.push([n, copy, depth + 1]);
     }
     stack.push(...descendants.reverse());
   }
-  for (const span of result.querySelectorAll('span')) span.replaceWith(...span.childNodes);
+  for (const span of result.querySelectorAll('span:not([data-leafnote-literal])')) span.replaceWith(...span.childNodes);
   return result;
 }
 
@@ -223,7 +240,7 @@ export function render(target, record = {}, editing = false) {
       const ends = [range.startContainer.parentElement, range.endContainer.parentElement];
       range.deleteContents();
       for (let el of ends)
-        while (el && el !== box && !el.textContent.trim() && !el.querySelector('pre,table,hr')) {
+        while (el && el !== box && !el.textContent.trim() && !el.querySelector('pre,table,hr,img')) {
           const parent = el.parentElement;
           el.remove();
           el = parent;

@@ -21,7 +21,7 @@ function offsetIn(scope, node, offset) {
   r.selectNodeContents(scope);
   r.setEnd(node, offset);
   const f = r.cloneContents();
-  return f.textContent.length + f.querySelectorAll('br').length;
+  return f.textContent.length + f.querySelectorAll('br,img').length;
 }
 function resolveOffset(scope, offset, forward = false) {
   const w = scope.ownerDocument.createTreeWalker(scope, 5);
@@ -30,7 +30,7 @@ function resolveOffset(scope, offset, forward = false) {
     if (n.nodeType === 3) {
       if (offset < n.length || (!forward && offset === n.length)) return [n, offset];
       offset -= n.length;
-    } else if (n.localName === 'br') {
+    } else if (n.localName === 'br' || n.localName === 'img') {
       if (offset === 0) return [n.parentNode, Array.prototype.indexOf.call(n.parentNode.childNodes, n)];
       offset--;
     }
@@ -50,6 +50,7 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
     plain = false;
   let edge = null,
     indicator = null;
+  let carets = null;
   const undo = [],
     redo = [];
   function capturePoint(n, offset) {
@@ -169,13 +170,16 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
       }
   }
   function repaint(saved = bookmark()) {
-    prepareHeadings(editor, (el, delta) => adjust(saved, el, delta));
+    prepareHeadings(editor, (el, delta) => {
+      adjust(saved, el, delta);
+      for(const pair of carets?.extra()||[])adjust(pair,el,delta);
+    });
     decorate(editor);
     restore(saved);
     reveal();
   }
   decorate(editor);
-  const snapshot = () => ({ html: html(inlineSource(editor)), caret: bookmark() });
+  const snapshot = () => ({ html: html(inlineSource(editor)), caret: bookmark(), extra:structuredClone(carets?.extra()||[]) });
   let present = snapshot();
   function flush(kind = queued || 'command') {
     queued = '';
@@ -224,6 +228,15 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
       return fn();
     });
   }
+  function restoreSnapshot(record){
+    clearEdge();
+    source(editor, {commentSource:record.html});
+    decorate(editor);
+    editor.focus({preventScroll:true});
+    restore(record.caret);
+    carets?.restore(record.extra||[]);
+    reveal();
+  }
   function history(back) {
     if (queued) flush();
     const past = back ? undo : redo,
@@ -231,11 +244,7 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
     if (!past.length) return;
     const record = past.pop();
     future.push(snapshot());
-    clearEdge();
-    source(editor, { commentSource: record.html });
-    decorate(editor);
-    editor.focus({ preventScroll: true });
-    restore(record.caret);
+    restoreSnapshot(record);
     before = null;
     lastKind = '';
     present = snapshot();
@@ -287,7 +296,7 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
       }
     replaceRange(delimiter, delimiter, { unwrap: same });
   }
-  function selectedRuns(r) {
+  function selectedRuns(r,kind) {
     const runs = [];
     if (r.collapsed) return runs;
     const walker = doc.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
@@ -304,8 +313,9 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
       if (end <= start) continue;
       const scope = node.parentElement.closest(blocks);
       let run = runs.at(-1);
-      if (!run || run.scope !== scope) {
-        run = { scope, range: doc.createRange() };
+      const styled=kind&&node.parentElement.closest('[data-leafnote-md-kind="'+kind+'"]');
+      if (!run || run.scope !== scope || run.styled!==styled) {
+        run = { scope, styled, range: doc.createRange() };
         run.range.setStart(node, start);
         runs.push(run);
       }
@@ -324,12 +334,13 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
         applyInline(original, delimiter, kind);
         return true;
       }
-      const runs = selectedRuns(original);
+      const runs = selectedRuns(original,kind);
+      const removing=runs.length>0 && runs.every(run=>run.styled);
       let first, last;
-      for (const { range } of runs.reverse()) {
+      for (const { range,styled } of runs.reverse()) {
         sel.removeAllRanges();
         sel.addRange(range);
-        applyInline(range, delimiter, kind);
+        if(removing || !styled)applyInline(range, delimiter, kind);
         first = sel.getRangeAt(0).cloneRange();
         last ??= first.cloneRange();
       }
@@ -430,8 +441,16 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
     composing = true;
     addBoundaryParagraph();
   });
-  editor.addEventListener('compositionend', () => {
+  editor.addEventListener('compositionend', (event) => {
     composing = false;
+    // Chromium owns the provisional string at the primary caret. Install its
+    // final text once, at every original position, as a single history step.
+    if(before?.extra.length){
+      const record=before;before=null;queued='';
+      restoreSnapshot(record);
+      if(event.data)carets.insert(event.data);
+      return;
+    }
     schedule('composition');
   });
   editor.addEventListener('focusin', reveal);
@@ -501,6 +520,10 @@ function attach(editor, { selection, onChange = () => {}, onError = () => {}, cl
   tree.addEventListener('scroll', showEdge, true);
   globalThis.addEventListener('resize', showEdge);
   return {
+    capturePoint,position,bookmark,restore,
+    setCarets(value){carets=value;},
+    get composing(){return composing;},
+    get writing(){return writing;},
     read,
     change,
     native,

@@ -21,7 +21,7 @@ const markers = { strong: '**', b: '**', em: '*', i: '*', mark: '==', del: '~~',
 const syntax = 'strong,b,i,em,mark,s,strike,del,code,a';
 const headingPrefix = /^(#{1,6})(?:[ \t]|$)/;
 
-function escapeText(s, legacy = false) {
+export function escapeText(s, legacy = false) {
   return s.replace(/\\|`|\*|_|\[|\]|#|~~|==|%%/g, (mark, index) => {
     if (
       mark === '_' &&
@@ -32,7 +32,7 @@ function escapeText(s, legacy = false) {
     return mark === '%%' && legacy ? mark : '\\' + mark;
   });
 }
-function codeLiteral(s) {
+export function codeLiteral(s) {
   const n = Math.max(0, ...Array.from(s.matchAll(/`+/g), (m) => m[0].length)) + 1;
   const tick = '`'.repeat(n),
     space = /^`|`$/.test(s) || (/^ .+ $/.test(s) && s.trim()) ? ' ' : '';
@@ -69,6 +69,8 @@ function semanticToSource(box, escape = false) {
       else el.replaceWith(...el.childNodes);
     }
   }
+  for(const literal of box.querySelectorAll('[data-leafnote-literal="percent"]'))
+    literal.replaceWith(doc.createTextNode('\\%'));
   box.normalize();
   return box;
 }
