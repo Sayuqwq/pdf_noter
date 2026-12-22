@@ -16,7 +16,7 @@ from ocr_component import OcrComponent
 from release_channel import PACKS, encode, file_digest, group, parse_index, unpack_channel
 from tools.release_milestones import public_numbers, release_identity
 from tools.source_release import write_source_archive
-from tools.stage_update import HOSTS, build_hosts, runtime_file
+from tools.stage_update import HOSTS, HOST_PROTOCOL, build_hosts, runtime_file
 
 
 def descriptor(path):
@@ -90,8 +90,8 @@ def make(release, ocr_zip, out, sequence, public_key, container):
             for name in ("README.md","SOURCE.md"):
                 z.write(ROOT/"packaging/public"/name,"PDFNoter/"+name)
             z.writestr(queue+"state",key+"\n\n\n")
-            for name in ("hosts-installed","reader.use"):
-                z.writestr(queue+name,b"")
+            z.writestr(queue+"hosts-installed",HOST_PROTOCOL)
+            z.writestr(queue+"reader.use",b"")
             z.writestr(slot+"use.lock",b"")
             z.writestr(slot+"release-manifest.json",raw)
             for name in sorted(files):

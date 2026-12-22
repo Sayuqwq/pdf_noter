@@ -54,17 +54,49 @@ def queue_lock(directory):
         yield
 
 
-def build_hosts(out):
+def build_host(destination, mcp=False):
     compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     icon = ROOT / "packaging/PDFNoter.ico"
     icon_option = ["/win32icon:" + str(icon)] if icon.is_file() else []
+    subprocess.run([str(compiler), "/nologo", "/optimize+", "/platform:x64",
+                    "/target:" + ("exe" if mcp else "winexe"), "/define:" + ("MCP" if mcp else "READER"),
+                    "/r:System.Web.Extensions.dll", "/r:System.Windows.Forms.dll", *icon_option,
+                    "/out:" + str(destination), str(ROOT / "native/UpdateHost.cs")], check=True)
+
+
+def build_hosts(out):
     for name in HOSTS:
-        mcp = name == HOSTS[1]
-        subprocess.run([str(compiler), "/nologo", "/optimize+", "/platform:x64",
-                        "/target:" + ("exe" if mcp else "winexe"), "/define:" + ("MCP" if mcp else "READER"),
-                        "/r:System.Web.Extensions.dll", "/r:System.Windows.Forms.dll",
-                        *icon_option,
-                        "/out:" + str(out / name), str(ROOT / "native/UpdateHost.cs")], check=True)
+        build_host(out/name, mcp=(name == HOSTS[1]))
+
+
+READER_ENTRY = "_internal/native/reader-entry-v2.exe"
+HOST_PROTOCOL = b"reader-handoff-v2\n"
+
+
+def upgrade_reader_host(root, slot, temp, installed):
+    retired = installed.parent / "reader-before-handoff.exe"
+    if installed.read_bytes() == HOST_PROTOCOL:
+        try:
+            retired.unlink(missing_ok=True)
+        except PermissionError:
+            pass  # The outgoing host still has this image mapped.
+        return
+    incoming = temp / "reader-entry.exe"
+    shutil.copyfile(slot / READER_ENTRY, incoming)
+    dest = root / HOSTS[0]
+    if digest(dest) != digest(incoming):
+        # Windows allows renaming a mapped EXE, but cannot overwrite its mapped image.
+        # Keep the retired image outside the staging temp dir until its process exits.
+        try:
+            os.replace(incoming, dest)
+        except PermissionError:
+            os.rename(dest, retired)
+            try:
+                os.replace(incoming, dest)
+            except OSError:
+                os.rename(retired, dest)
+                raise
+    atomic_write(installed, HOST_PROTOCOL)
 
 
 def install_hosts(root, hosts, migrating):
@@ -164,11 +196,13 @@ def stage(release, root, immutable=False):
                 os.rename(final, temp / "damaged")
             if not final.exists():
                 os.rename(slot, final)
-            pending = "" if key == current else key
-            atomic_write(state, ("%s\n%s\n%s\n" % (current, pending, previous)).encode("ascii"))
             if not installed.is_file() or any(not (root / n).is_file() for n in HOSTS):
                 install_hosts(root, temp, current == "legacy")
                 installed.touch()
+            if READER_ENTRY in files:
+                upgrade_reader_host(root, final, temp, installed)
+            pending = "" if key == current else key
+            atomic_write(state, ("%s\n%s\n%s\n" % (current, pending, previous)).encode("ascii"))
             # Delete only our own obsolete slots. An open MCP or reader retains
             # a read lease. Defer its cleanup to a subsequent publication.
             for old in queue.iterdir():

@@ -14,24 +14,26 @@ import tempfile
 import zipfile
 
 if __package__:
+    from .stage_update import build_host, READER_ENTRY
     from .release_milestones import public_numbers, release_identity
     from .source_release import fingerprint, public_bytes, public_catalog_hashes, sources
 else:
+    from stage_update import build_host, READER_ENTRY
     from release_milestones import public_numbers, release_identity
     from source_release import fingerprint, public_bytes, public_catalog_hashes, sources
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.9.9'
+VERSION = '1.1.22'
 CHROMIUM_VERSION = '156.0.8078.4'
 CHROMIUM_REVISION = '1248'
 PUBLIC_BROWSER_VERSION = '158.0.8127.88'
 PUBLIC_BROWSER_REVISION = '158.0.8127.88-1.1'
 PUBLIC_BROWSER_SHA256 = '655e039901f3efe9e8b6308397ab9f528ae86617bce844125626d24b82494633'
 GUARD_COMPILER_VERSION = '8.1.0'
-SOURCE_FILES = ['interaction_diagnostics.py', 'launcher.py', 'server.py', 'pdf_backend.py', 'sidecar.py', 'svg_assets.py', 'svg_css.py', 'clipboard_files.py', 'file_dialog.py', 'document_files.py', 'desktop_color.py', 'native_windows.py', 'native_fullscreen.py',
-    'window_exit_bridge.py', 'shell_open.py', 'ai_bridge.py', 'ai_tools.py', 'ai_note_samples.py', 'pdf_noter_mcp.py', 'native_close_guard.py', 'native/close_guard.c',
+SOURCE_FILES = ['browser_frame_probe.py', 'interaction_diagnostics.py', 'launcher.py', 'server.py', 'pdf_backend.py', 'pdf_open.py', 'sidecar.py', 'svg_assets.py', 'svg_css.py', 'clipboard_files.py', 'file_dialog.py', 'document_files.py', 'desktop_color.py', 'native_windows.py', 'native_fullscreen.py',
+    'window_exit_bridge.py', 'shell_open.py', 'ai_bridge.py', 'ai_tools.py', 'ai_note_samples.py', 'pdf_noter_mcp.py', 'resize_motion.py', 'native_close_guard.py', 'native/close_guard.c',
     'bookx_import.py', 'bookx_jobs.py', 'search_jobs.py', 'search_text.py', 'picker_worker.py', 'native_ui_language.py', 'text_geometry.py', 'outline_destinations.py', 'external_links.py',
-    'owned_process.py', 'translation_jobs.py', 'translation_worker.py', 'translation_export.py', 'translation_transfer.py', 'translation_store.py', 'translation_pdf.py', 'translation_reflow.py', 'translation_literals.py', 'translation_quality.py',
+    'owned_process.py', 'translation_jobs.py', 'translation_worker.py', 'translation_export.py', 'translation_transfer.py', 'translation_store.py', 'translation_pdf.py', 'translation_layer.py', 'translation_compact.py', 'translation_reflow.py', 'translation_literals.py', 'translation_quality.py',
     'ocr_component.py','ocr_inspect.py','ocr_jobs.py','ocr_publish.py',
     'requirements.txt', 'requirements-build.lock', 'PDFNoter.spec', 'native/UpdateHost.cs', 'package.json', 'package-lock.json',
     'README.md', 'ARCHITECTURE.md', 'start.ps1', 'start.cmd']
@@ -128,12 +130,16 @@ def main():
         icon.save(ROOT/'packaging'/'PDFNoter.ico',sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
         subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--clean','--distpath',str(ROOT/'dist'),
                         '--workpath',str(work),str(ROOT/'PDFNoter.spec')],cwd=str(ROOT),check=True)
+    if not args.skip_build or not (out/READER_ENTRY).is_file():
+        build_host(out/READER_ENTRY)
     # Web resources are unpacked data. Keep --skip-build source/documentation
     # refreshes consistent with the runtime that the manifest describes.
     shutil.copytree(str(ROOT/'web'),str(out/'_internal'/'web'),dirs_exist_ok=True)
     if args.public and ((out/'source').exists() or (out/'browser').exists()):
         raise SystemExit('Public build requires a fresh PyInstaller output.')
     shutil.copytree(str(browser),str(out/'browser'),dirs_exist_ok=True)
+    from bundle_sync_git import stage_windows
+    stage_windows(out/'_internal'/'git')
     licenses=out/'licenses';licenses.mkdir(parents=True,exist_ok=True)
     for name in locked:
         dist=metadata.distribution(name)
@@ -172,7 +178,8 @@ def main():
         copy_file(ROOT/'packaging/public/SOURCE.md',licenses/'PDFNoter-source.md')
     else:
         source=out/'source';source.mkdir(exist_ok=True)
-        for name in SOURCE_FILES+['agent_setup.py','release_updates.py','release_channel.py']:copy_file(ROOT/name,source/name)
+        sync_files = sorted(path.name for path in ROOT.glob('note_sync_*.py'))
+        for name in SOURCE_FILES+sync_files+['agent_setup.py','release_updates.py','release_channel.py']:copy_file(ROOT/name,source/name)
         for name in ['web','tools','packaging','ocr_engine']:
             shutil.copytree(str(ROOT/name),str(source/name),dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
         for name in ['REUSE.md','PORTABLE.md','VALIDATION.md','BOOKX_IMPORT.md','ZOOM_PERFORMANCE.md','AI_TRANSLATION.md','OCR.md','UI_LANGUAGES.md']:
@@ -198,7 +205,7 @@ def main():
     files={str(p.relative_to(out)).replace('\\','/'):digest(p) for p in out.rglob('*') if p.is_file() and p.name!='release-manifest.json'}
     forbidden=[name for name in files if name.startswith(('data/','artifacts/','node_modules/')) or name.endswith(('.pdf','.notes.zip','.translations.db','.translations.db-wal','.translations.db-shm'))]
     if forbidden:raise SystemExit('Private files in distribution: '+str(forbidden))
-    manifest={'application':'PDF Noter','version':VERSION,'apiVersion':14,'sidecarVersion':17,'clipboardFilesVersion':1,'viewCanvasScaleRange':[.04,8],
+    manifest={'application':'PDF Noter','version':VERSION,'readerHandoff':1,'apiVersion':14,'sidecarVersion':18,'clipboardFilesVersion':1,'viewCanvasScaleRange':[.04,8],
        'translationDatabaseVersion':1,'translationLayoutVersion':3,'translationTransferVersion':1,'desktopInputVersion':1,'interactionDiagnosticsVersion':2,'optionalOcr':{'version':'1.0.0','manifestSHA256':(ROOT/'packaging/ocr-component.sha256').read_text().strip()},
        'mcp':{'executable':'PDFNoterMCP.exe','transport':'stdio','protocolVersion':'2025-11-25'},
       'platform':'Windows 10/11 x64','python':platform.python_version(),'dependencies':locked,
