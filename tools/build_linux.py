@@ -1,5 +1,6 @@
 """Build the Linux x86-64 portable archive on Windows or Linux without running target code."""
 import argparse
+from contextlib import contextmanager
 import gzip
 import hashlib
 import io
@@ -7,6 +8,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import posixpath
+import re
 import shutil
 import stat
 import tarfile
@@ -14,7 +16,9 @@ import tempfile
 import urllib.request
 import zipfile
 
-from source_release import ROOT, sources
+from source_release import ROOT, sources, fingerprint
+from release_milestones import release_identity
+from linux_ocr import bundle_ocr
 
 
 LINUX = ROOT / "packaging/linux"
@@ -54,6 +58,31 @@ def add(out, name, data, mode=0o644):
     entry = tarfile.TarInfo(safe(name))
     entry.size, entry.mode = len(data), mode
     out.addfile(entry, io.BytesIO(data))
+
+
+class LinuxArchive:
+    """Write a full installation and a small program layer sharing one file manifest."""
+    def __init__(self, full, program):
+        self.full, self.program, self.files = full, program, {}
+
+    def addfile(self, entry, stream=None):
+        name = entry.name[len("PDFNoter/"):]
+        if name in self.files:
+            raise ValueError("Duplicate archive entry: "+name)
+        if entry.isdir():
+            self.full.addfile(entry)
+            return
+        if entry.issym():
+            self.files[name] = ["symlink",entry.linkname]
+            self.full.addfile(entry)
+            return
+        if not entry.isfile():
+            raise ValueError("Unsupported member: "+name)
+        data = stream.read()
+        self.files[name] = [entry.mode,hashlib.sha256(data).hexdigest()]
+        self.full.addfile(entry, io.BytesIO(data))
+        if not name.startswith(("electron/","python/","git/","app/ocr/")):
+            self.program.addfile(entry,io.BytesIO(data))
 
 
 def archive_runtime(out, file):
@@ -103,15 +132,31 @@ def archive_runtime(out, file):
                     out.addfile(item, stream)
 
 
+@contextmanager
+def compressed_tar(path):
+    with path.open("wb") as raw, gzip.GzipFile(filename="",fileobj=raw,mode="wb",mtime=0,compresslevel=4) as gz:
+        with tarfile.open(fileobj=gz,mode="w|") as stream:
+            yield stream
+
+
 def build(cache, dest):
     cache.mkdir(parents=True, exist_ok=True)
     dest.mkdir(parents=True, exist_ok=True)
     version = json.loads((ROOT / "package.json").read_bytes())["version"]
+    history = (ROOT/"web/version-history.js").read_text(encoding="utf-8")
+    numbers = [int(n) for n in re.findall(r'\blinuxPushed:\s*(\d+)',history)]
+    if numbers[::-1] != list(range(1,len(numbers)+1)):
+        raise ValueError("Linux release numbers must be consecutive")
+    sequence = len(numbers)
+    identity = dict(version=version,platform="linux-x86_64",sequence=sequence,**release_identity(history,version))
+    source_hash = fingerprint(sources(ROOT))
     target = dest / ("PDFNoter-" + version + "-linux-x86_64.tar.gz")
     inputs = [dependency(item, cache) for item in json.loads((LINUX / "runtime-x86_64.json").read_bytes())]
     with tempfile.TemporaryDirectory(dir=dest) as tmp:
         part = Path(tmp) / target.name
-        with part.open("wb") as raw, gzip.GzipFile(filename="",fileobj=raw,mode="wb",mtime=0,compresslevel=4) as gz, tarfile.open(fileobj=gz,mode="w|") as out:
+        patch = Path(tmp)/"linux-app.tar.gz"
+        with compressed_tar(part) as full, compressed_tar(patch) as program:
+            out = LinuxArchive(full,program)
             for file in inputs:
                 archive_runtime(out, file)
             from bundle_sync_git import linux_files
@@ -122,8 +167,9 @@ def build(cache, dest):
                     out.addfile(entry)
                 else:
                     add(out, name, value, mode)
+            pin = bundle_ocr(ROOT,cache,dependency,digest,add,out)
             for name, data in sources(ROOT):
-                if name.startswith("web/") or "/" not in name and name.endswith(".py") or name == "packaging/release-key.json":
+                if name.startswith(("web/","ocr_engine/")) or "/" not in name and name.endswith(".py") or name == "packaging/release-key.json":
                     add(out, "app/" + name, data)
                 elif name == "LICENSE" or name.startswith("packaging/") and name.endswith("-LICENSE"):
                     add(out, name, data)
@@ -137,8 +183,18 @@ def build(cache, dest):
                 add(out, "desktop/"+f.name, content)
             add(out, "app/service.py", (LINUX/"service.py").read_bytes())
             add(out, "README.md", (ROOT/"docs/LINUX.md").read_bytes())
+            add(out, "SOURCE.md", (ROOT/"packaging/public/SOURCE.md").read_bytes())
             add(out, "runtime-x86_64.json", (LINUX/"runtime-x86_64.json").read_bytes())
+            manifest = dict(identity,publicSequence=sequence,files=out.files,ocr=pin,
+                            correspondingSourceSHA256=source_hash)
+            meta = json.dumps(manifest,sort_keys=True,separators=(",",":")).encode()
+            for bundle in (full,program):
+                add(bundle,"release-manifest.json",meta)
+        if source_hash != fingerprint(sources(ROOT)):
+            raise ValueError("Source changed while building Linux package")
         os.replace(part,target)
+        os.replace(patch,dest/patch.name)
+        (dest/"release-manifest.json").write_bytes(meta)
     checksum = digest(target)
     target.with_suffix(target.suffix + ".sha256").write_bytes(f"{checksum}  {target.name}\n".encode("ascii"))
     manifest = json.loads((LINUX/"io.github.Sayuqwq.PDFNoter.json").read_bytes())

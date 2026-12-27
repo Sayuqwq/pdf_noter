@@ -23,7 +23,7 @@ else:
     from source_release import fingerprint, public_bytes, public_catalog_hashes, sources
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.1.28'
+VERSION = '1.1.32'
 CHROMIUM_VERSION = '156.0.8078.4'
 CHROMIUM_REVISION = '1248'
 PUBLIC_BROWSER_VERSION = '158.0.8127.88'
