@@ -414,17 +414,25 @@ export function createWorkspace(root, {onChange = () => {}, onReadingGesture = (
   }
   function redrawObject(){if(objectDrag)objectDrag.redraw(objectDrag.point);}
   viewport.addEventListener('scroll',redrawObject,{passive:true});
-  function endPan(reason='cancel') {
+  function endPan(reason='cancel',release=null) {
     if (!pan) return;
     // Mouseup can precede the next wheel animation frame. Commit with the
     // grip still present, including a stationary right-button zoom.
     if(wheelZooming)finishZoom();
     panDiagnostics?.end(reason==='release'?'release':'cancel',reason==='release'?undefined:reason.type||reason);
     const pointerId = pan.pointerId, moved=pan.moved;
-    suppressContextMenu = pan.moved || pan.zoomed;
+    const early=pan.earlyContext;
+    const displaced=release&&Math.hypot(release.clientX-pan.pressX,release.clientY-pan.pressY)>=3;
+    suppressContextMenu = reason!=='release'||pan.moved||pan.zoomed||pan.chord||!!displaced;
     pan = null; viewport.classList.remove('panning');panSurface.hidden=true;
     if (panSurface.hasPointerCapture(pointerId)) panSurface.releasePointerCapture(pointerId);
     if(moved)onReadingGesture('pan-end');
+    if(early && release && !suppressContextMenu && early.target.isConnected){
+      // Some Linux hosts request the menu at button-down. Only a completed,
+      // stationary right-click may replay it, on the original hit target.
+      early.target.dispatchEvent(new MouseEvent('contextmenu',early));
+      suppressContextMenu=true;
+    }
   }
   function captureGrip(element=null) {
     const rect=readingBounds(sheet),unit=ratio()*canvasScale;
@@ -444,7 +452,7 @@ export function createWorkspace(root, {onChange = () => {}, onReadingGesture = (
   }
   function startPan(event,chord=false){
     const {clientX:x,clientY:y}=readingPointer(event);
-    pan={pointerId:event.pointerId,startX:x,startY:y,x,y,
+    pan={pointerId:event.pointerId,startX:x,startY:y,x,y,pressX:event.clientX,pressY:event.clientY,
       remainderX:0,remainderY:0,moved:false,zoomed:false,chord};
     captureGrip(chord&&objectDrag?null:event.target.closest?.('.pdf-page,.note-card,.position-link,.image-object'));
     panDiagnostics?.start(viewport,viewport.scrollLeft,viewport.scrollTop,event);
@@ -553,10 +561,16 @@ export function createWorkspace(root, {onChange = () => {}, onReadingGesture = (
       if(type==='lostpointercapture'&&event.buttons&2)return;
       endPan(type==='pointerup'?'release':type);return;
     }
-    event.preventDefault(); event.stopImmediatePropagation(); endPan(type==='pointerup'?'release':type);
+    event.preventDefault(); event.stopImmediatePropagation(); endPan(type==='pointerup'?'release':type,event);
   }, true);
   window.addEventListener('contextmenu', event => {
-    if (event.button !== 2 || !(pan?.moved || pan?.zoomed || suppressContextMenu)) return;
+    if (event.button !== 2) return;
+    if(pan){
+      event.preventDefault();event.stopImmediatePropagation();
+      if(!pan.chord&&!pan.moved&&!pan.zoomed)pan.earlyContext=event;
+      return;
+    }
+    if (!suppressContextMenu) return;
     event.preventDefault(); event.stopImmediatePropagation(); suppressContextMenu = false;
   }, true);
   window.addEventListener('blur', endPan);

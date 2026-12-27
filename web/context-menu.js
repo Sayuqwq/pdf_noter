@@ -5,7 +5,7 @@ const editableSelector='input:not([type=checkbox]):not([type=range]),textarea,[c
 const leafType='application/x-leafnote-source';
 
 /** Host-owned clipboard commands; LeafNote still owns rich editing and its history. */
-export function createContextMenu({workspace,getSession,getSelectedImage,clipboard,controlClipboard,isBlocked,onError,addTabCommands,onRemoveRecent,standaloneAt,onStandalone,onAdoptAi,onRelink,onDetach,onViewImage,sourceAt,positionLinks=()=>null,aiScopeAt,onHideAiScope,isTranslationTarget=()=>false}) {
+export function createContextMenu({workspace,getSession,getSelectedImage,clipboard,controlClipboard,isBlocked,onError,addTabCommands,onRemoveRecent,standaloneAt,onStandalone,onAdoptAi,onRelink,onDetach,onViewImage,onDetail,sourceAt,positionLinks=()=>null,aiScopeAt,onHideAiScope,isTranslationTarget=()=>false}) {
   const menu=document.createElement('div');menu.id='app-context-menu';menu.role='menu';menu.popover='manual';
   menu.hidden=true;document.body.append(menu);let context=null;
   let lastTranslationTarget=null, pasteKey=null;
@@ -92,7 +92,9 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
     const object=target.closest('.image-object'),id=object?.dataset.id;
     const link=target.closest('.position-link'),linkNote=c.session.notes.find(n=>n.type==='link'&&n.id===link?.dataset.noteId);
     const card=target.closest('.note-card,#annotation-composer,.position-link');
-    const ownerId=card?.dataset.noteId || card?.dataset.id || id || sourceAt?.(target,event);
+    const directId=card?.dataset.noteId || card?.dataset.id || id;
+    const source=directId?null:sourceAt?.(target,event);
+    const ownerId=directId||source?.id;
     // Capture group membership before link actions or menu focus alter it.
     const members=!c.edit && controlClipboard?.selection(target);
     if(members?.length){
@@ -137,6 +139,9 @@ export function createContextMenu({workspace,getSession,getSelectedImage,clipboa
     if(linkSource)add('创建链接','create-link',!positionLinks().active,()=>{if(c.session===getSession())positionLinks().start(c.session,linkSource);});
     if(linkSource)add('创建对象链接','create-object-link',!positionLinks().active,()=>{if(c.session===getSession())positionLinks().start(c.session,linkSource,true);});
     const cell=target.closest('.rich-editor td,.rich-editor th');
+    const detailId=ownerId || source?.detailId;
+    if(onDetail&&detailId&&c.session.notes.some(n=>n.id===detailId&&!n.inkOnly))
+      add('详情','object-detail',true,()=>onDetail(c.session,detailId));
     if(cell)add('表格操作…','table-tools',true,()=>{restore(c);const e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:event.clientX,clientY:event.clientY});e.pdfNoterTableMenu=true;target.dispatchEvent(e);});
   }
   function open(event,keyboard=false){

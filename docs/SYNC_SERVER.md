@@ -35,11 +35,17 @@ findmnt -M /mnt/notes-usb -o TARGET,SOURCE,FSTYPE,UUID,OPTIONS
 
 | 请求 | 结果 |
 | --- | --- |
+| `GET api/devices` | 只读列出当前令牌的设备，不分配新编号 |
+| `POST api/devices`，JSON 包含 `deviceId`、`alias` | 登记或更新当前设备，返回按编号排序的 `devices`。每项含 `deviceId`、`number`、`alias`、`joinedAt`、`lastSeenAt`，两个时间均为 Unix 毫秒 |
 | `GET api/notes` | 返回 `notes` 数组，每项含 `path`、`sha256` 和 `gitUrl`，包括已注册的空仓库 |
 | `GET api/notes?path=<URL 编码的绝对路径>` | 返回该笔记的信息，未注册返回 404 |
 | `POST api/notes`，JSON 包含 `path`、`sha256` | 首次注册返回 201；相同原文返回 200；已被另一原文使用返回 409 |
 | `gitUrl` 指向的 Git Smart HTTP 地址 | 支持发现分支、fetch、clone、push 和原子 push |
 
+新版客户端在 Git RPC 请求中发送 `X-PDFNoter-Measure: 1`。当 Git 没有直接给出响应长度时，服务端会先在指定的 USB 存储中暂存大响应，再返回准确的 `Content-Length`。旧客户端继续直接流式接收。客户端同样在发送前统计请求体大小。进度只计算实际的 HTTP 正文字节，不含协议头或 TLS 开销。
+
 逻辑路径使用 Linux 风格的绝对路径和 Unicode NFC。原文标识为 PDF 文件字节的 SHA-256，与 Git 内部对象编号独立。注册以事务排除并发抢占；推送钩子核对首次提交、原文哈希和显式 OCR 换版血缘，拒绝分支删除和非快进写入。客户端发送普通目录快照，Git 复用未变化的 PDF 与资产对象。请求被打断时，可 fetch 对照目标提交，再继续未完成的推送。
+
+设备列表与笔记目录同存于指定 USB 盘上的 `catalog.sqlite3`。设备 UUID 在同一令牌下只分配一个编号，换令牌后使用独立列表。首次登记以升级后的实际请求为准，不扫描旧提交补号。旧客户端更新设备分支时，服务端核对分支尖端及提交作者的设备 UUID 后再登记。只读请求没有提供设备身份时，不按 IP 地址猜测。设备编号仅供个人辨识，服务仍由共享令牌鉴权。
 
 服务端传输测试从项目根目录执行 `python -m unittest -v sync_server.test_service`。它使用隔离的窗口外客户端和临时仓库，不需要访问个人笔记。

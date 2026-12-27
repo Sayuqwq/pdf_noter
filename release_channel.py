@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
+import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
@@ -135,7 +136,7 @@ class GithubSource:
                 return None, etag
             raise
 
-    def download(self, directory, version, record, stopped):
+    def download(self, directory, version, record, stopped, progress=None):
         asset(record)
         directory.mkdir(parents=True, exist_ok=True)
         dest = directory / record["sha256"]
@@ -158,15 +159,25 @@ class GithubSource:
                 else:
                     raise ValueError("更新下载响应无效。")
                 with part.open("ab" if offset else "wb") as stream:
+                    # The server may have ignored Range. Use the confirmed offset, never
+                    # count previously cached bytes as throughput for this connection.
+                    if progress:
+                        from note_sync_progress import TransferRate
+                        meter=TransferRate(progress,"download",record["size"],offset)
+                    read = getattr(response, "read1", response.read)
                     while not stopped.is_set():
-                        block = response.read(1024*1024)
+                        block = read(256*1024)
                         if not block:
                             break
                         if stream.tell()+len(block) > record["size"]:
                             raise ValueError("更新下载大小超出清单。")
                         stream.write(block)
+                        if progress:
+                            meter.advance(len(block))
         if stopped.is_set() or part.stat().st_size < record["size"]:
             raise OSError("下载中断，下次将从已收到的位置继续。")
+        if progress:
+            progress("verify", bytes=record["size"], total=record["size"])
         if file_digest(part) != record["sha256"]:
             part.unlink()
             raise ValueError("下载文件校验失败，请重试。")

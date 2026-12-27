@@ -21,13 +21,14 @@ export function createPdfOpens(api) {
     job.cancel.textContent = uiText('取消');
     const {stage, current, total} = status;
     let text = uiText(stages[stage] || stages.reading);
+    job.bar.hidden=!(total>0);
     if (total > 0) {
       job.bar.max = total;
       job.bar.value = current;
       text += stage === 'pages' ? ' · ' + current + ' / ' + total :
         ' · ' + (current / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' MiB';
       text += ' · ' + Math.floor(100 * current / total) + '%';
-    } else job.bar.removeAttribute('value');
+    } else job.bar.value=0;
     job.detail.textContent = text;
     job.bar.setAttribute('aria-label', text);
   }

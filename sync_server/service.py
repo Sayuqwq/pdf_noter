@@ -25,6 +25,8 @@ else:
 
 HERE = Path(__file__).resolve().parent
 GIT_ROUTE = re.compile(r"/git/([0-9a-f]{64})\.git/(info/refs|git-upload-pack|git-receive-pack)")
+DEVICE_PUSH = re.compile(rb"[0-9a-f]{4}([0-9a-f]{40}) ([0-9a-f]{40}) refs/heads/devices/"
+                         rb"([0-9a-f-]{36})(?:\0|\n)")
 SERVICES = ("git-upload-pack", "git-receive-pack")
 
 
@@ -83,6 +85,9 @@ class Handler(BaseHTTPRequestHandler):
             if route.netloc or route.scheme or route.fragment:
                 raise SyncError(400, "Invalid request target.")
             with self.server.store.open() as root:
+                if route.path == "/api/devices" and not route.query:
+                    self.device_request(root)
+                    return
                 if route.path == "/api/notes":
                     self.catalog_request(root, parse_qs(route.query, keep_blank_values=True))
                     return
@@ -108,6 +113,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_out(503, {"error": "USB storage or Git is temporarily unavailable."})
         finally:
             self.server.slots.release()
+
+    def device_request(self, root):
+        device = alias = None
+        if self.command == "POST":
+            with tempfile.SpooledTemporaryFile(max_size=4096) as body:
+                self.request_body(body, 4096)
+                body.seek(0)
+                data = json.load(body)
+            if not isinstance(data, dict) or set(data) != {"deviceId", "alias"} or not data["deviceId"]:
+                raise SyncError(400, "Supply a device ID and alias.")
+            device, alias = data["deviceId"], data["alias"]
+        with closing(Catalog(root)) as catalog:
+            self.json_out(200, catalog.devices(self.server.token_hash, device, alias))
 
     def catalog_request(self, root, query):
         with closing(Catalog(root)) as catalog:
@@ -195,10 +213,39 @@ class Handler(BaseHTTPRequestHandler):
             with subprocess.Popen(command, env=env, stdin=body if not is_discovery else subprocess.DEVNULL,
                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
                 try:
+                    self.response_root = root
                     self.git_response(child)
                 finally:
                     if child.poll() is None:
                         child.terminate()
+            # Read only after Git has consumed stdin. A buffered lookahead before
+            # spawning Git can leave the inherited file descriptor past byte zero.
+            if suffix == "git-receive-pack" and not encoding and child.returncode == 0:
+                body.seek(0)
+                incoming = DEVICE_PUSH.match(body.read(192))
+                if incoming:
+                    self.record_device_push(root, repo, incoming)
+
+    def record_device_push(self, root, repo, incoming):
+        old, new, key = (p.decode("ascii") for p in incoming.groups())
+        if old == new:
+            return
+        # A 200 response may still be a rejected push. Check the resulting ref
+        # and the author's embedded UUID before assigning a number.
+        ref = "refs/heads/devices/" + key
+        result = subprocess.run(["git", "-C", str(repo), "for-each-ref",
+                                 "--format=%(objectname)%00%(authoremail)%00%(authorname)", ref],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        fields = result.stdout.decode("utf-8", "replace").strip().split("\0")
+        if (result.returncode or len(fields) != 3 or fields[0] != new
+                or fields[1] != "<" + key + "@pdfnoter.invalid>"):
+            return
+        try:
+            with closing(Catalog(root)) as catalog:
+                catalog.devices(self.server.token_hash, key, fields[2], push=True)
+        except (SyncError, ValueError):
+            # A non-reader Git author cannot invalidate an already accepted update.
+            pass
 
     def git_response(self, child):
         headers = []
@@ -217,14 +264,31 @@ class Handler(BaseHTTPRequestHandler):
                 headers.append((name, value))
         else:
             raise SyncError(502, "Too many Git response headers.")
-        self.started = True
-        self.send_response(status)
-        for name, value in headers:
-            self.send_header(name, value)
-        self.send_header("Connection", "close")
-        self.end_headers()
-        shutil.copyfileobj(child.stdout, self.wfile, length=256 * 1024)
-        child.wait()
+        # Only clients requesting a measured response pay for the temporary
+        # spool. Older Git clients continue to stream directly as before.
+        measured = (status==200 and self.command=="POST" and
+                    self.headers.get("X-PDFNoter-Measure")=="1" and
+                    not any(k.lower()=="content-length" for k,_ in headers))
+        with tempfile.SpooledTemporaryFile(max_size=2*1024**2,dir=self.response_root) as spool:
+            source=child.stdout
+            if measured:
+                while block:=child.stdout.read(256*1024):
+                    if spool.tell()+len(block)>16*1024**3:
+                        raise SyncError(413,"Git response exceeds the transfer limit.")
+                    spool.write(block)
+                if child.wait()!=0:
+                    raise SyncError(502,"Git did not finish preparing the response.")
+                headers.append(("Content-Length",str(spool.tell())))
+                spool.seek(0)
+                source=spool
+            self.started = True
+            self.send_response(status)
+            for name, value in headers:
+                self.send_header(name, value)
+            self.send_header("Connection", "close")
+            self.end_headers()
+            shutil.copyfileobj(source, self.wfile, length=256 * 1024)
+            child.wait()
 
 
 def main():

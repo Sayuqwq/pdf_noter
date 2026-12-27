@@ -82,6 +82,9 @@ class LocalServer(ThreadingHTTPServer):
         with use_pdf_executor(backend._call):
             recover_indexes(backend)
         self.note_sync = NoteSyncClient(backend.root)
+        if os.name == "nt" and self.desktop_access and getattr(sys, "frozen", False):
+            from note_sync_worker import start_desktop_worker
+            start_desktop_worker(self.note_sync,self.shutdown_requested)
         self.sync_write_locks = [threading.RLock() for _ in range(64)]
         self.ai.sync_locked = self.note_sync.is_locked
         from agent_setup import AgentSetup
@@ -804,12 +807,16 @@ class Handler(BaseHTTPRequestHandler):
             annotations, revision = body.get("annotations"), body.get("revision")
             role = self.server.reader_role(self.headers.get("X-Pdf-Noter-Access"))
             count = len(annotations) if isinstance(annotations, list) else 0
+            local_edits = []
             try:
-                result = backend.save_annotations(match[1], annotations, revision, body.get("aiHistory"))
+                result = backend.save_annotations(match[1], annotations, revision, body.get("aiHistory"),
+                                                  local_edits=local_edits)
             except ApiError as error:
                 if self.server.diagnostics:
                     self.server.diagnostics.save_result(match[1], role, revision, error.status, count)
                 raise
+            from note_sync_devices import remember_edits
+            remember_edits(self.server.note_sync.store, match[1], local_edits, result["updatedAt"])
             if self.server.diagnostics:
                 self.server.diagnostics.save_result(match[1], role, revision, 200, count)
             return self._json(result)

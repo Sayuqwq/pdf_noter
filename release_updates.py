@@ -30,6 +30,7 @@ class ReleaseUpdates:
         self.stop = threading.Event()
         self.lock = threading.RLock()
         self.phase, self.error, self.detail = "idle", "", ""
+        self.progress = None
         self.started = False
         manifest = self.active / "release-manifest.json"
         if manifest.is_file() and (active or getattr(sys, "frozen", False)):
@@ -89,6 +90,7 @@ class ReleaseUpdates:
         if self.worker and self.worker.is_alive():
             return
         self.phase, self.error, self.detail = phase, "", ""
+        self.progress = None
         def run():
             try:
                 work()
@@ -98,6 +100,7 @@ class ReleaseUpdates:
             finally:
                 with self.lock:
                     self.phase = "idle"
+                    self.progress = None
         self.worker = threading.Thread(target=run, name="release-"+phase, daemon=True)
         self.worker.start()
 
@@ -157,7 +160,8 @@ class ReleaseUpdates:
                     "revision":latest.get("revision"), "languageUpdate":latest.get("languageUpdate"),
                     "version":latest.get("version"), "publishedSequence":latest.get("sequence"),
                     "behind":behind, "languageBehind":language_behind, "available":bool(behind or language_behind),
-                    "phase":self.phase, "detail":self.detail, "error":self.error, "ready":self._pending()}
+                    "phase":self.phase, "detail":self.detail, "progress":self.progress,
+                    "error":self.error, "ready":self._pending()}
 
     def command(self, action, body):
         with self.lock:
@@ -188,9 +192,14 @@ class ReleaseUpdates:
         if not (self.root/".pdfnoter-updates/hosts-installed").is_file():
             raise ValueError("请从完整便携目录启动页笺，再安装更新。")
         channel = self.channel
+        def report(phase, detail=None, **metrics):
+            with self.lock:
+                if detail is not None:
+                    self.detail = detail
+                self.progress = dict(stage=phase, updatedAt=round(time.time()*1000), **metrics)
         def download(record):
-            self.detail = record["name"]
-            return self.source.download(self.cache, channel["version"], record, self.stop)
+            report("prepare", record["name"])
+            return self.source.download(self.cache, channel["version"], record, self.stop, progress=report)
         index = parse_index(download(channel["index"]).read_bytes(), channel)
         manifest = index["manifest"]
         queue = self.root / ".pdfnoter-updates"
@@ -199,8 +208,10 @@ class ReleaseUpdates:
             for kind, pack in index["packs"].items():
                 if self.stop.is_set():
                     raise OSError("下次打开时可继续下载。")
+                report("verify", pack["name"])
                 expected = {n:h for n,h in manifest["files"].items() if group(n)==kind}
                 if all((self.active/n).is_file() and file_digest(self.active/n)==h for n,h in expected.items()):
+                    report("reuse")
                     for name in expected:
                         target = work / name
                         target.parent.mkdir(parents=True, exist_ok=True)
@@ -209,22 +220,30 @@ class ReleaseUpdates:
                         except OSError:
                             shutil.copyfile(self.active/name, target)
                 else:
-                    unpack_pack(download(pack), work, expected)
+                    archive = download(pack)
+                    report("extract")
+                    unpack_pack(archive, work, expected)
             (work/"release-manifest.json").write_bytes(encode(manifest))
             pin = manifest["optionalOcr"]["manifestSHA256"]
             if (work/"_internal/packaging/ocr-component.sha256").read_text(encoding="ascii").strip() != pin:
                 raise ValueError("程序和 OCR 组件指纹不一致。")
             ocr = OcrComponent(self.root/"ocr", pin=pin)
+            report("verify", "OCR")
             try:
                 ocr.verify()
             except (ApiError, OSError, ValueError):
-                ocr.install(download(index["ocr"]))
+                archive = download(index["ocr"])
+                report("extract")
+                ocr.install(archive)
             if self.stop.is_set():
                 raise OSError("更新已暂停。")
+            report("stage", "")
             key = stage(work, self.root, immutable=True)
             self._save(staged=key, stagedIndex=channel["index"]["sha256"])
         # Retain incomplete transfers for retry. Completed artifacts now live in
         # the verified active/pending slots and need no second copy in the cache.
         for desc in [channel["index"], index["ocr"], *index["packs"].values()]:
             (self.cache/desc["sha256"]).unlink(missing_ok=True)
-        self.detail = "就绪，下次启动时更新。"
+        with self.lock:
+            self.progress = None
+            self.detail = "就绪，下次启动时更新。"
