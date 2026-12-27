@@ -11,7 +11,9 @@ import sqlite3
 import stat
 import subprocess
 import tempfile
+import time
 import unicodedata
+import uuid
 
 
 SHA = re.compile(r"[0-9a-f]{64}")
@@ -101,6 +103,43 @@ class Catalog:
 
     def close(self):
         self.db.close()
+
+    def devices(self, token_hash, device_id=None, alias=None, *, push=False):
+        """Assign a stable, token-scoped ordinal at the first authenticated contact."""
+        group = hashlib.sha256(("pdfnoter-devices-v1:" + token_hash).encode("ascii")).hexdigest()
+        if device_id is not None:
+            if not isinstance(device_id, str) or str(uuid.UUID(device_id)) != device_id:
+                raise SyncError(400, "Invalid device ID.")
+            if (not isinstance(alias, str) or not alias.strip() or len(alias) > 80 or
+                    any(ord(c) < 32 or ord(c) == 127 or c in "<>" for c in alias)):
+                raise SyncError(400, "Invalid device alias.")
+            alias = alias.strip()
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS devices(
+                realm TEXT NOT NULL, device_id TEXT NOT NULL, number INTEGER NOT NULL,
+                alias TEXT NOT NULL, joined INTEGER NOT NULL, seen INTEGER NOT NULL,
+                PRIMARY KEY(realm,device_id), UNIQUE(realm,number))""")
+            if device_id:
+                now = time.time_ns() // 1000000
+                existing = self.db.execute("SELECT number FROM devices WHERE realm=? AND device_id=?",
+                                           (group, device_id)).fetchone()
+                if existing:
+                    # A delayed Git commit can carry an obsolete author name.
+                    self.db.execute("""UPDATE devices SET seen=MAX(seen,?),
+                                      alias=CASE WHEN ? THEN alias ELSE ? END
+                                      WHERE realm=? AND device_id=?""", (now, push, alias, group, device_id))
+                else:
+                    number = self.db.execute("SELECT COALESCE(MAX(number),0)+1 FROM devices WHERE realm=?",
+                                             (group,)).fetchone()[0]
+                    self.db.execute("INSERT INTO devices VALUES(?,?,?,?,?,?)",
+                                    (group, device_id, number, alias, now, now))
+            if push:
+                return
+            rows = self.db.execute("SELECT device_id,number,alias,joined,seen FROM devices "
+                                   "WHERE realm=? ORDER BY number", (group,)).fetchall()
+        return {"devices": [dict(deviceId=key, number=number, alias=name, joinedAt=joined, lastSeenAt=seen)
+                            for key, number, name, joined, seen in rows]}
 
     def list(self):
         return [self.describe(row) for row in self.db.execute("SELECT id, path, initial FROM notes ORDER BY path")]
