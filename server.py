@@ -67,12 +67,13 @@ class LocalServer(ThreadingHTTPServer):
         self.web_root = Path(web_root).resolve()
         from translation_jobs import TranslationJobs
         self.translations = TranslationJobs(backend)
-        self.ocr = None
-        self.updates = None
-        if not self.linux_desktop:
-            from ocr_jobs import OcrJobs
+        from ocr_jobs import OcrJobs
+        self.ocr = OcrJobs(backend,self.translations)
+        if self.linux_desktop:
+            from linux_updates import LinuxReleaseUpdates
+            self.updates = LinuxReleaseUpdates(backend.root, desktop=True)
+        else:
             from release_updates import ReleaseUpdates
-            self.ocr = OcrJobs(backend,self.translations)
             self.updates = ReleaseUpdates(backend.root, desktop=bool(self.desktop_access))
         self.ai = AiBridge(backend, self.web_root, owner_token if owner_pid and instance_id else None,
                            self.translations)
@@ -358,9 +359,6 @@ class Handler(BaseHTTPRequestHandler):
             if mutation:
                 self._body_json()
             return self._json(self.server.pdf_opens.status(load[1], cancel=mutation))
-        if self.server.linux_desktop:
-            if path.startswith("/api/updates/") or re.fullmatch(r"/api/(?:ocr/.*|documents/[a-f0-9]{64}/ocr(?:/.*)?)", path):
-                raise ApiError("Linux 版暂不提供此功能。", 501)
         if not mutation:
             if path == "/api/window/access":
                 return self._json({"role": self.server.reader_role(self.headers.get("X-Pdf-Noter-Access"))})
@@ -486,6 +484,8 @@ class Handler(BaseHTTPRequestHandler):
             if action == "restart":
                 if body or role != "desktop" or not self.server.updates.status()["ready"]:
                     raise ApiError("没有就绪的桌面更新。", 409)
+                if self.server.linux_desktop:
+                    return self._json({"ready":True})
                 import native_windows
                 hwnd = self.server.picker_owner()[0]
                 if not native_windows.user.PostMessageW(hwnd, 0x0010, 0, 0):

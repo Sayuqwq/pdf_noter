@@ -15,15 +15,15 @@ from ocr_component import OcrComponent
 from pdf_backend import ApiError
 from release_channel import (GithubSource, KEY_FILE, encode, file_digest, group, parse_index,
                              unpack_channel, unpack_pack)
-from tools.stage_update import stage
-from tools.release_milestones import release_identity, release_markers
 
 
 class ReleaseUpdates:
+    platform = "windows-x86_64"
+    preference_file = "release-channel.json"
     def __init__(self, data, desktop=False, root=None, active=None, source=None, key=None):
         self.root = Path(root or installation_root())
         self.active = Path(active or (Path(sys.executable).parent if getattr(sys, "frozen", False) else self.root))
-        self.file = Path(data) / "release-channel.json"
+        self.file = Path(data) / self.preference_file
         self.cache = Path(data) / "update-downloads"
         self.key = key or json.loads(KEY_FILE.read_text(encoding="utf-8"))
         self.source = source or GithubSource()
@@ -39,8 +39,10 @@ class ReleaseUpdates:
             identity = installed
             history = self.active / "_internal/web/version-history.js"
             if "languageUpdate" not in installed and history.is_file():
+                from tools.release_milestones import release_identity
                 identity = release_identity(history.read_text(encoding="utf-8"), self.current)
         else:
+            from tools.release_milestones import release_identity, release_markers
             history = (Path(__file__).resolve().parent / "web/version-history.js").read_text(encoding="utf-8")
             rows = release_markers(history)
             self.current = next(iter(rows))
@@ -59,7 +61,7 @@ class ReleaseUpdates:
             self.prefs.pop("checked", None)
         if self.prefs.get("signed"):
             try:
-                self.channel = unpack_channel(self.prefs["signed"], self.key)
+                self.channel = unpack_channel(self.prefs["signed"], self.key, self.platform)
             except (ValueError, TypeError, AttributeError, KeyError):
                 # Discard untrusted channel data but preserve the user's opt-out.
                 self.prefs.pop("signed", None)
@@ -116,7 +118,7 @@ class ReleaseUpdates:
             raise
         if raw is None:
             return
-        channel = unpack_channel(raw, self.key)
+        channel = unpack_channel(raw, self.key, self.platform)
         with self.lock:
             prior = self.channel
             if prior and prior != channel:
@@ -189,6 +191,7 @@ class ReleaseUpdates:
             return self.status()
 
     def _download(self):
+        from tools.stage_update import stage
         if not (self.root/".pdfnoter-updates/hosts-installed").is_file():
             raise ValueError("请从完整便携目录启动页笺，再安装更新。")
         channel = self.channel

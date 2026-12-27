@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -287,7 +288,8 @@ class OcrJobs:
             if self.closed or (work/"pause").exists():
                 return False
             (work/"error.json").unlink(missing_ok=True)
-            command=[str(component/"python.exe"),"-I","-B","-X","utf8",str(self.component.script),mode,str(work),str(start),str(end)]
+            python=sys.executable if sys.platform.startswith("linux") else str(component/"python.exe")
+            command=[python,"-I","-B","-X","utf8",str(self.component.script),mode,str(work),str(start),str(end)]
             flags=subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS if os.name=="nt" else 0
             with (work/"worker.log").open("ab") as log:
                 self.process=start_owned_helper(command,stdin=subprocess.DEVNULL,stdout=log,stderr=log,creationflags=flags,cwd=component)

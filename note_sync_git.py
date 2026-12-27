@@ -535,7 +535,8 @@ class Repository:
                 raise SyncError("远端快照文件缺失。", 422)
         return target
 
-    def history(self, limit=80):
+    def branch_tips(self):
+        """Keep the two main refs distinct, even when they have the same tip."""
         refs = {}
         for line in (
             self.run("for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/remotes/peer")[1]
@@ -544,8 +545,14 @@ class Repository:
         ):
             tip, ref = line.split(" ", 1)
             short = ref.split("/", 3)[3] if ref.startswith("refs/remotes/peer/") else ref[len("refs/heads/") :]
+            if short == "main":
+                short = ref
             if short not in refs.setdefault(tip, []):
                 refs[tip].append(short)
+        return refs
+
+    def history(self, limit=80):
+        refs = self.branch_tips()
         if not refs:
             return []
         _, records = self.run(
