@@ -1,11 +1,13 @@
 """Local reader HTTP routes for the personal Git sync client."""
 import json
+import sqlite3
 from pathlib import Path
 import re
 import sys
 from urllib.parse import parse_qs, urlsplit
 
 from pdf_backend import ApiError
+from sidecar import SidecarError
 
 
 def route(handler, path, mutation):
@@ -21,6 +23,23 @@ def route(handler, path, mutation):
     try:
         if path == "/api/sync/settings":
             value = client.settings(body)
+        elif path == "/api/sync/token" and mutation:
+            if server.reader_role(handler.headers.get("X-Pdf-Noter-Access")) != "desktop":
+                raise ApiError("仅页笺桌面主窗口可以查看已保存的令牌。", 403)
+            cfg = client.store.config()
+            if (not cfg["experimental"] or not cfg["url"] or body != {"url":cfg["url"]}):
+                raise ApiError("请先保存当前远端地址和令牌。", 409)
+            token = client.store.token(cfg["url"])
+            if not token:
+                raise ApiError("该远端还没有已保存的令牌。", 404)
+            value = {"token":token}
+        elif path == "/api/sync/devices":
+            from note_sync_devices import devices
+            value = devices(client, mutation)
+        elif path == "/api/sync/transfers" and not mutation:
+            value = client.transfers(names=parse_qs(urlsplit(handler.path).query).get("names")==["1"])
+        elif path == "/api/sync/reconnect" and mutation:
+            value = client.reconnect(body)
         elif path == "/api/sync/tree" and mutation:
             value = client.remote_tree(body)
         elif path == "/api/sync/download" and mutation:
@@ -30,7 +49,7 @@ def route(handler, path, mutation):
         elif not mutation and re.fullmatch(r"/api/sync/jobs/[A-Za-z0-9_-]{1,80}", path):
             value = client.job(path.rsplit("/", 1)[1])
         else:
-            match = re.fullmatch(r"/api/documents/([a-f0-9]{64})/sync/(binding|status|action|decision|finish|adopt)", path)
+            match = re.fullmatch(r"/api/documents/([a-f0-9]{64})/sync/(binding|status|action|decision|finish|adopt|detail)", path)
             if not match:
                 raise ApiError("同步操作不存在。", 404)
             doc_id, method = match.groups()
@@ -42,6 +61,9 @@ def route(handler, path, mutation):
                 value = client.binding(doc_id, server.backend.original_file_path(doc_id), body)
             elif method == "decision" and mutation:
                 value = client.decide(doc_id, body)
+            elif method == "detail" and mutation:
+                from note_sync_devices import object_detail
+                value = object_detail(client, doc_id, body)
             elif method == "adopt" and mutation:
                 value = client.adopt_download(doc_id, server.backend.original_file_path(doc_id), body.get("jobId"))
             elif method in ("action", "finish") and mutation:
@@ -49,8 +71,16 @@ def route(handler, path, mutation):
             else:
                 raise ApiError("不支持此同步请求。", 405)
         return handler._json(value)
-    except SyncError as error:
+    except (SyncError, SidecarError) as error:
         raise ApiError(str(error), error.status) from error
+    except (OSError, sqlite3.Error) as error:
+        if isinstance(error, sqlite3.Error):
+            message = "同步数据库暂时无法读写，请检查磁盘空间或文件占用。"
+        elif isinstance(error, PermissionError):
+            message = "无法读写同步文件，请检查文件占用或目录权限。"
+        else:
+            message = "本地同步文件读写失败，请检查磁盘空间和文件路径。"
+        raise ApiError(message, 503) from error
     except ValueError as error:
         raise ApiError(str(error), 400) from error
 
@@ -89,8 +119,11 @@ def _operate(server, doc_id, method, body):
             row = backend._row(doc_id)
             backend._evict_document(doc_id)
             return row["fingerprint"]
-        previous = backend._call(release_handles)
-        value = client.finish(doc_id, source, body) if method == "finish" else client.action(doc_id, source, body)
+        # Ordinary pulls only replace the notes ZIP. Do not discard the entire
+        # document's decoded tiles, pages and native file handle on each attempt.
+        previous = backend._call(lambda:backend._row(doc_id)["fingerprint"])
+        operation = client.finish if method == "finish" else client.action
+        value = operation(doc_id, source, body, before_pdf_change=lambda:backend._call(release_handles))
         if value.get("pdfChanged"):
             refresh_backend(backend, doc_id, previous, value["sha256"])
             (backend.root / "note-sync-index" / (doc_id + ".json")).unlink(missing_ok=True)

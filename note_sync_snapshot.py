@@ -125,15 +125,41 @@ def _read(path, limit=JSON_LIMIT):
     return json.loads(path.read_bytes())
 
 
-def _write_jsons(snapshot, tree):
-    docs = snapshot['annotations']
-    (tree/'notes').mkdir(exist_ok=True)
-    for note in docs:
-        (tree/'notes'/_name(note['id'])).write_bytes(json_bytes(note))
-    (tree/'ai-history.json').write_bytes(json_bytes(snapshot['aiHistory']))
+def _manifest_bytes(snapshot):
     manifest = {k:v for k,v in snapshot.items() if k not in ('annotations','aiHistory')}
-    manifest['order'] = [n['id'] for n in docs]
-    (tree/'manifest.json').write_bytes(json_bytes(manifest))
+    manifest['order'] = [n['id'] for n in snapshot['annotations']]
+    return json_bytes(manifest)
+
+
+def _write_jsons(snapshot, tree, *, packed=False):
+    docs = snapshot['annotations']
+    if packed:
+        # Private, durable resolution queue only. Never accept this file from Git.
+        (tree/'queued-notes.json').write_bytes(json_bytes(docs))
+    else:
+        (tree/'notes').mkdir(exist_ok=True)
+        for note in docs:
+            (tree/'notes'/_name(note['id'])).write_bytes(json_bytes(note))
+    (tree/'ai-history.json').write_bytes(json_bytes(snapshot['aiHistory']))
+    (tree/'manifest.json').write_bytes(_manifest_bytes(snapshot))
+
+
+def git_blob_ids(snapshot, tree):
+    """Compare a verified capture with a Git tree without writing any loose JSON files."""
+    def blob(data):
+        return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+    ids = {'manifest.json':blob(_manifest_bytes(snapshot)), 'ai-history.json':blob(json_bytes(snapshot['aiHistory']))}
+    for note in snapshot['annotations']:
+        ids['notes/'+_name(note['id'])] = blob(json_bytes(note))
+    for name,_ in _files(snapshot):
+        path = tree/name
+        digest = hashlib.sha1(b'blob %d\0' % path.stat().st_size)
+        with path.open('rb') as stream:
+            for block in iter(lambda:stream.read(1024*1024),b''):
+                digest.update(block)
+        ids[name] = digest.hexdigest()
+    return ids
 
 
 def _files(snapshot):
@@ -153,7 +179,7 @@ def _check_asset(path):
         validate_stored_png(path,PdfBackend.ASSET_PIXEL_LIMIT)
 
 
-def load_tree(tree):
+def load_tree(tree, *, records=None, packed=False):
     tree = Path(tree)
     if tree.is_symlink() or not tree.is_dir():
         raise SnapshotError('无效的同步树')
@@ -168,14 +194,32 @@ def load_tree(tree):
     budget = JSON_LIMIT
     m['annotations'] = []
     expected = {'manifest.json','ai-history.json'}
-    for identifier in ids:
+    if packed:
+        records={}
+        notes = _read(tree/'queued-notes.json')
+        expected.add('queued-notes.json')
+        if not isinstance(notes,list) or len(notes)!=len(ids):
+            raise SnapshotError('待发布合并记录数量不符')
+    for index,identifier in enumerate(ids):
         rel = 'notes/'+_name(identifier)
-        note = _read(tree/rel,budget)
-        if note.get('id') != identifier:
+        if packed:
+            note=notes[index]
+            budget-=len(json_bytes(note))
+        elif records is None:
+            note = _read(tree/rel,budget)
+            budget -= (tree/rel).stat().st_size
+            expected.add(rel)
+        else:
+            raw = records.pop(rel,None)
+            if raw is None or len(raw)>budget:
+                raise SnapshotError('同步快照缺少有效批注记录')
+            budget -= len(raw)
+            note = json.loads(raw)
+        if not isinstance(note,dict) or note.get('id') != identifier:
             raise SnapshotError('批注标识与清单不符')
-        budget -= (tree/rel).stat().st_size
         m['annotations'].append(note)
-        expected.add(rel)
+    if records:
+        raise SnapshotError('同步树包含未声明的批注记录')
     m['aiHistory'] = _read(tree/'ai-history.json',budget)
     validate(m)
     if len(m['assets'])>10000:
@@ -214,7 +258,7 @@ def load_tree(tree):
     return m
 
 
-def write_tree(snapshot, tree, sources):
+def write_tree(snapshot, tree, sources, *, packed=False):
     """Assemble a merged tree by reusing immutable staged files, then verify every digest."""
     validate(snapshot)
     tree = _empty_tree(tree)
@@ -232,8 +276,8 @@ def write_tree(snapshot, tree, sources):
                 break
         else:
             raise SnapshotError('无法取得合并所需的内容：'+name)
-    _write_jsons(snapshot,tree)
-    return load_tree(tree)
+    _write_jsons(snapshot,tree,packed=packed)
+    return load_tree(tree,packed=packed)
 
 
 def lineage_path(root, pdf):
@@ -260,7 +304,7 @@ def local_lineage(root, pdf, sha):
     return []
 
 
-def capture(pdf, tree, *, expected_sha=None, lineage_root=None):
+def capture(pdf, tree, *, expected_sha=None, lineage_root=None, receipt=None, progress=None):
     from note_sync_apply import recover_apply
     recover_apply(pdf,lineage_root=lineage_root)
     pdf = Path(pdf).resolve(strict=True)
@@ -271,26 +315,36 @@ def capture(pdf, tree, *, expected_sha=None, lineage_root=None):
         now=pdf.stat()
         if (generation.st_ino,generation.st_size,generation.st_mtime_ns)!=(now.st_ino,now.st_size,now.st_mtime_ns):
             raise SnapshotError('原文刚刚变化，请重新取快照')
-        return _capture_locked(pdf,tree,expected_sha,lineage_root,geometry)
+        return _capture_locked(pdf,tree,expected_sha,lineage_root,geometry,receipt,progress)
 
 
-def _capture_locked(pdf, tree, expected_sha, lineage_root, geometry):
+def _capture_locked(pdf, tree, expected_sha, lineage_root, geometry, receipt=None, progress=None):
     before=pdf.stat()
     staged=tree/'original.pdf'
-    shutil.copyfile(pdf,staged)
+    if progress:
+        with pdf.open('rb') as source, staged.open('xb') as out:
+            for block in iter(lambda:source.read(1024*1024),b''):
+                out.write(block)
+                progress("original",bytes=out.tell(),total=before.st_size)
+    else:
+        shutil.copyfile(pdf,staged)
     sha=digest_file(staged)
     if expected_sha and expected_sha!=sha:
         raise SnapshotError('本地 PDF SHA-256 已变化')
     pages,geometry=geometry
     m=dict(format=1,pdfSha256=sha,pageCount=pages,geometrySha256=geometry,
            ocrLineage=local_lineage(lineage_root,pdf,sha),annotations=[],aiHistory=empty_ai_history(),assets={},translations={})
+    revision=0
     sidecar=notes_path(pdf)
+    if receipt is not None:
+        receipt['sideHash']=digest_file(sidecar) if sidecar.exists() else None
     if sidecar.exists():
         with read_package(sidecar,sha,pages) as (data,zipfile):
+            revision=data['revision']
             history=_Validator()._validate_package_metadata(data,pages)
             m.update(annotations=data['annotations'],aiHistory=history)
             m['assets']=referenced_assets(m)
-            for h,ext in m['assets'].items():
+            for index,(h,ext) in enumerate(m['assets'].items(),1):
                 dest=tree/'assets'/(h+ext)
                 dest.parent.mkdir(exist_ok=True)
                 with zipfile.open('assets/'+h+ext) as src,dest.open('xb') as out:
@@ -298,12 +352,19 @@ def _capture_locked(pdf, tree, expected_sha, lineage_root, geometry):
                 if digest_file(dest)!=h:
                     raise SnapshotError('批注图片校验失败')
                 _check_asset(dest)
+                if progress:
+                    progress("assets",items=index,itemTotal=len(m["assets"]))
+    if progress:
+        progress("editions")
     m['translations']=capture_editions(TranslationSource(pdf,sha,pages),tree)
     after=pdf.stat()
     if (before.st_size,before.st_mtime_ns,before.st_ino)!=(after.st_size,after.st_mtime_ns,after.st_ino):
         raise SnapshotError('制作快照时原文发生了变化')
     validate(m)
-    _write_jsons(m,tree)
+    if receipt is None:
+        _write_jsons(m,tree)
+    else:
+        receipt['revision']=revision
     return m
 
 

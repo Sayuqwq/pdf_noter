@@ -1,5 +1,6 @@
 """Recoverable, compare-and-swap installation of a verified Git tree next to a local PDF."""
 from contextlib import nullcontext
+import errno
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import shutil
 import tempfile
 
 from note_sync_editions import apply_editions, edition_metadata
+from note_sync_store import sync_scratch, require_download_directory
 from note_sync_snapshot import (SnapshotError, _capture_locked, load_tree, pdf_geometry, remember_lineage,
                                 snapshot_id)
 from ocr_publish import atomic_json, backup_name, rebind_translations, reserve_backup
@@ -15,8 +17,44 @@ from sidecar import SIDECAR_VERSION, locked, notes_path, read_package, write_pac
 from translation_store import TranslationSource, database
 
 
-def _stage(pdf):
+def _legacy_stage(pdf):
     return pdf.parent/('.pdfnoter-sync-'+snapshot_id(pdf.name)[:32])
+
+
+def _stage(pdf, state_dir=None, lineage_root=None):
+    """Keep the durable journal independent of both the PDF and the active app version."""
+    if state_dir is None:
+        if lineage_root is not None:
+            state_dir = Path(lineage_root)/'note-sync'/'transactions'
+        else:
+            user = str(os.getuid()) if os.name!='nt' else 'user'
+            state_dir = Path(tempfile.gettempdir())/('pdfnoter-sync-'+user)/'transactions'
+    return Path(state_dir)/snapshot_id(os.path.normcase(str(pdf.resolve())))
+
+
+def _publish_dir(target, private):
+    # Keep atomic replacement even if the user saves to a different volume.
+    scratch = sync_scratch(private)
+    if scratch.stat().st_dev == target.parent.stat().st_dev:
+        return scratch
+    return target.parent
+
+
+def _promote(work, stage):
+    """Commit the prepared journal atomically, also when XDG data is on another disk."""
+    stage.parent.mkdir(parents=True,mode=0o700,exist_ok=True)
+    try:
+        os.rename(work,stage)
+    except OSError as exc:
+        if exc.errno!=errno.EXDEV and getattr(exc,'winerror',None)!=17:
+            raise
+        with tempfile.TemporaryDirectory(dir=stage.parent) as tmp:
+            copy=Path(tmp)/'transaction'
+            shutil.copytree(work,copy)
+            for item in work.rglob('*'):
+                if item.is_file() and digest_file(item)!=digest_file(copy/item.relative_to(work)):
+                    raise SnapshotError('跨卷复制同步事务失败')
+            os.rename(copy,stage)
 
 
 def _hash(path):
@@ -25,13 +63,44 @@ def _hash(path):
     return digest_file(path) if path.exists() else None
 
 
+def apply_notes_only(pdf, local, merged, sources, receipt, *, lineage_root=None):
+    """Only the sidecar changes. Verify the captured generation under its normal write lock."""
+    from note_sync_snapshot import validate
+
+    validate(merged)
+    if any(merged[key] != local[key] for key in
+           ("pdfSha256","geometrySha256","pageCount","ocrLineage","translations")):
+        raise SnapshotError("同步内容需要完整的原文或译本事务")
+    assets = {}
+    for digest, ext in merged["assets"].items():
+        for source in sources:
+            asset = source / "assets" / (digest + ext)
+            if _hash(asset) == digest:
+                assets[digest] = asset
+                break
+        else:
+            raise SnapshotError("无法取得已校验的批注图片")
+    pdf = Path(pdf)
+    side = notes_path(pdf)
+    with locked(side):
+        stage=_stage(pdf,lineage_root=lineage_root)
+        if (stage.exists() or _legacy_stage(pdf).exists() or _hash(pdf) != local["pdfSha256"]
+                or _hash(side) != receipt["sideHash"]):
+            raise SnapshotError("本地笔记在合并后发生了变化，请重新取回")
+        write_package(side, dict(format="pdf-noter-sidecar", version=SIDECAR_VERSION,
+            revision=receipt["revision"]+1, updatedAt=timestamp(),
+            pdf=dict(sha256=merged["pdfSha256"], pageCount=merged["pageCount"]),
+            annotations=merged["annotations"], aiHistory=merged["aiHistory"]), assets,
+            temporary_dir=_publish_dir(side,stage.parent.parent/'tmp'))
+
+
 def _install(source, target, before, after):
     current = _hash(target)
     if current==after:
         return
     if current!=before:
         raise SnapshotError('应用同步期间本地文件已更改，已保留双方内容')
-    fd,name=tempfile.mkstemp(dir=target.parent,prefix='.pdfnoter-publish-',suffix='.tmp')
+    fd,name=tempfile.mkstemp(dir=_publish_dir(target,source.parent),prefix='.pdfnoter-publish-',suffix='.tmp')
     try:
         with os.fdopen(fd,'wb') as out, source.open('rb') as stream:
             shutil.copyfileobj(stream,out,1024*1024)
@@ -94,7 +163,20 @@ def _complete(pdf, stage, target, lineage_root):
             backup=Path(data['backup'])
             if backup.parent!=pdf.parent or not backup.name.startswith(pdf.stem+'_NoOCR') or data['old']!=old:
                 raise SnapshotError('换版备份路径无效')
-            reserve_backup(pdf,stage/'before'/'original.pdf',record,data)
+            original=stage/'before'/'original.pdf'
+            try:
+                reserve_backup(pdf,original,record,data)
+            except OSError as exc:
+                if exc.errno!=errno.EXDEV and getattr(exc,'winerror',None)!=17:
+                    raise
+                # Publish a verified backup without replacing any existing file.
+                with tempfile.TemporaryDirectory(dir=pdf.parent,prefix='.pdfnoter-backup-') as tmp:
+                    copy=Path(tmp)/'before.pdf'
+                    shutil.copyfile(original,copy)
+                    if digest_file(copy)!=old:
+                        raise SnapshotError('原文备份校验失败')
+                    reserve_backup(pdf,copy,record,data)
+                    original.unlink(missing_ok=True)
         if old!=new:
             _install(stage/'incoming'/'original.pdf',pdf,old,new)
         if j['newNotes']!=j['oldNotes']:
@@ -108,11 +190,14 @@ def _complete(pdf, stage, target, lineage_root):
     return target
 
 
-def recover_apply(pdf, *, lineage_root=None):
+def recover_apply(pdf, *, lineage_root=None, state_dir=None):
     pdf=Path(pdf).absolute()
-    stage=_stage(pdf)
-    if not stage.exists():
+    found=[p for p in (_stage(pdf,state_dir,lineage_root),_legacy_stage(pdf)) if p.exists()]
+    if not found:
         return None
+    if len(found)>1:
+        raise SnapshotError('发现多个未完成的同步事务，已保留原件，请先检查。')
+    stage=found[0]
     if stage.is_symlink():
         raise SnapshotError('无效的本地同步事务')
     target=load_tree(stage/'incoming')
@@ -126,8 +211,9 @@ def apply_tree(pdf,tree,expected_sha,expected_snapshot,state_dir,lineage_root,al
     pdf=Path(pdf).absolute()
     if pdf.is_symlink() or not pdf.parent.is_dir():
         raise SnapshotError('目标 PDF 路径无效')
-    stage=_stage(pdf)
-    recovered=recover_apply(pdf,lineage_root=lineage_root)
+    require_download_directory(pdf)
+    stage=_stage(pdf,state_dir,lineage_root)
+    recovered=recover_apply(pdf,lineage_root=lineage_root,state_dir=state_dir)
     target=load_tree(tree)
     incoming_id=snapshot_id(target)
     if recovered is not None and snapshot_id(recovered)==incoming_id:
@@ -136,11 +222,11 @@ def apply_tree(pdf,tree,expected_sha,expected_snapshot,state_dir,lineage_root,al
         expected_snapshot=snapshot_id(expected_snapshot)
     before_stat=pdf.stat() if pdf.exists() else None
     geometry=pdf_geometry(pdf) if before_stat else None
-    with tempfile.TemporaryDirectory(dir=pdf.parent,prefix='.pdfnoter-sync-prepare-') as tmp:
+    with tempfile.TemporaryDirectory(dir=sync_scratch(stage.parent.parent/'tmp'),prefix='prepare-') as tmp:
         work=Path(tmp)/'transaction'
         work.mkdir()
         with locked(notes_path(pdf)):
-            if stage.exists():
+            if stage.exists() or _legacy_stage(pdf).exists():
                 raise SnapshotError('另一同步事务正在应用')
             old=None
             localnotes=[]
@@ -197,5 +283,5 @@ def apply_tree(pdf,tree,expected_sha,expected_snapshot,state_dir,lineage_root,al
                 write_package(work/'notes.new',record,{h:dest/'assets'/(h+ext) for h,ext in target['assets'].items()})
                 after_notes=digest_file(work/'notes.new')
             atomic_json(work/'transaction.json',dict(incoming=incoming_id,old=old,oldNotes=before_notes,newNotes=after_notes,editions=editions))
-            os.rename(work,stage)
+            _promote(work,stage)
             return _complete(pdf,stage,target,lineage_root)

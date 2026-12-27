@@ -72,6 +72,44 @@ def _unit(index,ids,history=None):
     return dict(notes=notes,aiHistory=history) if history is not None else notes
 
 
+# Treat the editor's multiple representations of one value as a unit. Only
+# independent, known-safe changes may be composed without a user's decision.
+_FIELDS = (
+    {"comment","commentSource","commentHtml"}, {"position","cardPageIndex","pageIndex"},
+    {"cardSize"}, {"description"}, {"color"}, {"style"}, {"textColor"},
+)
+
+
+def _merge_single(base, local, remote):
+    if any(n.get("ai") or n.get("importSource") for n in base+local+remote):
+        return None
+    def content(notes):
+        return {k:v for k,v in notes[0].items() if k!="updatedAt"} if notes else None
+    b,l,r = map(content,(base,local,remote))
+    if l==r or l==b:
+        return remote
+    if r==b:
+        return local
+    if not b or not l or not r:
+        return None
+    movable = set.union(*_FIELDS)
+    def rest(note):
+        return {k:v for k,v in note.items() if k not in movable}
+    if not rest(b)==rest(l)==rest(r):
+        return None
+    out = rest(b)
+    for fields in _FIELDS:
+        values = [{k:n[k] for k in fields if k in n} for n in (b,l,r)]
+        automatic,result=_result(*values)
+        if not automatic:
+            return None
+        out.update(result)
+    stamp=max((n.get("updatedAt","") for n in local+remote),default="")
+    if stamp or "updatedAt" in local[0] or "updatedAt" in remote[0]:
+        out["updatedAt"]=stamp
+    return [out]
+
+
 def _clone_notes(notes, signature):
     def new(key):
         return str(uuid.uuid5(uuid.NAMESPACE_URL,'pdf-noter-sync:'+signature+':'+key))
@@ -90,7 +128,7 @@ def _clone_notes(notes, signature):
     return copies
 
 
-def _manual(note, changes, editable):
+def _manual(note, changes, editable, stamp=None):
     if not isinstance(changes,dict) or set(changes)-set(editable) or not changes:
         raise SnapshotError('只能编辑获准的冲突字段')
     out=deepcopy(note)
@@ -103,6 +141,8 @@ def _manual(note, changes, editable):
     for key in ('position','description'):
         if key in changes:
             out[key]=deepcopy(changes[key])
+    if stamp:
+        out['updatedAt']=stamp
     return [out]
 
 
@@ -147,7 +187,7 @@ def _merge(base,local,remote,decisions):
         origin=decision.get('from')
         if origin not in ('local','remote'):
             raise SnapshotError('请指定手工修改的起始版本')
-        return _manual((l if origin=='local' else r)[0],decision.get('changes'),editable)
+        return _manual((l if origin=='local' else r)[0],decision.get('changes'),editable,decision.get('at'))
 
     m=dict(format=1)
     ls,rs=local['pdfSha256'],remote['pdfSha256']
@@ -196,7 +236,12 @@ def _merge(base,local,remote,decisions):
                     editable.append('commentSource')
                 if editable:
                     choices.append('manual')
-        result=choose(kind,key,label,n['pageIndex']+1,b,l,r,choices,editable)
+        # Honor a saved choice from an older reader when its three exact
+        # inputs are still current, even if a newer rule can combine them.
+        decided=bool(decisions) and snapshot_id([kind,key,b,l,r]) in decisions
+        result=_merge_single(b,l,r) if kind=='note' and not decided else None
+        if result is None:
+            result=choose(kind,key,label,n.get('cardPageIndex',n['pageIndex'])+1,b,l,r,choices,editable)
         if ai:
             m['aiHistory']=deepcopy(result['aiHistory'])
             result=result['notes']

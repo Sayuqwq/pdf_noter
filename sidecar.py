@@ -114,7 +114,7 @@ def read_package(path, fingerprint, page_count):
         archive.close()
 
 
-def write_package(path, data, assets):
+def write_package(path, data, assets, *, temporary_dir=None):
     """Write a complete package, fsync, then atomically replace the old revision."""
     path = Path(path)
     temporary = None
@@ -123,7 +123,8 @@ def write_package(path, data, assets):
         if (len(payload) > 16 * 1024 ** 2 or len(assets) > 10000 or
                 len(payload) + sum(Path(source).stat().st_size for source in assets.values()) > 1024 ** 3):
             raise SidecarError("依附批注超过大小上限，未覆盖原文件。", 413)
-        descriptor, name = tempfile.mkstemp(prefix="." + path.name[:80] + "-", suffix=".tmp", dir=str(path.parent))
+        descriptor, name = tempfile.mkstemp(prefix="." + path.name[:80] + "-", suffix=".tmp",
+                                            dir=str(temporary_dir or path.parent))
         temporary = Path(name)
         with os.fdopen(descriptor, "w+b") as stream:
             with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as archive:

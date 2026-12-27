@@ -1206,8 +1206,8 @@ class PdfBackend:
             self.tile_bytes += cost
         return png
 
-    def save_annotations(self, document_id, annotations, revision, ai_history=None):
-        return self._call(self._save_annotations, document_id, annotations, revision, ai_history)
+    def save_annotations(self, document_id, annotations, revision, ai_history=None, *, local_edits=None):
+        return self._call(self._save_annotations, document_id, annotations, revision, ai_history, local_edits)
 
     def validate_draft(self, document_id, annotations, version=SIDECAR_VERSION, ai_history=None):
         return self._call(self._validate_draft, document_id, annotations, version, ai_history)
@@ -1663,7 +1663,7 @@ class PdfBackend:
                 assets[key] = ".svg"
         return assets
 
-    def _save_annotations(self, document_id, annotations, revision, ai_history=None):
+    def _save_annotations(self, document_id, annotations, revision, ai_history=None, local_edits=None):
         row = self._row(document_id)
         if type(revision) is not int:
             raise ApiError("revision must be an integer")
@@ -1686,6 +1686,13 @@ class PdfBackend:
             with self.db:
                 self.db.execute("UPDATE documents SET sidecar_ready=1,revision=?,updated_at=? WHERE id=?",
                                 (revision + 1, updated, document_id))
+        if local_edits is not None:
+            previous = {note["id"]:note for note in current["annotations"]}
+            for note in annotations:
+                old = previous.pop(note["id"], None)
+                if note != old and not note.get("inkOnly"):
+                    local_edits.append((note["id"], note.get("updatedAt") or note.get("createdAt") or ""))
+            local_edits.extend((key,None) for key in previous)
         return {"revision": revision + 1, "updatedAt": updated}
 
     def _store_vector(self, path, *, restoring=False):
