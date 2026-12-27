@@ -2,5 +2,4 @@
 set -eu
 umask 077
 root=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
-export PDF_NOTER_INSTALL_ROOT="$root"
-exec "$root/python/bin/python3" -E -s "$root/app/pdf_noter_mcp.py" "$@"
+exec "$root/python/bin/python3" -I -B "$root/app/linux_boot.py" mcp "$@"
