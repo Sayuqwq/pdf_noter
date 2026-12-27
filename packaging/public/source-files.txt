@@ -129,6 +129,8 @@ pdf_open.py
 picker_worker.py
 release_channel.py
 release_updates.py
+linux_boot.py
+linux_updates.py
 requirements-build.lock
 requirements.txt
 resize_motion.py
@@ -343,10 +345,14 @@ packaging/linux/desktop/io.github.Sayuqwq.PDFNoter.desktop
 packaging/linux/desktop/main.cjs
 packaging/linux/desktop/package.json
 packaging/linux/desktop/preload.cjs
+packaging/linux/desktop/pdf-noter.svg
 packaging/linux/io.github.Sayuqwq.PDFNoter.json
 packaging/linux/runtime-x86_64.json
+packaging/linux/ocr-x86_64.json
 packaging/linux/service.py
 tools/build_linux.py
+tools/linux_ocr.py
+tools/linux_release.py
 web/board-alignment.js
 web/board-snapping.js
 web/dialog-backdrop.js
