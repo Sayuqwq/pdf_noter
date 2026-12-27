@@ -12,6 +12,13 @@ import tempfile
 import threading
 import time
 
+# On Linux the reader and the isolated OCR process share the Python runtime,
+# but only the worker loads the pinned OCR wheels (including its own Pillow).
+linux_pack = sys.platform.startswith("linux") and __name__ == "__main__"
+if linux_pack:
+    sys.path.insert(0, str(Path.cwd() / "site-packages"))
+    os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="2")
+    os.nice(5)
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import pikepdf
 import pypdfium2 as pdfium
@@ -130,6 +137,10 @@ def compose_verified(directory, source, stage, profile, load, page_info, progres
 
 
 def watch_parent(pid):
+    if sys.platform.startswith("linux"):
+        while os.getppid()==pid:
+            time.sleep(1)
+        os._exit(2)
     if os.name!="nt":
         return
     kernel=ctypes.WinDLL("kernel32",use_last_error=True)
@@ -148,7 +159,7 @@ def main():
     work=directory/"pages"
     work.mkdir(exist_ok=True)
     inventory=Path(cfg["inventory"])
-    models=Path(sys.base_prefix)/"models"
+    models=(Path.cwd() if linux_pack else Path(sys.base_prefix))/"models"
     def page_info(i):
         return read(inventory/f"{i}.json")
     def progress(stage,n):
