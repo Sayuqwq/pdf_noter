@@ -84,6 +84,15 @@ def history_numbers(store, url, token, history):
     roster = _cached(store, url, token) if history else {}
     for commit in history:
         commit["deviceNumber"] = roster.get(commit.get("deviceId"), {}).get("number")
+        # A single commit may be the tip of several devices, regardless of its author.
+        numbers = {}
+        for ref in commit.get("refs", ()):
+            if ref.startswith("devices/"):
+                entry = roster.get(ref[len("devices/"):])
+                if entry:
+                    numbers[ref] = entry["number"]
+        if numbers:
+            commit["refNumbers"] = numbers
     return sorted(entry["number"] for entry in roster.values())
 
 

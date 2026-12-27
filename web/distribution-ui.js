@@ -146,8 +146,10 @@ export function distributionUI({api, documents, restart, onError, showPublishedV
   panel.addEventListener('toggle', tryStartupNotice);
   action('check-reader-updates', async () => {
     startupNoticeDay = null;
+    $('update-download').disabled = true;
     showUpdate();
-    paint(await post('updates/check'));
+    try { paint(await post('updates/check')); }
+    catch (error) { await refresh(); throw error; }
   });
   action('update-download', async () => paint(await post('updates/download')));
   action('update-later', () => dialog.close());
@@ -164,11 +166,7 @@ export function distributionUI({api, documents, restart, onError, showPublishedV
     try {
       const state = await setup('status');
       if (state.state === 'new') showSetup(state);
-      if (window.pdfNoterLinux) {
-        $('automatic-updates').closest('.settings-external-links').hidden=true;
-        defaultPdf.hidden=true;
-        return;
-      }
+      if (window.pdfNoterLinux) defaultPdf.hidden=true;
       const updates = await post('updates/startup');
       startupNoticeDay = updates.startupNoticeDay;
       paint(updates);

@@ -54,6 +54,7 @@ class NoteSyncClient:
     def __init__(self, data_dir, *, worker_command=None, device_id=None):
         self.store = Store(data_dir, device_id)
         self.worker_command = worker_command
+        self._legacy_main_refs = {}
 
     def wake(self):
         if self.worker_command is False:
@@ -241,6 +242,39 @@ class NoteSyncClient:
         r = self._row(doc_id)
         return bool(r and r["conflict"])
 
+    def _qualify_cached_main(self, row, history):
+        # Older workers shortened both main refs to "main" and coalesced them
+        # on equal tips. Read the mirror once, never fetch or rewrite the journal.
+        ctx = row["ctx"]
+        legacy = [c for c in history if "main" in c.get("refs", ())]
+        if not legacy:
+            self._legacy_main_refs.pop(ctx, None)
+            return
+        if len(legacy) == 2 and any(c["oid"] == row["known"] for c in legacy):
+            # The cached remote tip disambiguates two separate rows. The applied
+            # base can differ from the local main ref, so do not substitute it.
+            for commit in legacy:
+                name = "refs/remotes/peer/main" if commit["oid"] == row["known"] else "refs/heads/main"
+                commit["refs"] = [name if r == "main" else r for r in commit["refs"]]
+            return
+        key = (row["known"], tuple(c["oid"] for c in legacy))
+        prior, tips = self._legacy_main_refs.get(ctx, (None, {}))
+        if prior != key:
+            tips = {}
+            if (self.store.root / "mirrors" / ctx / "HEAD").is_file():
+                try:
+                    tips = self.repo(ctx).branch_tips()
+                except (OSError, SyncError):
+                    pass  # Still show the last known remote tip if the mirror is unavailable.
+            self._legacy_main_refs[ctx] = (key, tips)
+        for commit in legacy:
+            tip = commit["oid"]
+            names = [r for r in tips.get(tip, ()) if r in ("refs/heads/main", "refs/remotes/peer/main")]
+            if not names and row["known"] == tip:
+                names = ["refs/remotes/peer/main"]
+            if names:
+                commit["refs"] = [r for r in commit["refs"] if r != "main"] + names
+
     def status(self, doc_id):
         row = self._row(doc_id)
         # Use one binding and one credential read for both the status and its roster.
@@ -268,6 +302,7 @@ class NoteSyncClient:
             issue = self.store.local_issues(row["ctx"]).get(row["ctx"]) or self.store.remote_issues(row["effective"]).get(row["effective"])
         events = self.store.rows("SELECT id,data FROM events WHERE ctx=? AND seen=0 ORDER BY id", (row["ctx"],))
         history = json.loads(row["history"])
+        self._qualify_cached_main(row, history)
         numbers = history_numbers(self.store, row["effective"], token, history)
         result.update(
             history=history,

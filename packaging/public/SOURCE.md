@@ -4,6 +4,10 @@
 
 每个正式 Windows 发行版在同一 GitHub Release 附带 `PDFNoter-<版本>-source.zip`。其中包括阅读器、MCP、网页界面、原生关闭保护、更新启动器、OCR 工作脚本和构建、安装脚本。按正在使用的版本选择同名源码包。[项目发行页](https://github.com/Sayuqwq/pdf_noter/releases)
 
+## 在 Linux x86-64 构建
+
+在源码根目录运行 `python3 tools/build_linux.py`。Linux 版使用锁定的 Electron、Python、PyMuPDF、Git、ONNX Runtime CPU 版、RapidOCR、OCRmyPDF 与字体。依赖下载地址、校验值和打包步骤见 [Linux 构建说明](docs/LINUX.md) 及 `tools/linux_ocr.py`。Linux 更新和 Windows 更新独立发布。
+
 ## 在 Windows x64 构建
 
 准备 CPython 3.8.10 x64、Node.js、MinGW-w64 GCC 8.1.0（目标 `x86_64-w64-mingw32`）和 .NET Framework 4 的 C# 编译器。源码根目录执行以下命令。Windows 包使用的 Chromium 版本、构建号和 SHA-256 位于 `tools/build_portable.py`。[上游 Windows Chromium 构建](https://github.com/ungoogled-software/ungoogled-chromium-windows/releases)

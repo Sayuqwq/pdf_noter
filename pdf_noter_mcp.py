@@ -96,7 +96,7 @@ def rpc(request, runtime, context=None):
             context["client"] = str(client.get("name", ""))[:100] if isinstance(client, dict) else ""
         requested = params.get("protocolVersion")
         result["result"] = {"protocolVersion":requested if requested in PROTOCOLS else PROTOCOLS[0],
-                            "capabilities":{"tools":{}}, "serverInfo":{"name":"pdf_noter","version":"1.1.28"},
+                            "capabilities":{"tools":{}}, "serverInfo":{"name":"pdf_noter","version":"1.1.32"},
                             "instructions":INSTRUCTIONS}
     elif method == "ping":
         result["result"] = {}

@@ -25,7 +25,7 @@ def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def unpack_channel(envelope, public_key):
+def unpack_channel(envelope, public_key, platform="windows-x86_64"):
     envelope = json.loads(envelope)
     raw = base64.b64decode(envelope["payload"], validate=True)
     signature = base64.b64decode(envelope["signature"], validate=True)
@@ -41,6 +41,8 @@ def unpack_channel(envelope, public_key):
     if not hmac.compare_digest(pow(sig, 65537, n).to_bytes(len(modulus), "big"), expected):
         raise ValueError("版本清单签名校验失败。")
     data = json.loads(raw)
+    if data.get("platform", "windows-x86_64") != platform:
+        raise ValueError("更新清单与当前系统不匹配。")
     if (data.get("format") != 1 or not VERSION.fullmatch(data["version"]) or
             type(data.get("sequence")) is not int or data["sequence"] < 1):
         raise ValueError("无效的公开发行序号。")
@@ -117,6 +119,9 @@ class SecureRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class GithubSource:
+    channel_url = CHANNEL_URL
+    tag_prefix = "v"
+
     def __init__(self):
         self.opener = urllib.request.build_opener(SecureRedirect())
 
@@ -126,7 +131,7 @@ class GithubSource:
 
     def channel(self, etag):
         try:
-            with self.open(CHANNEL_URL, {"If-None-Match":etag} if etag else {}) as response:
+            with self.open(self.channel_url, {"If-None-Match":etag} if etag else {}) as response:
                 raw = response.read(32769)
                 if len(raw) > 32768:
                     raise ValueError("版本清单过大。")
@@ -148,7 +153,7 @@ class GithubSource:
             part.unlink()
             offset = 0
         if offset != record["size"]:
-            url = REPOSITORY + "/releases/download/v" + version + "/" + record["name"]
+            url = REPOSITORY + "/releases/download/" + self.tag_prefix + version + "/" + record["name"]
             with self.open(url, {"Range":"bytes=%d-" % offset} if offset else {}) as response:
                 if response.status == 206:
                     expected = "bytes %d-%d/%d" % (offset, record["size"]-1, record["size"])

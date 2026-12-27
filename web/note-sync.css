@@ -1,5 +1,12 @@
 #sync-toolbar[hidden], #sync-library-open[hidden], #sync-cloud[hidden], #sync-conflicts[hidden], #sync-incoming[hidden] {display:none!important}
 #sync-toolbar {display:inline-flex;align-items:center;gap:3px}
+#sync-toolbar .sync-glyph {display:inline-flex;position:relative}
+#sync-toolbar .sync-direction {
+  display:none;position:absolute;right:-4px;bottom:-5px;width:13px;height:13px;
+  border-radius:50%;background:#187059;pointer-events:none
+}
+#sync-toolbar[data-direction] .sync-direction {display:block}
+#sync-toolbar[data-direction="down"] .sync-direction {transform:rotate(180deg);background:#2668a7}
 #sync-cloud {width:14px;height:14px;opacity:.56}
 #sync-toolbar[data-disconnected] #sync-cloud {opacity:1;color:#b7641d;stroke-width:1.8}
 #sync-toolbar[data-disconnected] #sync-cloud .sync-cloud-slash {display:block}
@@ -16,6 +23,7 @@
 #pdf-open-progress .sync-offline-panel small {white-space:pre-line}
 #pdf-open-progress .sync-offline-panel .dismiss {font-size:17px;padding:3px}
 #sync-history [data-status]:empty {display:none}
+#sync-history[data-background-only] > :not(.dialog-heading,[data-background-transfer]) {display:none}
 #sync-history .sync-actions {margin-bottom:10px}
 .sync-dialog {width:min(480px,90vw);max-height:82vh;overflow:auto}
 .sync-fields {display:grid;gap:11px;margin:0;padding:8px 0;border:0}
@@ -35,16 +43,32 @@
 }
 .sync-commit-columns span {flex:none}
 .sync-commit-list {position:relative}
-.sync-commit-list svg {position:absolute;top:0;left:0;pointer-events:none}
-.sync-commit-list path {stroke:#66857a;stroke-width:1.5;fill:none;stroke-linecap:round}
-.sync-commit-list circle {stroke:var(--graph-paper);stroke-width:1.5}
+.sync-commit-list>svg {position:absolute;top:0;left:0;pointer-events:none}
+.sync-commit-list>svg path {stroke:#66857a;stroke-width:1.5;fill:none;stroke-linecap:round}
+.sync-commit-list>svg circle {stroke:var(--graph-paper);stroke-width:1.5}
 .sync-commit {display:flex;align-items:center;padding-left:calc(var(--graph-width) + 8px);min-height:42px;border-bottom:1px solid var(--line)}
 .sync-commit>div {min-width:0}
 .sync-commit small,.sync-commit strong {display:block;overflow-wrap:anywhere}
 .sync-commit small,.sync-dialog [data-path],.sync-dialog [data-status] {font-size:12px;opacity:.8}
+.sync-branches {display:flex;align-items:flex-start;gap:5px;margin:4px 0 6px;font-size:11px;line-height:1.4}
+.sync-branch-label {display:inline-flex;align-items:center;gap:3px;flex:none;padding-block:2px;color:var(--green)}
+.sync-branch-label svg {width:13px;height:13px;stroke:currentColor;stroke-width:1.45;fill:none}
+.sync-branch-list {min-width:0;display:flex;flex-wrap:wrap;gap:3px}
+.sync-branch {
+  min-width:0;max-width:100%;overflow-wrap:anywhere;padding:1px 4px;border-radius:4px;
+  font-variant-numeric:tabular-nums;font-weight:600;
+  border:1px solid color-mix(in srgb,currentColor 24%,transparent);
+  background:color-mix(in srgb,currentColor 7%,transparent)
+}
+.sync-branch[data-kind="local"] {color:#66528c}
+.sync-branch[data-kind="remote"] {color:#216055}
+#sync-library[open] {display:flex;flex-direction:column}
+#sync-library [data-status]:empty {display:none}
+#sync-library-retry {align-self:flex-start}
+#sync-library [data-tree] {min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
 #sync-library details {margin-inline-start:12px}
 #sync-library summary {padding:5px;cursor:pointer}
-#sync-library [data-tree] button {display:block;margin:4px 14px}
+#sync-library [data-tree] button {display:block;margin:4px 14px;max-width:calc(100% - 28px);white-space:normal}
 #sync-conflicts,#sync-incoming {position:fixed;z-index:45;color:var(--theme-text,#273e36);font-size:13px}
 #sync-conflicts,.sync-notice {border:1px solid var(--theme-border,#ccd8cc);border-radius:9px;background:var(--theme-surface,#fff);box-shadow:0 6px 25px #213d302b;padding:12px}
 #sync-conflicts {width:min(458px,calc(100vw - 24px));right:16px;top:min(100px,12vh);max-height:calc(86vh - 12px);overflow:auto;box-sizing:border-box;background:var(--panel,#fffbed);border-color:var(--line,#ccd8cc);color:var(--ink,#273e36)}

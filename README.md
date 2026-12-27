@@ -1,10 +1,12 @@
 # 页笺 PDF
 
-页笺是一款 Windows 10/11 x64 便携 PDF 阅读器。读到值得留下的段落，可以在原文上划线，把解释、图表或追问写在旁边的批注页。下次翻回来，顺着连线就能找到当时的依据。
+页笺是一款适用于 Windows 10/11 x64 和 Linux x86-64 的便携 PDF 阅读器。读到值得留下的段落，可以在原文上划线，把解释、图表或追问写在旁边的批注页。下次翻回来，顺着连线就能找到当时的依据。
 
 读到一半，想跳去查个定义？查完按 **鼠标 4 键（后退侧键）**，就回到刚才读的那一行，连放大倍率也一并恢复。再按 **鼠标 5 键（前进侧键）**，就回到查定义的地方。
 
 **[下载 Windows x64 完整包](https://github.com/Sayuqwq/pdf_noter/releases/download/v1.1.28/PDFNoter-1.1.28-win-x64.zip)** · [v1.1.28 @212 · 个人笔记同步](https://github.com/Sayuqwq/pdf_noter/releases/tag/v1.1.28) · [对应源码](https://github.com/Sayuqwq/pdf_noter/releases/download/v1.1.28/PDFNoter-1.1.28-source.zip)
+
+**[下载 Linux x86-64 完整包](https://github.com/Sayuqwq/pdf_noter/releases/download/linux-v1.1.32/PDFNoter-1.1.32-linux-x86_64.tar.gz)** · [v1.1.32 @216 · 离线 OCR 和独立更新](https://github.com/Sayuqwq/pdf_noter/releases/tag/linux-v1.1.32) · [对应源码](https://github.com/Sayuqwq/pdf_noter/releases/download/linux-v1.1.32/PDFNoter-1.1.32-linux-source.zip) · [Ubuntu 和 Steam Deck 使用说明](docs/LINUX.md)
 
 [鼠标 4/5 键](#用鼠标侧键回溯和前进) · [安装](#安装与首次启动) · [多选与对齐](#在批注页上多选移动和复制) · [阅读与查找](#阅读与查找) · [搜索替换](#替换笔记里的文字) · [批注编辑](#手写与文字批注) · [操作图解](#批注操作图解) · [重新链接](#把原文高亮重新链接到另一张批注卡) · [AI 批注](#让-ai-按章节做笔记) · [翻译](#对照翻译) · [OCR](#给扫描件补上文字层) · [个人同步](#在两台电脑间同步笔记)
 
@@ -21,6 +23,10 @@
 **想连续回看几处时**，可以连按侧键，上一段动画还在播放就能进入下一步。也可以一直按住，每次移动 0.3 秒，到达后停留 0.5 秒再走下一步，松手即停止连走。连续滚动、拖动或缩放会合成一个阅读步骤，回看时会保留途中写下的批注。
 
 ## 安装与首次启动
+
+**Linux** 用户请在桌面模式完整解压 `.tar.gz` 到可执行的目录，运行 `./PDFNoter`。包内已包含 CPU 版离线 OCR 和模型。旧版需要手动换包一次，以后的版本在「设置 → 通用」中检查 Linux 更新。
+
+**Windows** 用户按以下步骤启动。
 
 1. 下载 `PDFNoter-1.1.28-win-x64.zip`，完整解压到有写入权限的文件夹，双击 `PDFNoter.exe`。包内已有浏览器和离线 OCR，首次使用只需这一个 ZIP。
 2. 首次启动会弹出 Agent 配置向导。想先读书可以点「稍后配置」，从左上角菜单打开 PDF。以后在设置里点「Agent 初始化与批注风格」即可重新进入向导。

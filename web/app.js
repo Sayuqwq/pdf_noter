@@ -3688,7 +3688,10 @@ const startDistribution = distributionUI({api, onError:showError, showPublishedV
   documents:()=>[...sessions.values()].map(s=>({id:s.doc.id, name:s.doc.name})),
   restart:async()=>{
     window.__pdfNoterRestartRequested = true;
-    try { await api('/api/updates/restart', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}); }
+    try {
+      if(window.pdfNoterLinux)await window.pdfNoterLinux.restart();
+      else await api('/api/updates/restart', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    }
     catch (error) { window.__pdfNoterRestartRequested = false; throw error; }
   }
 });
@@ -3736,6 +3739,7 @@ async function boot() {
   const preferences=await api('/api/preferences');applyAnonymousMode(preferences.anonymousMode===true);externalLinks.apply(preferences);settings.loadLanguage(preferences.uiLanguage);applySelectionPreferences(preferences);outline.setWidth(preferences.outlineWidth);outline.setPinned(preferences.outlinePinned);theme.apply(preferences.theme);settings.apply(preferences);translations.setLanguages(preferences.translationLanguages);$('#settings-button').disabled=false;
   await refreshHomeIfVisible();
   await immersive.initialize().catch(showError);
+  if(window.pdfNoterLinux)await window.pdfNoterLinux.ready();
   startExplorerReceiver();
   if(!openIntent && window.__pdfNoterRestoreAfterUpdate && !restoreTabsButton.disabled) restoreTabsButton.click();
   void startDistribution();
