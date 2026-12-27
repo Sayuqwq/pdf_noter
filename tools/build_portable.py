@@ -23,7 +23,7 @@ else:
     from source_release import fingerprint, public_bytes, public_catalog_hashes, sources
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.1.22'
+VERSION = '1.1.28'
 CHROMIUM_VERSION = '156.0.8078.4'
 CHROMIUM_REVISION = '1248'
 PUBLIC_BROWSER_VERSION = '158.0.8127.88'
@@ -137,7 +137,13 @@ def main():
     shutil.copytree(str(ROOT/'web'),str(out/'_internal'/'web'),dirs_exist_ok=True)
     if args.public and ((out/'source').exists() or (out/'browser').exists()):
         raise SystemExit('Public build requires a fresh PyInstaller output.')
-    shutil.copytree(str(browser),str(out/'browser'),dirs_exist_ok=True)
+    shutil.copytree(str(browser),str(out/'browser'),dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.log'))
+    # Local Chromium tests can leave diagnostics next to chrome.exe. A data-only
+    # refresh must also drop a log copied by an earlier build.
+    for name in ('debug.log', 'chrome_debug.log'):
+        stale = out/'browser'/name
+        stale.resolve().relative_to(out.resolve())
+        stale.unlink(missing_ok=True)
     from bundle_sync_git import stage_windows
     stage_windows(out/'_internal'/'git')
     licenses=out/'licenses';licenses.mkdir(parents=True,exist_ok=True)
@@ -182,7 +188,7 @@ def main():
         for name in SOURCE_FILES+sync_files+['agent_setup.py','release_updates.py','release_channel.py']:copy_file(ROOT/name,source/name)
         for name in ['web','tools','packaging','ocr_engine']:
             shutil.copytree(str(ROOT/name),str(source/name),dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
-        for name in ['REUSE.md','PORTABLE.md','VALIDATION.md','BOOKX_IMPORT.md','ZOOM_PERFORMANCE.md','AI_TRANSLATION.md','OCR.md','UI_LANGUAGES.md']:
+        for name in ['REUSE.md','PORTABLE.md','VALIDATION.md','BOOKX_IMPORT.md','ZOOM_PERFORMANCE.md','AI_TRANSLATION.md','OCR.md','UI_LANGUAGES.md','NOTE_SYNC.md','SYNC_SERVER.md']:
             copy_file(ROOT/'docs'/name,source/'docs'/name)
         copy_file(ROOT/'requirements-build.lock',out/'requirements-build.lock')
     instructions = (
