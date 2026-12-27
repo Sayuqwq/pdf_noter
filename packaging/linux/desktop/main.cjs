@@ -8,6 +8,12 @@ const {fileURLToPath} = require('node:url');
 
 process.umask(0o077);
 const root = path.resolve(__dirname, '..');
+const install = process.env.PDF_NOTER_INSTALL_ROOT || root;
+let restart = false;
+let trialReady = process.env.PDF_NOTER_TRIAL_READY;
+const restoreAfterUpdate = process.env.PDF_NOTER_RESTORE_AFTER_UPDATE === '1';
+delete process.env.PDF_NOTER_TRIAL_READY;
+delete process.env.PDF_NOTER_RESTORE_AFTER_UPDATE;
 const data = path.join(process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local/share'), 'PDFNoter');
 fs.mkdirSync(data, {recursive:true, mode:0o700});
 app.setPath('userData', path.join(data, 'browser'));
@@ -47,8 +53,8 @@ async function openFiles(paths) {
 async function startService() {
   const log=fs.openSync(path.join(data,'server.log'),'a',0o600);
   try {
-    child=spawn(path.join(root,'python/bin/python3'),['-E','-s',path.join(root,'app/service.py'),data],{
-      stdio:['pipe',log,log],env:{...process.env,PDF_NOTER_INSTALL_ROOT:root}});
+    child=spawn(path.join(root,'python/bin/python3'),['-E','-s','-B',path.join(root,'app/service.py'),data],{
+      stdio:['pipe',log,log],env:{...process.env,PDF_NOTER_INSTALL_ROOT:install}});
   } finally {fs.closeSync(log);}
   let failed;
   child.on('error',e=>{failed=e;});
@@ -83,6 +89,7 @@ function bindWindow() {
     details.isMainFrame && ['clipboard-read','clipboard-sanitized-write'].includes(p)));
   ipcMain.on('reader-bootstrap',e=>{
     e.returnValue=topFrame(e.senderFrame)?{__pdfNoterNativeExitReady:true,__pdfNoterPreviousTabs:readJson(tabsPath),
+      __pdfNoterRestoreAfterUpdate:restoreAfterUpdate&&!pdfPaths.length,
       __pdfNoterOpenFilesToken:ticket('shell-open:receive'),__pdfNoterAiToken:ticket('pdf-noter-ai:window'),
       __pdfNoterWindowAccess:ticket('shell-open:desktop-input')}:null;
   });
@@ -92,18 +99,31 @@ function bindWindow() {
       return fn(...args);
     });
   }
+  handle('reader-ready',()=>{
+    if(trialReady && path.dirname(trialReady)===path.dirname(root) &&
+       /^boot-[a-f0-9]{32}$/.test(path.basename(trialReady))){
+      fs.writeFileSync(trialReady,'ready',{flag:'wx',mode:0o600});
+      trialReady=null;
+    }
+  });
+  handle('reader-restart',async()=>{
+    if(closing || quitting) return;
+    if(!(await post('updates/restart',{})).ready) throw Error('Update not staged');
+    restart=true;
+    win.close();
+  });
   handle('reader-fullscreen',enabled=>{
     if(typeof enabled==='boolean') win.setFullScreen(enabled);
     return {supported:true,enabled:typeof enabled==='boolean'?enabled:win.isFullScreen()};
   });
   handle('reader-pick',async(kind,name)=>{
-    if(!['pdf','save-copy','save-pdf','backup','bookx-folder'].includes(kind) || typeof name!=='string') throw Error('Invalid picker');
+    if(!['pdf','save-copy','save-pdf','backup','ocr-pack','bookx-folder'].includes(kind) || typeof name!=='string') throw Error('Invalid picker');
     const save=kind.startsWith('save-'), directory=kind==='bookx-folder';
-    const filters=kind==='backup'?[{name:'ZIP',extensions:['zip']}]:[{name:'PDF',extensions:['pdf']}];
+    const filters=['backup','ocr-pack'].includes(kind)?[{name:'ZIP',extensions:['zip']}]:[{name:'PDF',extensions:['pdf']}];
     let defaultPath=name||undefined;
     if(save && !path.isAbsolute(name)){
       const home=app.getPath('home');
-      const preferred=[path.join(root,'mydocuments'),path.join(home,'Documents','PDFNoter'),
+      const preferred=[path.join(install,'mydocuments'),path.join(home,'Documents','PDFNoter'),
         app.getPath('documents'),app.getPath('downloads'),home].find(p=>{
         try{fs.accessSync(p,fs.constants.W_OK|fs.constants.X_OK);return fs.statSync(p).isDirectory();}
         catch{return false;}
@@ -127,13 +147,14 @@ function bindWindow() {
     closing=true;
     try {
       const tabs=await contents.executeJavaScript('(async()=>{if(typeof window.__pdfNoterRequestClose!=="function")return undefined;return await window.__pdfNoterRequestClose() ? window.__pdfNoterExitTabs() : false;})()');
-      if(tabs===false) return;
+      if(tabs===false){restart=false;return;}
       if(tabs!==undefined){
         if(!validTabs(tabs)) throw Error('Invalid session snapshot');
         writeJson(tabsPath,tabs);
       }
       approved=true;win.destroy();
     } catch(error) {
+      restart=false;
       await contents.executeJavaScript('window.__pdfNoterCloseFailed?.()').catch(()=>{});
       dialog.showErrorBox('PDF Noter',error.message);
     } finally {closing=false;}
@@ -152,6 +173,11 @@ async function stop() {
     await exited;clearTimeout(timer);
   }
   if(readJson(runtimePath)?.instanceId===instance) fs.unlinkSync(runtimePath);
+  if(approved && restart){
+    app.releaseSingleInstanceLock();
+    spawn(path.join(install,'PDFNoter'),[],{detached:true,stdio:'ignore',
+      env:{...process.env,PDF_NOTER_RESTORE_AFTER_UPDATE:'1'}}).unref();
+  }
   app.quit();
 }
 if(!app.requestSingleInstanceLock({pdfPaths})) app.quit();
@@ -162,5 +188,5 @@ else {
   });
   app.on('window-all-closed',()=>{void stop();});
   startup=app.whenReady().then(startService).then(bindWindow).then(()=>openFiles(pdfPaths));
-  startup.catch(async e=>{dialog.showErrorBox('PDF Noter',e.message);approved=true;await stop();});
+  startup.catch(async e=>{if(!trialReady)dialog.showErrorBox('PDF Noter',e.message);approved=true;await stop();});
 }
