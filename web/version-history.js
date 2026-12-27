@@ -2,6 +2,22 @@
 // with the first entry. Application versions are separate from sidecar versions.
 export const releases = [
   {
+    version:"1.1.32", linuxPushed:1, date:"2026-12-27", title:"Linux 版支持离线 OCR 和独立更新",
+    changes:["Linux x86-64 便携包内置中日混排、英文 OCR 模型，使用 CPU 离线识别，保留原文和批注。","在设置中可开启每日更新检查，也可手动检查。Linux 单独计数，支持增量下载、下次启动更新和启动失败回退。"]
+  },
+  {
+    version:"1.1.31", date:"2026-12-27", title:"提交树用短标签标明分支",
+    changes:["在提交信息下方单独标出「分支」。设备分支按用户编号显示，例如 devices/001，颜色对应提交树中的设备列。","本地 main 和远端 main 分别显示。即使两者指向同一条提交，也会保留两个标签。"]
+  },
+  {
+    version:"1.1.30", date:"2026-12-27", title:"同步进度自动收起，工具栏显示传输方向",
+    changes:["右下角的同步进度显示 15 秒后自动收起。点击「笔记同步与提交树」可继续查看进度，关闭最后一个标签后也能查看后台任务。","推送时同步图标显示上箭头，拉取时显示下箭头。传输结束后箭头消失。"]
+  },
+  {
+    version:"1.1.29", date:"2026-12-27", title:"浏览远端笔记时默认展开全部目录",
+    changes:["打开远端笔记时，所有层级默认展开，仍可手动收起。列表过长时在窗口内滚动，标题和关闭按钮保持可见。"]
+  },
+  {
     version:"1.1.28", pushed:3, date:"2026-12-27", title:"互联提交树按用户编号分列",
     changes:["每个用户编号占一列，节点颜色固定。跨设备提交和分支合并按 Git 父子关系连线。","暂时找不到编号的提交共用最右侧的灰色列，保留原作者名。刷新用户列表后，已匹配的提交自动回到对应列。","提交说明换行或窗口大小变化时，节点跟随各行居中，连线保持连续。"]
   },
@@ -1165,7 +1181,7 @@ export function initializeVersionHistory() {
   const navigation = dialog.querySelector('.release-navigation');
   const groups = [
     {field:'languageUpdate', label:'语言更新', items:navigation.querySelector('#release-language-items')},
-    {field:'pushed', label:'pushed', items:navigation.querySelector('#release-pushed-items')}
+    {field:window.pdfNoterLinux?'linuxPushed':'pushed', label:'pushed', items:navigation.querySelector('#release-pushed-items')}
   ];
   const confirmed = new Map();
   let highlighted, activeLink;
@@ -1213,7 +1229,7 @@ export function initializeVersionHistory() {
       header.append(badge);
     }
     for (const group of groups) {
-      const number = release[group.field] ?? (group.field === 'pushed' && confirmed.get(release.version));
+      const number = release[group.field] ?? (group.label === 'pushed' && confirmed.get(release.version));
       if (number) addMarker(group, number, entry, header, version);
     }
     const date = document.createElement('time');
@@ -1268,7 +1284,7 @@ export function initializeVersionHistory() {
   return (version, number) => {
     if (!Number.isSafeInteger(number) || number < 1 || confirmed.has(version)) return;
     const release = releases.find(row => row.version === version);
-    if (!release || release.pushed) return;
+    if (!release || release[groups[1].field]) return;
     confirmed.set(version, number);
     const entry = document.getElementById('release-' + version);
     if (entry) addMarker(groups[1], number, entry, entry.querySelector('header'), entry.querySelector('h3'));

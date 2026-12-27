@@ -2,6 +2,7 @@ import {createTransferView} from './transfer-progress.js';
 import {uiText} from './ui-language.js';
 
 const actions={fetch:'获取',pull:'拉取',push:'推送',download:'下载笔记',open:'自动拉取',close:'自动推送'};
+const popupDuration=15000;
 
 function name(job) {
   const key=job.automatic && job.action==='pull' ? 'open'
@@ -34,9 +35,11 @@ export function retryLabel(issue,waiting,pushes=0,compact=false) {
   return parts.join(' · ');
 }
 
-export function createSyncTransfers({api,history,library,owner,settled,sessions,reconnect}) {
+export function createSyncTransfers({api,history,library,current,owner,settled,sessions,reconnect}) {
   const inHistory=createTransferView(), inLibrary=createTransferView(), floating=createTransferView(),applying=createTransferView();
   const stack=document.getElementById('pdf-open-progress');
+  const toolbar=document.getElementById('sync-toolbar');
+  const backgroundPanel=history.querySelector('[data-background-transfer]');
   const notices=document.getElementById('sync-incoming');
   // Keep permanent merge notices and their close buttons above the transient stack.
   const layout=new ResizeObserver(([entry])=>{
@@ -46,6 +49,31 @@ export function createSyncTransfers({api,history,library,owner,settled,sessions,
   layout.observe(stack);
   let enabled=false, jobs=[], reading=false, timer, generation=0, libraryStage='';
   const forDoc=s=>jobs.find(j=>j.doc && j.doc===s?.doc?.id);
+  // A job has one corner notification, even across stage changes, retries and
+  // opening/closing the history dialog. Expiry never stops the worker or polling.
+  const popups=new Map();
+  function progressHost(key){
+    if(history.open)return backgroundPanel;
+    if(!popups.has(key)){
+      const timeout=setTimeout(()=>{
+        popups.set(key,null);
+        paint();
+      },popupDuration);
+      popups.set(key,timeout);
+    }
+    return popups.get(key)===null?null:stack;
+  }
+  function showDirection(action){
+    const direction=action==='push'?'up':action==='pull'?'down':'';
+    if((toolbar.dataset.direction||'')===direction)return;
+    if(direction){
+      toolbar.dataset.direction=direction;
+      toolbar.setAttribute('aria-description',uiText(actions[action]));
+    }else{
+      delete toolbar.dataset.direction;
+      toolbar.removeAttribute('aria-description');
+    }
+  }
   let anonymous=true;
   const lastTabs=new Map();
   function label(job){
@@ -88,11 +116,17 @@ export function createSyncTransfers({api,history,library,owner,settled,sessions,
   function paint() {
     let order=0;
     for(const id of sessions.keys())lastTabs.set(id,++order);
-    const s=owner();
+    const s=history.open?owner():null;
     const active=history.open && enabled && s ? forDoc(s) : null;
     const saving=history.open && enabled && s && (s.syncSubmitting || s.syncApplying);
-    const applyingElsewhere=enabled&&[...sessions.values()].find(tab=>tab.syncApplying&&(!history.open||s!==tab));
-    applying(applyingElsewhere?stack:null,uiText('笔记同步'),{stage:'apply'},'',applyingElsewhere?label({doc:applyingElsewhere.doc.id}):'');
+    const applies=enabled?[...sessions.values()].filter(tab=>tab.syncApplying):[];
+    for(const [key,timeout] of popups){
+      if(applies.includes(key)||jobs.some(j=>j.id===key))continue;
+      clearTimeout(timeout);
+      popups.delete(key);
+    }
+    const applyingElsewhere=applies.find(tab=>s!==tab);
+    applying(applyingElsewhere?progressHost(applyingElsewhere):null,uiText('笔记同步'),{stage:'apply'},'',applyingElsewhere?label({doc:applyingElsewhere.doc.id}):'');
     if(saving){
       inHistory(history.querySelector('[data-transfer]'),uiText(actions[s.syncSubmitting]||'笔记同步'),
         {stage:s.syncApplying?'apply':'prepare'},'',label({doc:s.doc.id}));
@@ -107,9 +141,15 @@ export function createSyncTransfers({api,history,library,owner,settled,sessions,
     paintOffline(active,download);
     const background=jobs.filter(j=>j!==active && j!==download && j.state!=='retry' && !j.connectionIssue);
     const job=background[0];
+    const tab=current();
+    toolbar.toggleAttribute('hidden',!(enabled&&(tab||job||applyingElsewhere)));
+    // Use the logical job direction. A push can internally fetch remote refs.
+    const running=jobs.find(j=>j.state==='running');
+    showDirection(enabled&&(running?.action||tab?.syncSubmitting));
+    if(history.open&&!s&&!job&&!applyingElsewhere)history.close();
     if(!enabled || !job){floating(null);return;}
     const extra=background.length>1 ? uiText('另有 {0} 项等待执行',background.length-1) : '';
-    floating(stack,name(job),job.progress||{stage:job.state},extra,label(job));
+    floating(progressHost(job.id),name(job),job.progress||{stage:job.state},extra,label(job));
   }
   async function read(){
     if(reading || !enabled)return;

@@ -73,7 +73,11 @@ export function createNoteSync({api,current,sessions,prepare,safe,reload,navigat
   const devices=createSyncDevices({api,post,route,current});
   const tokenField=setupTokenField(post,()=>prefs);
   const isLive=s=>s?.doc&&sessions.get(s.doc.id)===s;
-  const transfers=createSyncTransfers({api,history,library,owner:()=>historySession,sessions,reconnect,
+  function syncTarget(){
+    const s=current();
+    return s.doc&&s.syncBinding?.enabled&&s.syncBinding.configured?s:null;
+  }
+  const transfers=createSyncTransfers({api,history,library,current:syncTarget,owner:()=>historySession,sessions,reconnect,
     settled:id=>{const s=sessions.get(id);if(s)poll(s);}});
   async function reconnect(body,job=null){
     try{
@@ -127,7 +131,6 @@ export function createNoteSync({api,current,sessions,prepare,safe,reload,navigat
   function draw(){
     const s=current(),enabled=!!prefs?.experimental;
     $('sync-library-open').hidden=!enabled;
-    $('sync-toolbar').hidden=!(enabled&&s.doc&&s.syncBinding?.enabled&&s.syncBinding.configured);
     const offline=s.syncState?.connectionIssue;
     const cloud=$('sync-cloud'),toolbar=$('sync-toolbar');
     cloud.toggleAttribute('hidden',!s.syncBinding?.verified&&!offline);
@@ -315,10 +318,14 @@ export function createNoteSync({api,current,sessions,prepare,safe,reload,navigat
     try{s.syncBinding=await post(route(s,'binding'),payload);binding.close();await refresh(s,false);}catch(error){fail(error);}
   };
   $('sync-toolbar').onclick=async()=>{
-    const s=current();if(!s.doc)return;
-    if(s.syncLocked){$('sync-conflicts').focus();return;}
-    historySession=s;commitRevision='';history.querySelector('[data-path]').textContent=s.syncBinding?.path||'';
-    history.showModal();draw();try{await refresh(s);}catch(error){fail(error);}
+    const s=syncTarget();
+    if(s?.syncLocked){$('sync-conflicts').focus();return;}
+    // A close-triggered push may outlive the last tab. Keep progress reachable
+    // without offering document actions for a different or already closed PDF.
+    history.toggleAttribute('data-background-only',!s);
+    historySession=s;commitRevision='';history.querySelector('[data-path]').textContent=s?.syncBinding?.path||'';
+    history.showModal();draw();
+    if(s)try{await refresh(s);}catch(error){fail(error);}
   };
   for(const btn of history.querySelectorAll('[data-action]'))btn.onclick=async()=>{
     const s=historySession;if(!isLive(s)||!prefs?.experimental||s.syncLocked||s.syncApplying||s.syncSubmitting)return;
@@ -335,7 +342,9 @@ export function createNoteSync({api,current,sessions,prepare,safe,reload,navigat
     libraryRetry.onclick=loadLibrary;
     libraryRetry.textContent='重新连接';
     libraryRetry.hidden=true;
-    tree.replaceChildren();status.textContent='';transfers.libraryStage('tree');
+    tree.replaceChildren();
+    tree.scrollTop=0;
+    status.textContent='';transfers.libraryStage('tree');
     try{
       const data=await post('/api/sync/tree');if(token!==libraryRequest||!library.open)return;
       status.textContent=data.notes.length?'':'远端还没有笔记。';

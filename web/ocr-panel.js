@@ -6,10 +6,6 @@ const labels = {queued:'等待识别',running:'正在识别',recognize:'正在�
 
 export function createOcrPanel({current,api,pick,notify,choose,canSwitch,reload}){
   const node=key=>document.getElementById('ocr-'+key);
-  if(window.pdfNoterLinux){
-    node('button').hidden=true;
-    return {activate(){},sync(){},refresh(){},busy:()=>false,pause(){},forget(){}};
-  }
   const dialog=node('dialog'),locked=node('lock-dialog'),watchers=new Map();
   let owner=null,installing=false;
   const base=s=>'/api/documents/'+s.doc.id+'/ocr';

@@ -3,6 +3,27 @@ const colors = ['#187059', '#3168b5', '#b95a14', '#8747a1', '#ae345b', '#087981'
 const numbered = n => Number.isSafeInteger(n) && n > 0;
 const colorFor = n => colors[n - 1] || 'hsl(' + ((n * 137.508) % 360) + ' 60% 37%)';
 
+export function commitBranches(commit) {
+  const branches = [];
+  for (const ref of new Set(commit.refs || [])) {
+    if (ref === 'refs/heads/main' || ref === 'refs/remotes/peer/main') {
+      branches.push({kind:ref === 'refs/heads/main' ? 'local' : 'remote', label:'main'});
+    } else if (ref.startsWith('devices/')) {
+      const number = commit.refNumbers?.[ref];
+      const id = ref.slice('devices/'.length);
+      const short = numbered(number) ? String(number).padStart(3,'0')
+        : id.length > 8 ? id.slice(0,8)+'…' : id;
+      branches.push({kind:'device', label:'devices/'+short, number,
+        color:numbered(number) ? colorFor(number) : '#73777d'});
+    } else {
+      branches.push({kind:'other',label:ref});
+    }
+  }
+  const order = {local:0,remote:1,device:2,other:3};
+  return branches.sort((a,b)=>order[a.kind]-order[b.kind] ||
+    (a.number ?? Infinity)-(b.number ?? Infinity) || a.label.localeCompare(b.label));
+}
+
 export function commitGraph(history, numbers = []) {
   const authors = history.map(c => numbered(c.deviceNumber) ? c.deviceNumber : null);
   const ids = [...new Set([...numbers, ...authors].filter(numbered))].sort((a,b) => a - b);

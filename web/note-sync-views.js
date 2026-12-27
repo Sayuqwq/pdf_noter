@@ -1,5 +1,5 @@
 import {uiText} from './ui-language.js';
-import {commitGraph,commitPath} from './note-sync-graph.js';
+import {commitBranches,commitGraph,commitPath} from './note-sync-graph.js';
 
 const NS='http://www.w3.org/2000/svg';
 function el(tag,text,cls) {
@@ -12,6 +12,26 @@ function svg(tag,attrs) {
   const node=document.createElementNS(NS,tag);
   for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
   return node;
+}
+function appendBranches(meta,commit){
+  const branches=commitBranches(commit);
+  if(!branches.length)return;
+  const group=el('div',undefined,'sync-branches');
+  const label=el('span',uiText('分支'),'sync-branch-label');
+  const icon=svg('svg',{viewBox:'0 0 16 16','aria-hidden':true});
+  icon.append(svg('path',{d:'M4 5v6m0-2c5 0 8-1 8-4'}));
+  for(const [cx,cy] of [[4,3],[4,13],[12,3]])icon.append(svg('circle',{cx,cy,r:1.7}));
+  label.prepend(icon);
+  const tags=el('span',undefined,'sync-branch-list');
+  group.append(label,tags);
+  for(const branch of branches){
+    const prefix=branch.kind==='local'?uiText('本地')+' ':branch.kind==='remote'?uiText('远端')+' ':'';
+    const tag=el('span',prefix+branch.label,'sync-branch');
+    tag.dataset.kind=branch.kind;
+    if(branch.color)tag.style.color=branch.color;
+    tags.append(tag);
+  }
+  meta.append(group);
 }
 export function drawCommits(host,history=[],numbers=[]) {
   if(!history.length){host.replaceChildren(el('p','尚无本地提交记录。'));return;}
@@ -29,8 +49,9 @@ export function drawCommits(host,history=[],numbers=[]) {
   const rows=history.map(commit=>{
     const row=el('div',undefined,'sync-commit'),meta=el('div');
     meta.translate=false;
-    const date=new Date(commit.date);const refs=Array.isArray(commit.refs)?commit.refs.join(' · '):'';
-    meta.append(el('strong',commit.subject||commit.oid.slice(0,8)),el('small',[commit.device,Number.isNaN(+date)?commit.date:date.toLocaleString(),commit.oid.slice(0,8),refs].filter(Boolean).join(' · ')));
+    const date=new Date(commit.date);
+    meta.append(el('strong',commit.subject||commit.oid.slice(0,8)),el('small',[commit.device,Number.isNaN(+date)?commit.date:date.toLocaleString(),commit.oid.slice(0,8)].filter(Boolean).join(' · ')));
+    appendBranches(meta,commit);
     row.append(meta);
     return row;
   });
@@ -73,7 +94,11 @@ export function drawLibrary(host,notes,onPick) {
         button.addEventListener('click',()=>onPick(entry.note));parent.append(button);
       }
       if(entry.children.size){
-        const folder=el('details');folder.open=node===root;folder.append(el('summary',name));parent.append(folder);render(entry,folder);
+        const folder=el('details');
+        folder.open=true;
+        folder.append(el('summary',name));
+        parent.append(folder);
+        render(entry,folder);
       }
     }
   }
