@@ -100,7 +100,17 @@ function bindWindow() {
     if(!['pdf','save-copy','save-pdf','backup','bookx-folder'].includes(kind) || typeof name!=='string') throw Error('Invalid picker');
     const save=kind.startsWith('save-'), directory=kind==='bookx-folder';
     const filters=kind==='backup'?[{name:'ZIP',extensions:['zip']}]:[{name:'PDF',extensions:['pdf']}];
-    const options={defaultPath:name||undefined,filters:directory?undefined:filters};
+    let defaultPath=name||undefined;
+    if(save && !path.isAbsolute(name)){
+      const home=app.getPath('home');
+      const preferred=[path.join(root,'mydocuments'),path.join(home,'Documents','PDFNoter'),
+        app.getPath('documents'),app.getPath('downloads'),home].find(p=>{
+        try{fs.accessSync(p,fs.constants.W_OK|fs.constants.X_OK);return fs.statSync(p).isDirectory();}
+        catch{return false;}
+      });
+      defaultPath=preferred?path.join(preferred,path.basename(name)):undefined;
+    }
+    const options={defaultPath,filters:directory?undefined:filters};
     const res=save?await dialog.showSaveDialog(win,options):await dialog.showOpenDialog(win,{...options,properties:[directory?'openDirectory':'openFile']});
     return {cancelled:res.canceled,path:res.canceled?null:(save?res.filePath:res.filePaths[0])};
   });
