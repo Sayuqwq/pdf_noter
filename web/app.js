@@ -498,11 +498,14 @@ const controlClipboard=createControlClipboard({workspace,reader,getSession:()=>s
   }});
 const contextMenu=createContextMenu({workspace,getSession:()=>state,controlClipboard,getSelectedImage:()=>state.notes.find(n=>n.id===state.selected&&n.type==='image'),clipboard:()=>imageClipboard,isBlocked:()=>pickerActive||switchingDocument,onError:showError,addTabCommands,onRemoveRecent:removeRecent,standaloneAt,onStandalone:createStandalone,onAdoptAi:adoptAiNote,positionLinks:()=>positionLinks,aiScopeAt:(x,y)=>aiUI.scopeAt(x,y),onHideAiScope:hideAiScope,isTranslationTarget:node=>reader.isTranslationTarget(node),
   onRelink:startRelink,onDetach:detachHighlight,onViewImage:originalImageViewer.open,
+  onDetail:(session,id)=>noteSync.detail(session,id),
   sourceAt(target,event){
     const page=target.closest('.pdf-page');if(!page)return;
     const r=readingBounds(page);
     const hits=reader.sourceHits(Number(page.dataset.pageIndex),(readingPointer(event).clientX-r.left)/r.width,(readingPointer(event).clientY-r.top)/r.height,r.width);
-    return (hits.length===1?hits[0]:hits.find(n=>n.id===state.selected))?.id;
+    const selected=hits.length===1?hits[0]:hits.find(n=>n.id===state.selected);
+    // Only read-only details can fall back to the topmost overlapping mark.
+    return {id:selected?.id,detailId:(selected||hits[0])?.id};
   }});
 
 function refreshAiUI(){
@@ -920,10 +923,22 @@ function toast(message, error = false, right = false) {
   if (!notice.matches(':hover')) startCountdown();
   return notice;
 }
+let serviceProbe=null;
 function showError(error) {
   if (error?.name === 'AbortError') return;
   if (['network','timeout'].includes(error?.kind) || /failed to fetch|networkerror|load failed/i.test(error?.message || '')) {
-    $('#connection-status').hidden = false; return;
+    if(error.requiresReconnect || !serviceReady || [...sessions.values()].some(s=>s.saveUncertain)){
+      $('#connection-status').hidden=false;return;
+    }
+    if(!serviceProbe){
+      serviceProbe=api('/api/health',{retries:0,timeoutMs:3500}).then(health=>{
+        requireCompatibleService(health);
+        if($('#connection-status').hidden)toast(error.kind==='timeout'?
+          '这次操作响应超时，本地服务仍在运行。请核对操作结果。':
+          '请求被中断，本地服务仍在运行。请核对操作结果。',true);
+      }).catch(()=>{$('#connection-status').hidden=false;}).finally(()=>{serviceProbe=null;});
+    }
+    return;
   }
   toast(error?.message || '操作暂时无法完成，请重试。', true);
 }
@@ -1714,12 +1729,21 @@ const bookxImport=createBookxImport({api,pick,onDocument:applyBookxDocument,onEr
 $('#bookx-import-button').addEventListener('click',()=>bookxImport.open());
 
 async function closeTab(id) {
-  return enqueueNavigation(async()=>{
-    const session=sessions.get(id);if(!session)return;const wasActive=session===state;
-    session.closePending=true;
+  const session=sessions.get(id);
+  if(!session||session.closing||session.closePending)return;
+  session.closePending=true;
+  try{
+    // Reload uses the navigation queue too. Await it before joining that queue,
+    // and prevent the status poll from starting another apply in the meantime.
+    if(session.syncOperation){
+      toast('同步处理结束后会自动关闭此标签。');
+      await Promise.allSettled([session.syncOperation]);
+    }
+    return await enqueueNavigation(async()=>{
+    if(sessions.get(id)!==session)return;
+    const wasActive=session===state;
     try{
     await Promise.allSettled([ocr.refresh(session),translations.refresh(session)]);
-    if(session.syncApplying||session.syncReload)throw new Error('正在应用同步内容，请稍后关闭。');
     const warning=taskWarning(session);
     if(noteSync.auto(session)&&!session.syncLocked&&!warning){
       if(session===state&&!clearSelection())return;
@@ -1736,9 +1760,10 @@ async function closeTab(id) {
     viewQueues.delete(id);
     session.widthRepair?.dispose();
     tabCache.forget(session);reader.tabPreviews.forget(id);sessions.delete(id);closedLastTab=!sessions.size;renderTabs();
-    }finally{session.closing=false;session.closePending=false;}
+    }finally{session.closing=false;}
     if(wasActive){const next=[...sessions.values()].at(-1);if(next)await performDocumentLoad(next.doc);else await performHome();}
-  });
+    });
+  }finally{session.closePending=false;}
 }
 function loadAiBaseline(s,doc){
   s.aiHistory=structuredClone(doc.aiHistory||emptyAiHistory());s.savedAiHistory=structuredClone(s.aiHistory);
@@ -2955,7 +2980,10 @@ async function performHome() {
   updateRecentList(async()=>{
     await visitQueue;
     return (await api('/api/documents')).documents;
-  }).catch(showError);
+  }).catch(error=>{
+    if(error instanceof Error&&!state.doc)error.requiresReconnect=true;
+    showError(error);
+  });
   refreshSaveStatus(undefined,{switchView:true});updateDocumentInfo();$('#note-count').textContent='0';
   } finally { switchingDocument=false; }
 }
@@ -3146,6 +3174,7 @@ function applyAnonymousMode(enabled) {
   anonymousMode.checked = enabled;
   shell.setAnonymousMode(enabled);
   pdfOpens.setAnonymousMode(enabled);
+  noteSync?.setAnonymousMode(enabled);
 }
 anonymousMode.addEventListener('change', async () => {
   const enabled = anonymousMode.checked;
@@ -3577,8 +3606,8 @@ exitWorkflow=createExitWorkflow({
     return needsExitProtection()?choose(warnings.length?'离开将暂停后台任务':'离开 PDF Noter？',[...warnings,'选择“离开”会保存所有标签中的未保存修改，保存成功后退出。'].join('\n'),[
     ['leave','离开',true],['cancel','取消']
   ],{exit:true}):'leave';},
-  prepare:()=>{
-    if([...sessions.values()].some(s=>s.syncApplying||s.syncReload))throw new Error('正在应用同步内容，请稍后退出。');
+  prepare:async()=>{
+    await Promise.allSettled([...sessions.values()].map(s=>s.syncOperation).filter(Boolean));
     if(changingFile||pickerActive||fullscreenTransition||switchingDocument)throw new Error('正在切换窗口或处理文件，请稍后再退出。');
     if(bookxImport.busy)throw new Error('笔记迁移尚未结束，请先完成或取消迁移，再退出。');
     if(composing)throw new Error('请先完成当前输入法文字，再退出。');
@@ -3664,6 +3693,7 @@ const startDistribution = distributionUI({api, onError:showError, showPublishedV
   }
 });
 noteSync=createNoteSync({api,current:()=>state,sessions,pick,openPdf:openPath,fail:showError,notify:toast,
+  lockChanged:()=>renderTabs(undefined,{switchView:true}),
   safe:s=>canSwitchOcr(s)&&!s.conflict&&!s.ocrHandoff&&!s.saveAttempt&&!taskWarning(s)&&
     !aiBatches.scopes(s).some(scope=>scope.state==='editing')&&
     (s!==state||!(boardSelection?.busy||annotationRelink?.active||positionLinks?.active||changingFile)),
@@ -3731,8 +3761,11 @@ async function reconnect() {
   }catch(error){showError(error);}finally{button.disabled=false;}
 }
 $('#retry-connection').addEventListener('click', reconnect);
-window.addEventListener('online', reconnect);
+window.addEventListener('online',()=>{
+  if(!serviceReady||!$('#connection-status').hidden)reconnect();
+});
 boot().catch(error => {
+  if(error instanceof Error)error.requiresReconnect=true;
   showError(error);
   if (!serviceReady && /版本过旧/.test(error?.message || '')) {
     $('#connection-status span').textContent = error.message;

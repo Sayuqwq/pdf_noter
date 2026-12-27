@@ -109,7 +109,7 @@
       </div>
       <span class="icon-select theme-control toolbar-group"><span class="select-icon" data-icon="sun"></span><span class="select-icon alternate-icon" data-icon="warm"></span><select id="theme-select" aria-label="颜色主题" title="颜色主题：白色"><option value="white">白色</option><option value="warm">暖色</option></select></span>
       <button class="tool toolbar-group" id="settings-button" title="设置" aria-label="设置" disabled><span data-icon="settings"></span></button>
-      <button type="button" class="tool toolbar-group" id="sync-toolbar" title="笔记同步与提交树" aria-label="笔记同步与提交树" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10m1-4c7 0 11-1 11-5"/></svg><svg id="sync-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-label="已连接远端" hidden><path d="M6 18a4 4 0 0 1-1-8 7 7 0 0 1 13-1 4.5 4.5 0 0 1 0 9Z"/></svg></button>
+      <button type="button" class="tool toolbar-group" id="sync-toolbar" title="笔记同步与提交树" aria-label="笔记同步与提交树" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10m1-4c7 0 11-1 11-5"/></svg><svg id="sync-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-label="已连接远端" hidden><path d="M6 18a4 4 0 0 1-1-8 7 7 0 0 1 13-1 4.5 4.5 0 0 1 0 9Z"/><path class="sync-cloud-slash" d="M3 3L21 21" stroke-width="2.5" stroke-linecap="round"/></svg></button>
     </div>
     <button class="tool" id="toolbar-more" type="button" aria-label="更多工具" title="更多工具" aria-controls="toolbar-overflow" aria-expanded="false"><span data-icon="more"></span></button>
     <div class="shell-popover toolbar-surface" id="toolbar-overflow" role="group" aria-label="更多工具" inert>
@@ -259,6 +259,7 @@
     <p id="reader-update-versions" hidden></p>
     <p id="reader-update-advance" hidden></p>
     <p id="reader-update-detail" role="status" aria-live="polite"></p>
+    <div id="reader-update-progress"></div>
     <div class="setup-actions"><button id="update-download" type="button" class="primary-button" hidden>版本更新</button><small id="update-settings-hint" hidden>关闭后可在「设置 → 通用 → 检查更新」找到。</small><button id="update-restart" type="button" class="primary-button" hidden>保存并重启</button><button id="update-later" type="button" class="panel-action" hidden>下次启动更新</button></div>
   </dialog>
   <dialog id="default-pdf-dialog" class="choice-dialog" aria-labelledby="default-pdf-title" aria-describedby="default-pdf-message">
@@ -274,7 +275,7 @@
       <div role="tablist" aria-orientation="vertical" aria-label="设置分类" class="settings-tabs">
         <button type="button" id="settings-general-tab" role="tab" aria-controls="settings-general" aria-selected="true" data-settings-tab="general">通用</button>
         <button type="button" id="settings-palette-tab" role="tab" aria-controls="settings-palette" aria-selected="false" data-settings-tab="palette" tabindex="-1">颜色盘</button>
-        <button type="button" id="settings-sync-tab" role="tab" aria-controls="settings-sync" aria-selected="false" data-settings-tab="sync" tabindex="-1">实验性功能</button>
+        <button type="button" id="settings-sync-tab" role="tab" aria-controls="settings-sync" aria-selected="false" data-settings-tab="sync" tabindex="-1">互联</button>
       </div>
       <section id="settings-general" role="tabpanel" aria-labelledby="settings-general-tab">
         <label for="ui-language">界面语言</label>
@@ -313,12 +314,27 @@
         <div class="settings-checkbox-row"><input type="checkbox" id="sync-enable"><label for="sync-enable">启用个人笔记同步（实验性）</label></div>
         <fieldset id="sync-preferences" class="sync-fields" disabled>
           <label>默认远端 URL<input id="sync-url" type="url" placeholder="https://notes.example.org"></label>
-          <label>此远端的认证令牌<input id="sync-token" type="password" autocomplete="new-password" spellcheck="false"></label>
-          <label>本机设备名称<input id="sync-device" maxlength="80"></label>
+          <div><label for="sync-token">此远端的认证令牌</label>
+            <div class="sync-token-row">
+              <input id="sync-token" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none">
+              <button id="sync-token-view" type="button" class="panel-action" aria-label="查看令牌" title="查看令牌" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="token-hide" d="M3 3L21 21"/></svg></button>
+              <button id="sync-token-copy" type="button" class="panel-action" title="复制令牌">复制</button>
+            </div>
+            <small id="sync-token-message" aria-live="polite"></small>
+          </div>
+          <label><span>本机别名 <strong id="sync-my-number" translate="no"></strong></span><input id="sync-device" maxlength="80" autocomplete="off" spellcheck="false"></label>
           <div class="settings-checkbox-row"><input id="sync-auto" type="checkbox"><label for="sync-auto">打开笔记时拉取，关闭时推送</label></div>
           <button type="button" class="panel-action" id="sync-settings-save">保存同步设置</button>
         </fieldset>
         <small id="sync-settings-message" aria-live="polite"></small>
+        <section id="sync-users" hidden>
+          <header><strong>用户列表</strong><button type="button" id="sync-users-refresh" class="panel-action">获取用户列表</button></header>
+          <small id="sync-users-status" aria-live="polite"></small>
+          <div class="sync-user-grid"><table id="sync-users-table" hidden>
+            <thead><tr><th>编号</th><th>别名</th><th>入网时间</th><th>最近一次连接时间</th></tr></thead>
+            <tbody translate="no"></tbody>
+          </table></div>
+        </section>
       </section>
     </div>
   </dialog>
@@ -424,17 +440,35 @@
       <button class="primary-button">保存笔记设置</button>
     </form>
   </dialog>
+  <dialog id="sync-detail" class="sync-dialog" aria-labelledby="sync-detail-heading">
+    <div class="dialog-heading"><h2 id="sync-detail-heading">对象详情</h2><button type="button" data-sync-close aria-label="关闭">×</button></div>
+    <dl>
+      <dt>最近修改者编号</dt><dd id="sync-detail-number" translate="no"></dd>
+      <dt>别名</dt><dd id="sync-detail-alias" translate="no"></dd>
+      <dt id="sync-detail-time-label">修改时间</dt><dd id="sync-detail-time" translate="no"></dd>
+    </dl>
+    <small id="sync-detail-status" aria-live="polite"></small>
+  </dialog>
   <dialog id="sync-history" class="sync-dialog">
     <div class="dialog-heading"><h2>笔记同步</h2><button type="button" data-sync-close aria-label="关闭">×</button></div>
     <p data-path translate="no"></p><div class="sync-actions"><button type="button" class="panel-action" data-action="fetch">获取 Fetch</button><button type="button" class="panel-action" data-action="pull">拉取 Pull</button><button type="button" class="panel-action" data-action="push">推送 Push</button></div>
-    <p data-status aria-live="polite"></p><h3>提交树</h3><div data-history></div>
+    <div data-transfer></div><p data-status aria-live="polite"></p>
+    <div id="sync-connection" class="sync-offline-panel" hidden>
+      <div><strong></strong><p></p><small></small></div>
+      <button type="button" class="panel-action" id="sync-reconnect">立即重连</button>
+    </div>
+    <button type="button" class="panel-action" id="sync-apply-retry" hidden>重试应用</button>
+    <h3>提交树</h3><div data-history></div>
   </dialog>
   <dialog id="sync-library" class="sync-dialog">
     <div class="dialog-heading"><h2>远端笔记</h2><button type="button" data-sync-close aria-label="关闭">×</button></div>
-    <p data-status aria-live="polite"></p><div data-tree translate="no"></div>
+    <div data-transfer></div><p data-status aria-live="polite"></p>
+    <button type="button" class="panel-action" id="sync-library-retry" hidden>重新连接</button>
+    <div data-tree translate="no"></div>
   </dialog>
   <aside id="sync-conflicts" data-language-surface tabindex="-1" aria-label="笔记同步冲突" hidden>
     <header><strong>解决同步冲突</strong><span data-progress></span></header>
+    <p class="sync-conflict-hint">这份笔记已暂停编辑。逐项选择后，点击「完成合并」。</p>
     <div class="sync-items" role="listbox" aria-label="冲突列表"></div>
     <div class="sync-detail"></div>
     <footer><button type="button" class="panel-action" data-nav="-1" aria-label="上一项">↑</button><button type="button" class="panel-action" data-nav="1" aria-label="下一项">↓</button><button type="button" class="primary-button" data-finish>完成合并</button></footer>

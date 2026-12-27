@@ -1,9 +1,17 @@
 import {uiText} from './ui-language.js';
+import {createTransferView} from './transfer-progress.js';
 
 /** Agent setup is modeless: Explorer opens and existing editing gestures still work. */
 export function distributionUI({api, documents, restart, onError, showPublishedVersion}) {
   const $ = id => document.getElementById(id);
   const panel = $('agent-setup'), dialog = $('reader-update-dialog');
+  const transfer=createTransferView();
+  function showTransfer(){
+    if(updateState?.phase!=='downloading'){transfer(null);return;}
+    transfer($(dialog.open?'reader-update-progress':'pdf-open-progress'),uiText('页笺更新'),
+      updateState.progress||{stage:'prepare'},updateState.detail);
+  }
+  dialog.addEventListener('close',showTransfer);
   const post = (path, body = {}) => api('/api/' + path, {method:'POST',
     headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
   let active = false, timer, setupTimer, updateState, startupNoticeDay;
@@ -86,6 +94,7 @@ export function distributionUI({api, documents, restart, onError, showPublishedV
   }
   document.addEventListener('pdf-noter-language', () => {
     if (updateState?.available) paintVersions(updateState);
+    showTransfer();
   });
   function paint(state) {
     updateState = state;
@@ -105,20 +114,22 @@ export function distributionUI({api, documents, restart, onError, showPublishedV
     }
     $('update-restart').hidden = $('update-later').hidden = !state.ready;
     const message = state.phase === 'checking' ? '正在检查更新…' :
-      state.phase === 'downloading' ? '正在准备更新 · ' + state.detail :
+      state.phase === 'downloading' ? '' :
       state.error || (state.ready ? '更新已就绪。' : state.available ? '' : state.detail || '当前已是最新公开版本。');
     if ($('reader-update-detail').textContent !== message) $('reader-update-detail').textContent = message;
+    showTransfer();
     clearTimeout(timer);
-    timer = setTimeout(refresh, working ? 1000 : 60000);
+    timer = setTimeout(refresh, state.phase==='downloading' ? 400 : working ? 1000 : 60000);
     tryStartupNotice();
   }
   async function refresh() {
     try { paint(await post('updates/status')); }
-    catch { timer = setTimeout(refresh, 60000); }
+    catch { timer = setTimeout(refresh, updateState?.phase==='downloading' ? 2000 : 60000); }
   }
   function showUpdate() {
     $('settings-dialog').close();
     if (!dialog.open) dialog.showModal();
+    showTransfer();
   }
   function tryStartupNotice() {
     if (!startupNoticeDay || !updateState || updateState.phase !== 'idle') return;
